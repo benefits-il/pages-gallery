@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שיגור בעוד… — רקיע 1</title>
+<meta name="description" content="עמוד ספירה לאחור למשימה בדיונית: רקיע 1, הלוויין הפרטי הראשון. עמוד הדגמה בלבד.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:        #020610;
+  --bg-2:      #050d1c;
+  --panel:     rgba(6, 18, 34, .62);
+  --panel-2:   rgba(4, 12, 24, .78);
+  --line:      rgba(77, 216, 255, .26);
+  --line-soft: rgba(77, 216, 255, .12);
+  --cyan:      #35e0ff;
+  --cyan-hi:   #b8f4ff;
+  --cyan-dim:  #6fb4cf;
+  --ink:       #d7ecf5;
+  --ink-dim:   #7fa3ba;
+  --amber:     #ffb454;
+  --good:      #59f5c0;
+  --font-tech: "Orbitron", monospace;
+  --font-he:   "Heebo", sans-serif;
+  --cut: 16px;
+  --glow-sm: 0 0 6px rgba(53,224,255,.75), 0 0 22px rgba(53,224,255,.30);
+  --glow-lg: 0 0 10px rgba(53,224,255,.85), 0 0 42px rgba(53,224,255,.35), 0 0 90px rgba(53,224,255,.18);
+}
+
+/* ============ BASE ============ */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ scrollbar-color: rgba(53,224,255,.4) #041020; }
+body{
+  min-height:100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-he);
+  font-weight:400;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+::selection{ background: rgba(53,224,255,.35); color:#eafcff; }
+
+a{ color: var(--cyan); }
+:focus-visible{
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.ltr{ direction:ltr; unicode-bidi:isolate; display:inline-block; }
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+.skip-link{
+  position:fixed; top:-60px; right:16px; z-index:200;
+  background:#031423; border:1px solid var(--line);
+  color:var(--cyan-hi); padding:10px 18px; font-weight:600;
+  transition: top .2s ease; text-decoration:none;
+}
+.skip-link:focus-visible{ top:12px; }
+
+/* ============ BACKGROUND LAYERS ============ */
+#stars{
+  position:fixed; inset:0; z-index:-3; display:block;
+  background: radial-gradient(ellipse 120% 80% at 50% -10%, #0a1c33 0%, var(--bg) 55%, #010409 100%);
+}
+.grid-layer{
+  position:fixed; inset:-60px; z-index:-2; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(53,224,255,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53,224,255,.055) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 20%, rgba(0,0,0,.95), transparent 78%);
+          mask-image: radial-gradient(ellipse 90% 70% at 50% 20%, rgba(0,0,0,.95), transparent 78%);
+  animation: gridDrift 26s linear infinite;
+}
+@keyframes gridDrift{
+  from{ background-position: 0 0, 0 0; }
+  to  { background-position: 52px 52px, 52px 52px; }
+}
+.vignette{
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 55%, rgba(1,3,8,.75) 100%);
+}
+.scanlines{
+  position:fixed; inset:0; z-index:90; pointer-events:none;
+  background: repeating-linear-gradient(0deg,
+    rgba(2,8,16,.16) 0px, rgba(2,8,16,.16) 1px,
+    transparent 1px, transparent 3px);
+  opacity:.55;
+}
+.sweep{
+  position:fixed; left:0; right:0; top:-25%; height:22vh; z-index:91; pointer-events:none;
+  background: linear-gradient(180deg, transparent, rgba(53,224,255,.05) 45%, rgba(53,224,255,.09) 50%, rgba(53,224,255,.05) 55%, transparent);
+  animation: sweepDown 9s linear infinite;
+}
+@keyframes sweepDown{
+  0%  { transform: translateY(-30vh); }
+  100%{ transform: translateY(160vh); }
+}
+
+/* ============ HUD PANEL PRIMITIVE ============ */
+.hud{
+  position:relative;
+  padding:1px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: linear-gradient(155deg,
+    rgba(140,235,255,.55) 0%,
+    rgba(77,216,255,.14) 30%,
+    rgba(77,216,255,.10) 68%,
+    rgba(140,235,255,.40) 100%);
+  filter: drop-shadow(0 0 14px rgba(53,224,255,.10));
+}
+.hud-in{
+  position:relative;
+  clip-path: polygon(calc(var(--cut) - 1px) 0, 100% 0, 100% calc(100% - var(--cut) + 1px), calc(100% - var(--cut) + 1px) 100%, 0 100%, 0 calc(var(--cut) - 1px));
+  background:
+    linear-gradient(180deg, rgba(53,224,255,.05), transparent 18%),
+    var(--panel);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  padding: clamp(16px, 2.4vw, 26px);
+  height:100%;
+}
+.hud-in::before,
+.hud-in::after{
+  content:""; position:absolute; width:20px; height:20px; pointer-events:none; opacity:.9;
+}
+.hud-in::before{ top:7px; right:7px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+.hud-in::after { bottom:7px; left:7px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+
+/* panel header row */
+.panel-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+  border-bottom:1px solid var(--line-soft);
+  padding-bottom:10px; margin-bottom:14px;
+}
+.panel-title{
+  font-size: .95rem; font-weight:600; color:var(--cyan-hi);
+  letter-spacing:.04em;
+}
+.panel-tag{
+  font-family:var(--font-tech); font-size:.58rem; font-weight:600;
+  letter-spacing:.32em; color:var(--cyan-dim); direction:ltr; unicode-bidi:isolate;
+}
+
+/* ============ LAYOUT ============ */
+.wrap{
+  max-width: 1280px; margin-inline:auto;
+  padding: clamp(14px, 3vw, 36px);
+  display:flex; flex-direction:column; gap: clamp(18px, 2.6vw, 30px);
+}
+
+/* ============ TOP BAR ============ */
+.topbar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:14px;
+  border-block:1px solid var(--line-soft);
+  padding-block:12px;
+}
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand-mark{
+  width:46px; height:46px; flex:none;
+  filter: drop-shadow(0 0 8px rgba(53,224,255,.5));
+}
+.brand-name{
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-weight:700; color:#eafaff; line-height:1.15;
+  letter-spacing:.02em;
+}
+.brand-sub{ font-size:.8rem; color:var(--ink-dim); font-weight:400; }
+.chips{ display:flex; flex-wrap:wrap; gap:10px; }
+.chip{
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px solid var(--line); background:rgba(6,20,36,.55);
+  padding:5px 13px; font-size:.78rem; color:var(--ink);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.chip .dot{
+  width:7px; height:7px; border-radius:50%; background:var(--good);
+  box-shadow:0 0 8px var(--good);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+.chip .num{ font-family:var(--font-tech); font-size:.72rem; letter-spacing:.12em; color:var(--cyan-hi); }
+
+/* fictional notice */
+.notice{
+  align-self:center;
+  font-size:.78rem; color:var(--amber);
+  border:1px dashed rgba(255,180,84,.45);
+  padding:4px 16px; letter-spacing:.06em;
+  background:rgba(255,180,84,.05);
+}
+
+/* ============ HERO / COUNTDOWN ============ */
+.hero{ text-align:center; position:relative; padding-block: clamp(6px, 2vw, 18px); }
+.hero-ring{
+  position:absolute; inset:0; margin:auto; z-index:-1;
+  width:min(74vw, 560px); height:min(74vw, 560px);
+  opacity:.5; pointer-events:none;
+}
+.hero-ring .ring-spin{
+  transform-origin:center;
+  animation: ringSpin 60s linear infinite;
+}
+.hero-ring .ring-spin-rev{
+  transform-origin:center;
+  animation: ringSpin 90s linear infinite reverse;
+}
+@keyframes ringSpin{ to{ transform: rotate(360deg); } }
+
+.hero-eyebrow{
+  font-family:var(--font-tech);
+  font-size: clamp(.6rem, 1.2vw, .72rem);
+  letter-spacing:.5em; color:var(--cyan-dim); font-weight:600;
+  direction:ltr; unicode-bidi:isolate;
+  margin-bottom:10px;
+}
+.hero h1{
+  font-size: clamp(1.9rem, 5.4vw, 3.4rem);
+  font-weight:700; color:#f2fdff;
+  letter-spacing:.01em; line-height:1.15;
+  text-shadow: var(--glow-sm);
+}
+.hero h1 .thin{ font-weight:300; color:var(--cyan-hi); }
+.hero-sub{
+  margin-top:8px; color:var(--ink-dim);
+  font-size: clamp(.9rem, 1.8vw, 1.05rem);
+}
+.hero-sub b{ color:var(--cyan); font-weight:600; }
+
+.countdown{
+  margin-top: clamp(20px, 3.4vw, 40px);
+  display:flex; justify-content:center; align-items:stretch;
+  gap: clamp(8px, 1.6vw, 18px);
+  direction:ltr; /* numbers flow LTR */
+  flex-wrap:wrap;
+  perspective: 900px;
+}
+.cd-cell{
+  min-width: clamp(78px, 17vw, 168px);
+  padding: clamp(12px, 2vw, 22px) clamp(8px, 1.6vw, 18px);
+  border:1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(53,224,255,.07), transparent 30%, transparent 70%, rgba(53,224,255,.05)),
+    var(--panel-2);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  position:relative;
+}
+.cd-cell::before{
+  content:""; position:absolute; inset-inline:14%; top:0; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(53,224,255,.8), transparent);
+}
+.cd-num{
+  display:block;
+  font-family:var(--font-tech);
+  font-size: clamp(2.1rem, 7.8vw, 4.6rem);
+  font-weight:700;
+  color:#e9fcff;
+  text-shadow: var(--glow-lg);
+  line-height:1.1;
+  font-variant-numeric: tabular-nums;
+  backface-visibility:hidden;
+}
+.cd-num.flip{ animation: flipTick .55s cubic-bezier(.2,.9,.25,1.15); }
+@keyframes flipTick{
+  0%  { transform: rotateX(-88deg); opacity:.15; filter:brightness(2.2); }
+  60% { transform: rotateX(12deg); opacity:1; }
+  100%{ transform: rotateX(0deg); }
+}
+.cd-label{
+  display:block; margin-top:6px;
+  font-size: clamp(.72rem, 1.5vw, .9rem);
+  color:var(--cyan-dim); font-weight:500; letter-spacing:.14em;
+}
+.cd-sep{
+  align-self:center;
+  font-family:var(--font-tech);
+  font-size: clamp(1.4rem, 4.5vw, 3rem);
+  color:var(--cyan);
+  text-shadow: var(--glow-sm);
+  animation: blinkSep 1s steps(2, start) infinite;
+  padding-bottom: clamp(14px, 2.4vw, 30px);
+}
+@keyframes blinkSep{ 50%{ opacity:.15; } }
+
+.tminus-line{
+  margin-top:16px;
+  font-family:var(--font-tech);
+  font-size: clamp(.62rem, 1.3vw, .78rem);
+  letter-spacing:.38em; color:var(--cyan-dim);
+  direction:ltr; unicode-bidi:isolate;
+}
+
+/* ruler strip */
+.ruler{
+  height:14px; margin-top: clamp(14px, 2.4vw, 26px);
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(53,224,255,.5) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg,
+      rgba(53,224,255,.25) 0 1px, transparent 1px 60px);
+  background-size: 100% 6px, 100% 14px;
+  background-repeat:no-repeat;
+  background-position: bottom, bottom;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  opacity:.6;
+}
+
+/* ============ TELEMETRY ============ */
+.telemetry{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  gap: clamp(12px, 1.8vw, 20px);
+}
+.tele .value-row{
+  display:flex; align-items:baseline; gap:8px;
+  direction:ltr; unicode-bidi:isolate; justify-content:flex-end; /* value aligns with the Hebrew (right) edge */
+}
+.tele .val{
+  font-family:var(--font-tech);
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  font-weight:600; color:#eafcff;
+  text-shadow: var(--glow-sm);
+  font-variant-numeric: tabular-nums;
+}
+.tele .unit{
+  font-family:var(--font-tech);
+  font-size:.72rem; font-weight:500; letter-spacing:.14em;
+  color:var(--cyan-dim);
+}
+.tele .sub{ font-size:.78rem; color:var(--ink-dim); margin-top:2px; }
+.tele svg.spark{ display:block; width:100%; height:34px; margin-top:12px; overflow:visible; }
+.tele .spark polyline{
+  fill:none; stroke:var(--cyan); stroke-width:1.6;
+  stroke-linejoin:round; stroke-linecap:round;
+  filter: drop-shadow(0 0 3px rgba(53,224,255,.8));
+}
+.tele .spark .area{ fill:url(#sparkFill); stroke:none; }
+.tele .spark circle{ fill:var(--cyan-hi); filter: drop-shadow(0 0 4px var(--cyan)); }
+.status{
+  display:inline-block; margin-top:10px;
+  font-size:.7rem; font-weight:600; letter-spacing:.08em;
+  padding:2px 10px;
+  border:1px solid rgba(89,245,192,.4); color:var(--good);
+  background:rgba(89,245,192,.06);
+}
+.status.watch{
+  border-color:rgba(255,180,84,.45); color:var(--amber);
+  background:rgba(255,180,84,.06);
+}
+
+/* ============ LOWER GRID: LOG + TIMELINE ============ */
+.lower{
+  display:grid; grid-template-columns: 1.25fr 1fr;
+  gap: clamp(12px, 1.8vw, 20px);
+  align-items:stretch;
+}
+@media (max-width: 920px){
+  .lower{ grid-template-columns: 1fr; }
+}
+
+/* --- mission log --- */
+.log-head-extra{ display:flex; align-items:center; gap:10px; }
+.btn{
+  font-family:var(--font-he); font-size:.78rem; font-weight:600;
+  color:var(--cyan-hi); background:rgba(53,224,255,.07);
+  border:1px solid var(--line);
+  padding:4px 14px; cursor:pointer;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition: background .15s ease, color .15s ease;
+}
+.btn:hover{ background:rgba(53,224,255,.16); color:#fff; }
+.log{
+  font-size: clamp(.82rem, 1.6vw, .95rem);
+  min-height: 250px; max-height: 320px; overflow-y:auto;
+  display:flex; flex-direction:column; gap:7px;
+  scrollbar-width:thin;
+}
+.log-line{ color:var(--ink); }
+.log-line .t{
+  font-family:var(--font-tech); font-size:.68rem; letter-spacing:.08em;
+  color:var(--cyan-dim); direction:ltr; unicode-bidi:isolate;
+  margin-inline-end:8px;
+}
+.log-line .mark{ color:var(--cyan); margin-inline-end:6px; }
+.log-line.sys .txt{ color:var(--cyan-hi); }
+.cursor{
+  display:inline-block; width:.55em; height:1.05em;
+  background:var(--cyan); vertical-align:text-bottom;
+  margin-inline-start:3px;
+  box-shadow:0 0 8px rgba(53,224,255,.9);
+  animation: curBlink .85s steps(2, start) infinite;
+}
+@keyframes curBlink{ 50%{ opacity:0; } }
+
+/* --- timeline --- */
+.timeline{ list-style:none; display:flex; flex-direction:column; }
+.tl-item{
+  position:relative;
+  padding-inline-start:34px;
+  padding-block:12px;
+}
+.tl-item:not(:last-child)::before{
+  content:""; position:absolute; right:9px; top:34px; bottom:-10px;
+  width:1px; background:linear-gradient(180deg, var(--line), var(--line-soft));
+}
+.tl-node{
+  position:absolute; right:2px; top:19px;
+  width:15px; height:15px; transform:rotate(45deg);
+  border:1px solid var(--cyan-dim);
+  background:var(--bg-2);
+}
+.tl-item.done .tl-node{
+  background:var(--cyan); border-color:var(--cyan);
+  box-shadow:0 0 10px rgba(53,224,255,.8);
+}
+.tl-item.active .tl-node{
+  border-color:var(--amber); background:rgba(255,180,84,.2);
+  box-shadow:0 0 10px rgba(255,180,84,.7);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.tl-t{
+  font-family:var(--font-tech); font-size:.72rem; font-weight:600;
+  letter-spacing:.2em; color:var(--cyan);
+  direction:ltr; unicode-bidi:isolate;
+}
+.tl-item.active .tl-t{ color:var(--amber); }
+.tl-label{ font-weight:500; color:var(--ink); }
+.tl-status{ font-size:.75rem; color:var(--ink-dim); }
+.tl-item.done .tl-status{ color:var(--good); }
+.tl-item.active .tl-status{ color:var(--amber); }
+
+/* ============ FOOTER ============ */
+footer{
+  border-top:1px solid var(--line-soft);
+  padding-block:18px 26px;
+  text-align:center;
+  color:var(--ink-dim); font-size:.82rem;
+  display:flex; flex-direction:column; gap:6px;
+}
+.foot-tech{
+  font-family:var(--font-tech); font-size:.58rem; font-weight:600;
+  letter-spacing:.4em; color:rgba(111,180,207,.55);
+  direction:ltr; unicode-bidi:isolate;
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .sweep, .grid-layer{ animation:none !important; }
+  .cd-num.flip{ animation:none; }
+  .cursor{ animation:none; opacity:.8; }
+  .cd-sep{ animation:none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">דילוג לתוכן המרכזי</a>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="grid-layer" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="sweep" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="#35e0ff" stroke-width="1.4"/>
+        <polygon points="24,10 37,17.5 37,30.5 24,38 11,30.5 11,17.5" fill="rgba(53,224,255,.08)" stroke="#35e0ff" stroke-width=".8"/>
+        <path d="M24 15 L28 27 L24 24.5 L20 27 Z" fill="#b8f4ff"/>
+        <circle cx="24" cy="31.5" r="1.6" fill="#35e0ff"/>
+      </svg>
+      <div>
+        <p class="brand-name">רקיע 1</p>
+        <p class="brand-sub">הלוויין הפרטי הראשון</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="dot" aria-hidden="true"></span>ערוץ טלמטריה פעיל</span>
+      <span class="chip">זמן מערכת&nbsp;<span class="num ltr" id="sysClock">--:--:--</span></span>
+    </div>
+  </header>
+
+  <p class="notice">משימה בדיונית לחלוטין — עמוד הדגמה בלבד</p>
+
+  <main id="main">
+
+    <!-- ===== HERO + COUNTDOWN ===== -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <svg class="hero-ring" viewBox="0 0 400 400" aria-hidden="true">
+        <g class="ring-spin">
+          <circle cx="200" cy="200" r="188" fill="none" stroke="rgba(53,224,255,.35)" stroke-width="1" stroke-dasharray="4 14"/>
+        </g>
+        <g class="ring-spin-rev">
+          <circle cx="200" cy="200" r="160" fill="none" stroke="rgba(53,224,255,.22)" stroke-width="1" stroke-dasharray="60 30 8 30"/>
+        </g>
+        <circle cx="200" cy="200" r="132" fill="none" stroke="rgba(53,224,255,.12)" stroke-width="1"/>
+      </svg>
+
+      <p class="hero-eyebrow">MISSION CONTROL // RAKIA-1</p>
+      <h1 id="heroTitle">שיגור בעוד<span class="thin">…</span></h1>
+      <p class="hero-sub">הספירה לאחור לשיגור <b>רקיע 1</b> החלה. כל המערכות מדווחות למרכז הבקרה.</p>
+
+      <div class="countdown" role="timer" aria-label="ספירה לאחור לשיגור">
+        <div class="cd-cell">
+          <span class="cd-num" id="cdD">000</span>
+          <span class="cd-label">ימים</span>
+        </div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-cell">
+          <span class="cd-num" id="cdH">00</span>
+          <span class="cd-label">שעות</span>
+        </div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-cell">
+          <span class="cd-num" id="cdM">00</span>
+          <span class="cd-label">דקות</span>
+        </div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-cell">
+          <span class="cd-num" id="cdS">00</span>
+          <span class="cd-label">שניות</span>
+        </div>
+      </div>
+      <p class="sr-only" id="cdSpoken" aria-live="off"></p>
+
+      <p class="tminus-line" id="tminusLine">T-MINUS COUNTING</p>
+      <div class="ruler" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== TELEMETRY ===== -->
+    <section aria-label="נתוני טלמטריה חיים" class="telemetry" id="telemetry">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(53,224,255,.28)"/>
+            <stop offset="100%" stop-color="rgba(53,224,255,0)"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <article class="hud tele" id="teleFuel">
+        <div class="hud-in">
+          <div class="panel-head">
+            <h2 class="panel-title">לחץ דלק</h2>
+            <span class="panel-tag">FUEL</span>
+          </div>
+          <div class="value-row"><span class="val" data-val>212.0</span><span class="unit">BAR</span></div>
+          <p class="sub">מיכל ראשי — קריאה רציפה</p>
+          <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="area" points=""/>
+            <polyline points=""/>
+            <circle r="2" cx="0" cy="0"/>
+          </svg>
+          <span class="status" data-status>תקין</span>
+        </div>
+      </article>
+
+      <article class="hud tele" id="teleHull">
+        <div class="hud-in">
+          <div class="panel-head">
+            <h2 class="panel-title">טמפרטורת מעטפת</h2>
+            <span class="panel-tag">HULL</span>
+          </div>
+          <div class="value-row"><span class="val" data-val>-12.0</span><span class="unit">&deg;C</span></div>
+          <p class="sub">חיישן חיצוני — דופן קדמית</p>
+          <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="area" points=""/>
+            <polyline points=""/>
+            <circle r="2" cx="0" cy="0"/>
+          </svg>
+          <span class="status" data-status>תקין</span>
+        </div>
+      </article>
+
+      <article class="hud tele" id="teleOrbit">
+        <div class="hud-in">
+          <div class="panel-head">
+            <h2 class="panel-title">חלון מסלולי</h2>
+            <span class="panel-tag">ORB</span>
+          </div>
+          <div class="value-row"><span class="val" data-val>94.0</span><span class="unit">%</span></div>
+          <p class="sub">התאמה למסלול היעד</p>
+          <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="area" points=""/>
+            <polyline points=""/>
+            <circle r="2" cx="0" cy="0"/>
+          </svg>
+          <span class="status" data-status>תקין</span>
+        </div>
+      </article>
+
+      <article class="hud tele" id="teleWx">
+        <div class="hud-in">
+          <div class="panel-head">
+            <h2 class="panel-title">מזג אוויר</h2>
+            <span class="panel-tag">WX</span>
+          </div>
+          <div class="value-row"><span class="val" data-val>87</span><span class="unit">%</span></div>
+          <p class="sub">סבירות אישור לשיגור</p>
+          <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="area" points=""/>
+            <polyline points=""/>
+            <circle r="2" cx="0" cy="0"/>
+          </svg>
+          <span class="status" data-status>תקין</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===== LOG + TIMELINE ===== -->
+    <div class="lower">
+
+      <section class="hud" aria-label="יומן מחשב המשימה">
+        <div class="hud-in">
+          <div class="panel-head">
+            <h2 class="panel-title">מחשב המשימה</h2>
+            <div class="log-head-extra">
+              <span class="panel-tag">SYS LOG</span>
+              <button class="btn" id="pauseBtn" type="button" aria-pressed="false">השהיה</button>
+            </div>
+          </div>
+          <div class="log" id="log" aria-hidden="true"></div>
+          <p class="sr-only" aria-live="polite" id="logLive"></p>
+        </div>
+      </section>
+
+      <section class="hud" aria-labelledby="tlTitle">
+        <div class="hud-in">
+          <div class="panel-head">
+            <h2 class="panel-title" id="tlTitle">שלבי המשימה</h2>
+            <span class="panel-tag">T-MINUS</span>
+          </div>
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>רקיע 1 היא משימה בדיונית לחלוטין. כל הנתונים בעמוד מומצאים ומיוצרים בדפדפן.</p>
+    <p>העמוד נבנה כהדגמה בקורס בינה מלאכותית — עמוד אינטרנט יכול להיות כמעט כל דבר.</p>
+    <p class="foot-tech">RAKIA-1 MISSION CONSOLE // DEMO BUILD 07.04</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* LTR isolate for numbers inside Hebrew strings */
+function ltr(s){ return "⁦" + s + "⁩"; }
+function pad2(n){ return String(n).padStart(2, "0"); }
+
+/* ==================== STARFIELD ==================== */
+(function starfield(){
+  var canvas = document.getElementById("stars");
+  var ctx = canvas.getContext("2d");
+  var stars = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.min(320, Math.floor(W * H / 4200));
+    stars = [];
+    for (var i = 0; i < count; i++){
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.1 + 0.35,
+        v: Math.random() * 9 + 2,           /* px per second, drift down */
+        a: Math.random() * 0.55 + 0.25,     /* base alpha */
+        ph: Math.random() * Math.PI * 2,    /* twinkle phase */
+        f: Math.random() * 1.4 + 0.4,       /* twinkle freq */
+        cyan: Math.random() < 0.16
+      });
+    }
+  }
+
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var tw = REDUCED ? 1 : (0.7 + 0.3 * Math.sin(t * 0.001 * s.f + s.ph));
+      ctx.globalAlpha = s.a * tw;
+      ctx.fillStyle = s.cyan ? "#8eeaff" : "#cfe6f5";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var last = 0;
+  function loop(t){
+    var dt = Math.min((t - last) / 1000, 0.05); last = t;
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      s.y += s.v * dt;
+      if (s.y > H + 2){ s.y = -2; s.x = Math.random() * W; }
+    }
+    draw(t);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", function(){ resize(); if (REDUCED) draw(0); });
+  resize();
+  if (REDUCED){ draw(0); }          /* static sky — no drift */
+  else { requestAnimationFrame(loop); }
+})();
+
+/* ==================== COUNTDOWN ==================== */
+var TARGET = new Date("2026-10-14T05:14:00+03:00").getTime();
+
+var cdD = document.getElementById("cdD"),
+    cdH = document.getElementById("cdH"),
+    cdM = document.getElementById("cdM"),
+    cdS = document.getElementById("cdS"),
+    cdSpoken = document.getElementById("cdSpoken"),
+    tminusLine = document.getElementById("tminusLine");
+
+function setFlip(el, txt){
+  if (el.textContent === txt) return;
+  el.textContent = txt;
+  if (REDUCED) return;
+  el.classList.remove("flip");
+  void el.offsetWidth;
+  el.classList.add("flip");
+}
+
+function remain(){
+  var ms = Math.max(0, TARGET - Date.now());
+  var sec = Math.floor(ms / 1000);
+  return {
+    d: Math.floor(sec / 86400),
+    h: Math.floor(sec % 86400 / 3600),
+    m: Math.floor(sec % 3600 / 60),
+    s: sec % 60
+  };
+}
+
+var lastMin = -1;
+function tickCountdown(){
+  var r = remain();
+  setFlip(cdD, String(r.d).padStart(3, "0"));
+  setFlip(cdH, pad2(r.h));
+  setFlip(cdM, pad2(r.m));
+  setFlip(cdS, pad2(r.s));
+  tminusLine.textContent = "T-MINUS " + String(r.d).padStart(3, "0") + " : " + pad2(r.h) + " : " + pad2(r.m) + " : " + pad2(r.s);
+  if (r.m !== lastMin){
+    lastMin = r.m;
+    cdSpoken.textContent = "נותרו " + ltr(String(r.d)) + " ימים, " + ltr(String(r.h)) + " שעות ו-" + ltr(String(r.m)) + " דקות לשיגור.";
+  }
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* system clock chip */
+var sysClock = document.getElementById("sysClock");
+function tickClock(){
+  var n = new Date();
+  sysClock.textContent = pad2(n.getHours()) + ":" + pad2(n.getMinutes()) + ":" + pad2(n.getSeconds());
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ==================== TELEMETRY ==================== */
+var HIST = 26;
+
+function makeChannel(id, opts){
+  var root = document.getElementById(id);
+  var ch = {
+    valEl: root.querySelector("[data-val]"),
+    stEl: root.querySelector("[data-status]"),
+    line: root.querySelector("polyline"),
+    area: root.querySelector(".area"),
+    dot: root.querySelector("circle"),
+    min: opts.min, max: opts.max,
+    v: opts.start, step: opts.step,
+    fmt: opts.fmt, warnBelow: opts.warnBelow,
+    hist: []
+  };
+  for (var i = 0; i < HIST; i++) ch.hist.push(opts.start);
+  return ch;
+}
+
+function stepChannel(ch){
+  ch.v += (Math.random() - 0.5) * 2 * ch.step;
+  if (ch.v < ch.min) ch.v = ch.min + Math.random() * ch.step;
+  if (ch.v > ch.max) ch.v = ch.max - Math.random() * ch.step;
+  ch.hist.push(ch.v);
+  if (ch.hist.length > HIST) ch.hist.shift();
+}
+
+function renderChannel(ch){
+  ch.valEl.textContent = ch.fmt(ch.v);
+  var lo = Math.min.apply(null, ch.hist), hi = Math.max.apply(null, ch.hist);
+  var span = (hi - lo) || 1;
+  var pts = [];
+  for (var i = 0; i < ch.hist.length; i++){
+    var x = (i / (HIST - 1)) * 120;
+    var y = 30 - ((ch.hist[i] - lo) / span) * 24;
+    pts.push(x.toFixed(1) + "," + y.toFixed(1));
+  }
+  ch.line.setAttribute("points", pts.join(" "));
+  ch.area.setAttribute("points", "0,34 " + pts.join(" ") + " 120,34");
+  var lastPt = pts[pts.length - 1].split(",");
+  ch.dot.setAttribute("cx", lastPt[0]);
+  ch.dot.setAttribute("cy", lastPt[1]);
+  if (ch.warnBelow !== undefined){
+    var watch = ch.v < ch.warnBelow;
+    ch.stEl.textContent = watch ? "מעקב" : "תקין";
+    ch.stEl.classList.toggle("watch", watch);
+  }
+}
+
+var channels = [
+  makeChannel("teleFuel",  { min: 205, max: 220, start: 212.4, step: 0.9,
+    fmt: function(v){ return v.toFixed(1); }, warnBelow: 207 }),
+  makeChannel("teleHull",  { min: -18, max: -6, start: -12.8, step: 0.7,
+    fmt: function(v){ return v.toFixed(1); } }),
+  makeChannel("teleOrbit", { min: 88, max: 99.7, start: 94.2, step: 0.8,
+    fmt: function(v){ return v.toFixed(1); }, warnBelow: 90 }),
+  makeChannel("teleWx",    { min: 62, max: 99, start: 87, step: 2.2,
+    fmt: function(v){ return String(Math.round(v)); }, warnBelow: 75 })
+];
+
+var telemetryPaused = false;
+channels.forEach(renderChannel);
+setInterval(function(){
+  if (telemetryPaused) return;
+  channels.forEach(function(ch){ stepChannel(ch); renderChannel(ch); });
+}, 1400);
+
+/* ==================== MISSION TIMELINE ==================== */
+var stages = [
+  { t: 147, label: "בדיקות אינטגרציה של הלוויין ומשגרו" },
+  { t: 90,  label: "סקר מוכנות טיסה במרכז הבקרה" },
+  { t: 45,  label: "הצבת המשגר על כן השיגור" },
+  { t: 21,  label: "חזרה גנרלית מלאה של צוות השיגור" },
+  { t: 3,   label: "תדלוק סופי ובדיקות לחץ אחרונות" },
+  { t: 0,   label: "שיגור" }
+];
+
+(function buildTimeline(){
+  var daysLeft = remain().d;
+  var activeT = -1;
+  for (var i = 0; i < stages.length; i++){
+    if (stages[i].t <= daysLeft && stages[i].t > activeT) activeT = stages[i].t;
+  }
+  var ol = document.getElementById("timeline");
+  stages.forEach(function(st){
+    var li = document.createElement("li");
+    li.className = "tl-item";
+    var status = "ממתין";
+    if (st.t > daysLeft){ li.classList.add("done"); status = "הושלם"; }
+    else if (st.t === activeT){ li.classList.add("active"); status = "בתהליך"; }
+    li.innerHTML =
+      '<span class="tl-node" aria-hidden="true"></span>' +
+      '<span class="tl-t">T-' + String(st.t).padStart(3, "0") + '</span>' +
+      '<p class="tl-label">' + st.label + '</p>' +
+      '<p class="tl-status">' + status + '</p>';
+    ol.appendChild(li);
+  });
+})();
+
+/* ==================== MISSION-COMPUTER TYPING LOG ==================== */
+var logEl = document.getElementById("log");
+var logLive = document.getElementById("logLive");
+var pauseBtn = document.getElementById("pauseBtn");
+var MAX_LINES = 9;
+
+function hhmmssLeft(){
+  var r = remain();
+  return pad2(r.h) + ":" + pad2(r.m) + ":" + pad2(r.s);
+}
+
+var logLines = [
+  function(){ return { txt: "אתחול מחשב המשימה הושלם", sys: true }; },
+  function(){ return { txt: "קישור טלמטריה נוצר מול תחנת הקרקע" }; },
+  function(){ return { txt: "בדיקת מערכות ראשית הושלמה בהצלחה", sys: true }; },
+  function(){ return { txt: "לחץ הדלק במיכל הראשי יציב" }; },
+  function(){ return { txt: "חלון השיגור נפתח בעוד " + ltr(hhmmssLeft()), sys: true }; },
+  function(){ return { txt: "מערך הניווט ננעל על מסלול היעד" }; },
+  function(){ return { txt: "טמפרטורת המעטפת נמצאת בטווח התקין" }; },
+  function(){ return { txt: "סבירות אישור מזג האוויר עומדת על " + ltr(Math.round(channels[3].v) + "%") }; },
+  function(){ return { txt: "סוללות הגיבוי נטענו במלואן" }; },
+  function(){ return { txt: "עדכון מסלול התקבל ← נתוני הניווט רועננו" }; },
+  function(){ return { txt: "מערכת ההצתה נמצאת במצב המתנה" }; },
+  function(){ return { txt: "ספירה לאחור פעילה: נותרו " + ltr(String(remain().d)) + " ימים", sys: true }; },
+  function(){ return { txt: "כל התחנות מאשרות מוכנות מלאה" }; }
+];
+
+var lineIdx = 0;
+var logPaused = false;
+var typeTimer = null;
+
+function stamp(){
+  var n = new Date();
+  return "[" + pad2(n.getHours()) + ":" + pad2(n.getMinutes()) + ":" + pad2(n.getSeconds()) + "]";
+}
+
+function trimLog(){
+  while (logEl.children.length > MAX_LINES){
+    logEl.removeChild(logEl.firstChild);
+  }
+}
+
+function newLineEl(sys){
+  var div = document.createElement("div");
+  div.className = "log-line" + (sys ? " sys" : "");
+  div.innerHTML =
+    '<span class="t">' + stamp() + '</span>' +
+    '<span class="mark">&#9656;</span>' +
+    '<span class="txt"></span>';
+  logEl.appendChild(div);
+  trimLog();
+  logEl.scrollTop = logEl.scrollHeight;
+  return div.querySelector(".txt");
+}
+
+function scheduleNext(){
+  typeTimer = setTimeout(nextLine, 1500 + Math.random() * 1600);
+}
+
+function nextLine(){
+  if (logPaused) return;
+  var entry = logLines[lineIdx % logLines.length]();
+  lineIdx++;
+  var txtEl = newLineEl(entry.sys);
+
+  if (REDUCED){
+    /* no typing effect — the full line appears at once */
+    txtEl.textContent = entry.txt;
+    logLive.textContent = entry.txt;
+    logEl.scrollTop = logEl.scrollHeight;
+    scheduleNext();
+    return;
+  }
+
+  var cursor = document.createElement("span");
+  cursor.className = "cursor";
+  txtEl.after(cursor);
+
+  var i = 0;
+  (function typeChar(){
+    if (logPaused){ cursor.remove(); return; }
+    if (i < entry.txt.length){
+      txtEl.textContent = entry.txt.slice(0, ++i);
+      logEl.scrollTop = logEl.scrollHeight;
+      typeTimer = setTimeout(typeChar, 20 + Math.random() * 26);
+    } else {
+      cursor.remove();
+      logLive.textContent = entry.txt;
+      scheduleNext();
+    }
+  })();
+}
+
+pauseBtn.addEventListener("click", function(){
+  logPaused = !logPaused;
+  telemetryPaused = logPaused;
+  pauseBtn.textContent = logPaused ? "המשך" : "השהיה";
+  pauseBtn.setAttribute("aria-pressed", String(logPaused));
+  if (!logPaused){ nextLine(); }
+  else if (typeTimer){ clearTimeout(typeTimer); }
+});
+
+/* boot the log */
+setTimeout(nextLine, 700);
+
+})();
+</script>
+</body>
+</html>

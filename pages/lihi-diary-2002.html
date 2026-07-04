@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" id="top">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="היומן של ליהי, 2002 — בלוג אישי משוחזר מהאינטרנט הישן: יומן, ספר אורחים שעובד, מונה מבקרים ושובל כוכבים אחרי העכבר. אתר בדיוני שנבנה לצורכי הדגמה.">
+<meta name="theme-color" content="#ff36a4">
+<title>~*~ היומן הסודי של ליהי ~*~ עדכון: מאי 2002</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   0. RESET + TOKENS
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root{
+  --pink:        #ff36a4;
+  --pink-hot:    #ff0090;
+  --pink-deep:   #c1006e;
+  --blue:        #7ac8ff;
+  --blue-deep:   #2f7fd6;
+  --lilac:       #f3e8ff;   /* neutral, biased toward the pink ground */
+  --lilac-lo:    #e7d6ff;
+  --silver-hi:   #ffffff;
+  --silver-1:    #ececf6;
+  --silver-2:    #c4c4d8;
+  --silver-3:    #9a9ab6;
+  --silver-lo:   #7b7b98;
+  --ink:         #3a1140;   /* dark plum for text, not black */
+  --ink-soft:    #6a3070;
+  --gold:        #ffe36b;
+  --gold-deep:   #e0a400;
+  --shadow:      #7a1a68;
+}
+
+html{ scroll-behavior:smooth; background:#d7b8ff; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+body{
+  font-family: Tahoma, Arial, "Segoe UI", sans-serif; /* the crude, authentic body face */
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+  /* tiled, CSS-generated Y2K background: diagonal candy stripes + a diamond dot lattice */
+  background-color:#e9d0ff;
+  background-image:
+    /* tiny sparkle diamonds lattice */
+    radial-gradient(circle at 10px 10px, rgba(255,54,164,.16) 1.4px, transparent 2px),
+    radial-gradient(circle at 30px 30px, rgba(122,200,255,.20) 1.4px, transparent 2px),
+    /* soft candy diagonal wash */
+    repeating-linear-gradient(45deg,
+      rgba(255,255,255,.35) 0 14px,
+      rgba(255,214,247,.35) 14px 28px);
+  background-size: 40px 40px, 40px 40px, auto;
+  background-attachment: fixed, fixed, fixed;
+  overflow-x:hidden;
+}
+
+img{ max-width:100%; }
+a{ color:var(--blue-deep); }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible{
+  outline:3px dashed var(--pink-hot);
+  outline-offset:2px;
+}
+
+/* skip link */
+.skip{
+  position:absolute; right:-9999px; top:0;
+  background:var(--pink-hot); color:#fff; padding:8px 14px;
+  border:3px double #fff; font-weight:700; z-index:200;
+}
+.skip:focus{ right:8px; top:8px; }
+
+/* ============================================================
+   1. CHROME / BUBBLE TITLE HELPERS
+   ============================================================ */
+.chrome-text{
+  font-family:'Baloo 2', 'Fredoka', sans-serif;
+  font-weight:800;
+  background:linear-gradient(180deg,
+    #ffffff 0%, #dfe2f2 18%, #a9adc8 46%,
+    #7f84a6 52%, #c9cde2 66%, #ffffff 82%, #9498b8 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-stroke:1.5px #5b3a6e;
+  filter: drop-shadow(2px 3px 0 rgba(90,25,80,.55));
+  letter-spacing:.5px;
+  line-height:1.05;
+}
+/* pink bubble variant for smaller headers */
+.bubble-pink{
+  font-family:'Baloo 2','Fredoka',sans-serif;
+  font-weight:800;
+  color:#fff;
+  -webkit-text-stroke:1.4px var(--pink-deep);
+  paint-order:stroke fill;
+  text-shadow: 2px 2px 0 var(--pink-deep), 0 0 6px rgba(255,54,164,.6);
+  letter-spacing:.4px;
+}
+
+/* generic beveled Y2K panel */
+.panel{
+  background:
+    linear-gradient(180deg,#fffdff, #fdeffb 60%, #ffe3f6);
+  border:3px solid var(--pink-deep);
+  border-radius:14px;
+  box-shadow: 4px 5px 0 var(--shadow), inset 0 0 0 2px #fff;
+  padding:16px 18px;
+}
+
+/* ============================================================
+   2. LAYOUT SHELL
+   ============================================================ */
+.wrap{
+  max-width:920px;
+  margin:0 auto;
+  padding:14px 12px 60px;
+}
+
+/* ---- top banner: chrome plate ---- */
+.banner{
+  position:relative;
+  text-align:center;
+  padding:26px 16px 30px;
+  border-radius:22px;
+  border:4px solid #fff;
+  background:
+    radial-gradient(120% 140% at 50% -20%, rgba(255,255,255,.9), transparent 55%),
+    linear-gradient(180deg,#ff8fd0 0%, #ff36a4 34%, #c1006e 70%, #7ac8ff 100%);
+  box-shadow: 0 6px 0 var(--shadow), 0 0 0 3px var(--pink-deep), 0 10px 30px rgba(122,26,104,.4);
+  overflow:hidden;
+}
+.banner::before{ /* diagonal glare sweep */
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 55%);
+  pointer-events:none;
+}
+.banner h1{
+  font-size:clamp(30px, 7vw, 62px);
+  margin-bottom:6px;
+  position:relative;
+}
+.banner .tag{
+  display:inline-block;
+  font-family:'Fredoka',sans-serif; font-weight:600;
+  color:#fff; text-shadow:1px 1px 0 var(--pink-deep);
+  background:rgba(193,0,110,.4);
+  border:2px dotted #fff; border-radius:20px;
+  padding:3px 14px; margin-top:4px; font-size:14px;
+  position:relative;
+}
+.banner .marquee-note{
+  margin-top:12px; position:relative;
+  font-weight:700; color:#fff; text-shadow:1px 1px 0 var(--pink-deep);
+  font-size:14px;
+}
+
+/* under-banner strip: counter + badges */
+.strip{
+  display:flex; flex-wrap:wrap; gap:12px;
+  align-items:center; justify-content:center;
+  margin:16px 0 18px;
+}
+
+/* ---- main two-column table-ish layout ---- */
+.cols{
+  display:grid;
+  grid-template-columns: 1fr 260px;
+  gap:18px;
+  align-items:start;
+}
+@media (max-width:760px){
+  .cols{ grid-template-columns:1fr; }
+}
+
+/* ============================================================
+   3. HIT COUNTER (chrome odometer)
+   ============================================================ */
+.counter-box{
+  display:inline-flex; align-items:center; gap:8px;
+  background:linear-gradient(180deg,#5a5a72,#2b2b3c);
+  border:3px solid var(--silver-2);
+  border-radius:10px;
+  padding:7px 12px;
+  box-shadow: 3px 4px 0 var(--shadow), inset 0 0 0 2px #83839c;
+}
+.counter-box .lbl{
+  font-family:'Fredoka',sans-serif; font-weight:600;
+  color:#ffe36b; font-size:12px; text-shadow:1px 1px 0 #000;
+  letter-spacing:.3px;
+}
+.odometer{
+  display:inline-flex; gap:3px; direction:ltr;
+}
+.odometer .digit{
+  width:20px; height:30px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:"Courier New", monospace; font-weight:700; font-size:20px;
+  color:#a6ffb0;
+  background:linear-gradient(180deg,#0a1a0d 0%, #123018 48%, #0a1a0d 52%, #0a1a0d 100%);
+  border:1px solid #063;
+  border-radius:3px;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.7), inset 0 -2px 3px rgba(120,255,140,.15);
+  text-shadow:0 0 5px #4dff6a;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ============================================================
+   4. BADGES (inline SVG)
+   ============================================================ */
+.badge{ display:inline-block; vertical-align:middle; filter:drop-shadow(2px 2px 0 rgba(90,25,80,.4)); }
+.blink-new{
+  display:inline-block;
+  background:var(--gold); color:#b00; font-weight:800;
+  font-family:'Fredoka',sans-serif;
+  border:2px solid #b00; border-radius:6px;
+  padding:0 7px; font-size:12px; margin-inline-start:6px;
+  transform:rotate(-4deg);
+  animation: blink 1s steps(2,jump-none) infinite;
+}
+@keyframes blink{ 50%{ opacity:.15; } }
+
+/* ============================================================
+   5. DIARY ENTRIES
+   ============================================================ */
+.entry{ margin-bottom:22px; }
+.entry .date{
+  display:inline-block;
+  font-family:'Fredoka',sans-serif; font-weight:600;
+  background:var(--blue); color:#0a3d6b;
+  border:2px solid var(--blue-deep); border-radius:16px;
+  padding:2px 12px; font-size:13px; margin-bottom:8px;
+  box-shadow:2px 2px 0 rgba(47,127,214,.5);
+}
+.entry h2{
+  font-size:clamp(20px,4.4vw,28px);
+  margin-bottom:8px; text-wrap:balance;
+}
+.entry h2 .deco{ font-family:'Baloo 2',sans-serif; color:var(--pink-hot); -webkit-text-stroke:0; text-shadow:none; }
+.entry p{ margin-bottom:9px; }
+.entry .mood{
+  font-size:13px; color:var(--ink-soft); font-style:italic;
+  border-top:2px dashed var(--lilac-lo); padding-top:7px; margin-top:4px;
+}
+.entry .song{
+  background:linear-gradient(180deg,#fff,#eaf6ff);
+  border:2px dashed var(--blue-deep); border-radius:10px;
+  padding:8px 12px; margin:8px 0; font-size:14px;
+}
+.entry .song b{ color:var(--blue-deep); }
+kbd{
+  font-family:"Courier New",monospace; font-weight:700;
+  background:#3a1140; color:#ffd9f2; padding:1px 6px; border-radius:4px;
+  border:1px solid #ffd9f2;
+}
+
+/* pixel divider between entries */
+.hr-hearts{
+  text-align:center; margin:18px 0; color:var(--pink-hot);
+  font-size:16px; letter-spacing:4px; user-select:none;
+}
+
+/* ============================================================
+   6. SIDEBAR
+   ============================================================ */
+.side .card{ margin-bottom:16px; }
+.side h3{
+  font-family:'Baloo 2',sans-serif; font-weight:800;
+  font-size:17px; color:#fff;
+  background:linear-gradient(180deg,var(--pink),var(--pink-deep));
+  border:2px solid #fff; border-radius:10px 10px 0 0;
+  box-shadow:0 2px 0 var(--pink-deep);
+  padding:5px 10px; margin:-16px -18px 12px; text-align:center;
+  text-shadow:1px 1px 0 var(--pink-deep);
+}
+.side .avatar{
+  width:110px; height:110px; margin:0 auto 10px; display:block;
+}
+.side .about-me{ font-size:13.5px; }
+.side .about-me li{ list-style:none; margin-bottom:5px; padding-inline-start:4px; }
+.side .about-me li b{ color:var(--pink-deep); }
+
+.bff{ list-style:none; font-size:13.5px; }
+.bff li{
+  display:flex; align-items:center; gap:8px; margin-bottom:8px;
+  background:#fff5fc; border:2px dotted var(--pink); border-radius:8px;
+  padding:5px 8px;
+}
+.bff .dot{ width:14px; height:14px; border-radius:50%; flex:0 0 auto; border:1px solid rgba(0,0,0,.2); }
+
+/* weekly poll */
+.poll fieldset{ border:none; }
+.poll legend{ font-size:13px; font-weight:700; color:var(--ink-soft); margin-bottom:8px; }
+.poll label{
+  display:flex; align-items:center; gap:7px;
+  font-size:13.5px; padding:4px 6px; border-radius:7px; cursor:pointer;
+}
+.poll label:hover{ background:#fff0fa; }
+.poll input[type=radio]{ width:16px; height:16px; accent-color:var(--pink-hot); flex:0 0 auto; }
+.poll .bar-row{ display:none; margin-top:2px; }
+.poll.voted .bar-row{ display:block; }
+.poll.voted label{ cursor:default; }
+.poll .barwrap{
+  height:16px; background:#eee; border:1px solid var(--silver-3);
+  border-radius:8px; overflow:hidden; margin-top:2px;
+}
+.poll .bar{
+  height:100%; width:0;
+  background:linear-gradient(90deg,var(--blue),var(--pink));
+  transition:width .8s ease;
+  border-radius:8px;
+}
+.poll .pct{ font-size:12px; color:var(--ink-soft); font-weight:700; }
+@media (prefers-reduced-motion: reduce){ .poll .bar{ transition:none; } }
+
+/* ============================================================
+   7. GUESTBOOK
+   ============================================================ */
+.guestbook{ margin-top:28px; }
+.gb-head{ text-align:center; margin-bottom:14px; }
+.gb-head h2{ font-size:clamp(26px,6vw,44px); }
+.gb-head p{ font-size:14px; color:var(--ink-soft); margin-top:4px; }
+
+.gb-form{
+  display:grid; gap:10px;
+  max-width:520px; margin:0 auto 20px;
+}
+.gb-form .row{ display:flex; flex-direction:column; gap:4px; }
+.gb-form label{ font-weight:700; font-size:13px; color:var(--ink-soft); }
+.gb-form input, .gb-form textarea{
+  font-family:inherit; font-size:14px;
+  border:2px solid var(--pink-deep); border-radius:8px;
+  padding:8px 10px; background:#fffdff; color:var(--ink);
+  box-shadow:inset 2px 2px 4px rgba(122,26,104,.12);
+}
+.gb-form textarea{ resize:vertical; min-height:70px; }
+.gb-form .btns{ display:flex; gap:10px; justify-content:center; margin-top:2px; }
+
+.y2k-btn{
+  font-family:'Fredoka',sans-serif; font-weight:700; font-size:15px;
+  color:#fff; cursor:pointer;
+  background:linear-gradient(180deg,#ff8fd0,var(--pink) 45%,var(--pink-deep));
+  border:2px solid #fff; border-radius:22px;
+  padding:8px 22px;
+  box-shadow: 0 4px 0 var(--shadow), inset 0 1px 0 rgba(255,255,255,.7);
+  text-shadow:1px 1px 0 var(--pink-deep);
+  transition:transform .08s, box-shadow .08s;
+}
+.y2k-btn.blue{ background:linear-gradient(180deg,#bfe6ff,var(--blue) 45%,var(--blue-deep)); text-shadow:1px 1px 0 #0a3d6b; }
+.y2k-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--shadow), inset 0 1px 0 rgba(255,255,255,.7); }
+
+.gb-list{ list-style:none; max-width:560px; margin:0 auto; }
+.gb-entry{
+  background:linear-gradient(180deg,#fff,#f5ecff);
+  border:2px solid var(--blue-deep);
+  border-radius:12px;
+  padding:11px 14px; margin-bottom:12px;
+  box-shadow:3px 3px 0 rgba(47,127,214,.35);
+  position:relative;
+}
+.gb-entry .who{ font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--pink-deep); font-size:15px; }
+.gb-entry .when{ font-size:11px; color:var(--silver-lo); }
+.gb-entry .msg{ margin-top:4px; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.gb-sep{ text-align:center; color:var(--pink); letter-spacing:3px; font-size:13px; margin:2px 0 10px; user-select:none; }
+.gb-empty{ text-align:center; color:var(--ink-soft); font-style:italic; }
+
+/* ============================================================
+   8. MUSIC TOGGLE / FOOTER / SPARKLE LAYER
+   ============================================================ */
+.music-toggle{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Fredoka',sans-serif; font-weight:600; font-size:13px;
+  cursor:pointer; color:#fff;
+  background:linear-gradient(180deg,#b6f, #93c 60%, #72a);
+  border:2px solid #fff; border-radius:20px;
+  padding:6px 14px;
+  box-shadow:3px 3px 0 var(--shadow);
+  text-shadow:1px 1px 0 #402;
+}
+.music-toggle .eq{ display:inline-flex; gap:2px; height:14px; align-items:flex-end; }
+.music-toggle .eq i{ width:3px; background:#ffe36b; height:5px; border-radius:1px; }
+.music-toggle[aria-pressed="true"] .eq i{ animation:eq .7s ease-in-out infinite; }
+.music-toggle .eq i:nth-child(2){ animation-delay:.15s; }
+.music-toggle .eq i:nth-child(3){ animation-delay:.3s; }
+.music-toggle .eq i:nth-child(4){ animation-delay:.45s; }
+@keyframes eq{ 0%,100%{ height:4px; } 50%{ height:14px; } }
+@media (prefers-reduced-motion: reduce){ .music-toggle[aria-pressed="true"] .eq i{ animation:none; height:9px; } }
+
+footer{
+  margin-top:34px; text-align:center; font-size:12.5px; color:var(--ink-soft);
+}
+footer .webring{
+  display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;
+  margin-bottom:10px;
+}
+footer .disclaimer{
+  margin-top:12px; font-style:italic; color:var(--silver-lo); font-size:12px;
+  max-width:520px; margin-inline:auto;
+}
+footer a.totop{
+  display:inline-block; margin-top:10px; font-weight:700;
+}
+
+/* sparkle trail particles */
+#sparkle-layer{ position:fixed; inset:0; pointer-events:none; z-index:150; overflow:hidden; }
+.spark{ position:fixed; width:14px; height:14px; will-change:transform,opacity; }
+@media (prefers-reduced-motion: reduce){ #sparkle-layer{ display:none; } }
+.blink-new-safe{}
+@media (prefers-reduced-motion: reduce){
+  .blink-new{ animation:none; }
+  .banner::before{ display:none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דלג אל התוכן</a>
+
+<div class="wrap">
+
+  <!-- ============ BANNER ============ -->
+  <header class="banner">
+    <h1 class="chrome-text">~*~ היומן של ליהי ~*~</h1>
+    <div class="tag">האתר הקטן והמתוק שלי בפינה של האינטרנט &middot; גרסה 2.0</div>
+    <p class="marquee-note" id="marquee">&lt;&lt;&lt; ברוכים הבאים! אל תשכחו לחתום בספר האורחים למטה :-) &gt;&gt;&gt;</p>
+  </header>
+
+  <!-- ============ STRIP: counter + music + badge ============ -->
+  <div class="strip">
+    <div class="counter-box" role="img" aria-label="מונה המבקרים באתר">
+      <span class="lbl">מבקרים באתר:</span>
+      <span class="odometer" id="odometer" aria-hidden="true"></span>
+    </div>
+
+    <button class="music-toggle" id="musicBtn" type="button" aria-pressed="false">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span id="musicLabel">הפעל מנגינת רקע</span>
+    </button>
+
+    <!-- "best of the web" award badge, inline SVG -->
+    <svg class="badge" width="96" height="60" viewBox="0 0 96 60" role="img" aria-label="פרס מיטב האתר לשנת 2002">
+      <defs>
+        <linearGradient id="chrome1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9a9ab6"/>
+          <stop offset=".52" stop-color="#6d6d8c"/><stop offset="1" stop-color="#d8d8ea"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="92" height="56" rx="8" fill="url(#chrome1)" stroke="#5b3a6e" stroke-width="2"/>
+      <rect x="6" y="6" width="84" height="48" rx="6" fill="#ff36a4"/>
+      <text x="48" y="24" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" fill="#fff">מיטב האתר</text>
+      <text x="48" y="42" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="17" fill="#ffe36b">2002 &#9733;</text>
+    </svg>
+  </div>
+
+  <!-- ============ MAIN: entries + sidebar ============ -->
+  <main id="main" class="cols">
+
+    <!-- ---- diary entries ---- -->
+    <section class="content" aria-label="רשומות היומן">
+
+      <article class="entry panel">
+        <span class="date">יום שלישי, 14 במאי 2002</span>
+        <span class="blink-new">חדש!</span>
+        <h2><span class="deco">&laquo;</span> מסיבת הכיתה של שישי <span class="deco">&raquo;</span></h2>
+        <p>אז זהו. אתמול הייתה המסיבה הכי גדולה של השנה אצל שירה, וכל הכיתה הגיעה. הבאתי את הדיסק שהקלטתי מהרדיו (עם שלוש שניות של הקריין באמצע, אבל שווה את זה) וכולם רקדו.</p>
+        <p>הדבר הכי מביך: נפלתי על הכיסא הפלסטיק בדיוק כשהשיר האיטי התחיל. חצי כיתה ראתה. אמא שלי אמרה שזה יהיה מצחיק בעוד עשר שנים. אנחנו נראה.</p>
+        <p class="mood">מצב רוח כרגע: מבסוטה אבל עייפה &middot; מספר כוסות קולה: הפסקתי לספור</p>
+      </article>
+
+      <div class="hr-hearts" aria-hidden="true">&#9733; &middot; &hearts; &middot; &#9733; &middot; &hearts; &middot; &#9733;</div>
+
+      <article class="entry panel">
+        <span class="date">יום ראשון, 12 במאי 2002</span>
+        <h2><span class="deco">&laquo;</span> ISQ עד שתיים בלילה <span class="deco">&raquo;</span></h2>
+        <p>גל התחבר סוף סוף ל<kbd>ICQ</kbd> ודיברנו עד שתיים בלילה, עד שאבא שלי צעק שהקו תפוס והוא לא יכול לקבל פקסים. אמרתי לו שאף אחד לא שולח פקסים בלילה. הוא לא הסכים.</p>
+        <p>קיבלתי היום שלוש הודעות מ<kbd>uh-oh!</kbd> וכל פעם קפצתי. הסאונד הזה עדיין מפחיד אותי אחרי שנה. הוספתי חמישה אנשים לרשימה, אחד מהם בכלל מכיתה ח&rsquo; המקבילה.</p>
+        <p class="mood">מצב רוח כרגע: מחוברת לרשת ומאושרת &middot; המספר שלי: 8843091 (תוסיפו אותי!)</p>
+      </article>
+
+      <div class="hr-hearts" aria-hidden="true">&#9733; &middot; &hearts; &middot; &#9733; &middot; &hearts; &middot; &#9733;</div>
+
+      <article class="entry panel">
+        <span class="date">יום חמישי, 9 במאי 2002</span>
+        <h2><span class="deco">&laquo;</span> השיר של החודש <span class="deco">&raquo;</span></h2>
+        <p>גיליתי שיר חדש ואני לא מפסיקה לשמוע אותו. הקלטתי אותו על קלטת מהרדיו ועכשיו הצד השני של הקלטת ריק בכוונה כדי שלא ידרוס אותו כלום.</p>
+        <div class="song">
+          <b>השיר של החודש שלי:</b> &bdquo;כוכבים בחלון&rdquo; &mdash; מנגינה שמדביקה לכל היום.
+          <br>אם גם אתם אוהבים אותו, כתבו לי בספר האורחים. אנחנו מועדון סודי עכשיו.
+        </div>
+        <p class="mood">מצב רוח כרגע: רומנטית קצת &middot; כמה פעמים ניגנתי מחדש: המון</p>
+      </article>
+
+      <div class="hr-hearts" aria-hidden="true">&#9733; &middot; &hearts; &middot; &#9733; &middot; &hearts; &middot; &#9733;</div>
+
+      <article class="entry panel">
+        <span class="date">יום שני, 6 במאי 2002</span>
+        <h2><span class="deco">&laquo;</span> החתול שלי גנב שניצל <span class="deco">&raquo;</span></h2>
+        <p>פסיק, החתול שלנו, קפץ על השיש בזמן ארוחת הערב וברח עם שניצל שלם בפה. רדפנו אחריו בכל הבית. הוא ניצח. הוא תמיד מנצח. עכשיו הוא ישן על המקלדת שלי כאילו כלום.</p>
+        <p>שמתי לו סרט על הצוואר לצילום, אבל הוא הוריד אותו תוך שתי דקות. חתולים לא מבינים באופנה כמו שאנחנו מבינים.</p>
+        <p class="mood">מצב רוח כרגע: כועסת עליו אבל אוהבת &middot; ניקיון על השיש: בתהליך</p>
+      </article>
+
+    </section>
+
+    <!-- ---- sidebar ---- -->
+    <aside class="side" aria-label="פינת המידע של האתר">
+
+      <!-- about me -->
+      <div class="card panel">
+        <h3>על עצמי</h3>
+        <svg class="avatar" viewBox="0 0 100 100" role="img" aria-label="ציור מצויר של ליהי">
+          <defs>
+            <radialGradient id="face" cx=".4" cy=".35" r=".8">
+              <stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f4c6a1"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="#7ac8ff" stroke="#2f7fd6" stroke-width="3"/>
+          <path d="M22 44 Q50 6 78 44 Q80 30 66 22 Q50 16 34 22 Q20 30 22 44Z" fill="#6a3f22"/>
+          <circle cx="50" cy="54" r="26" fill="url(#face)"/>
+          <path d="M24 40 Q22 66 34 78 L30 42Z" fill="#6a3f22"/>
+          <path d="M76 40 Q78 66 66 78 L70 42Z" fill="#6a3f22"/>
+          <circle cx="42" cy="52" r="3.4" fill="#3a1140"/>
+          <circle cx="58" cy="52" r="3.4" fill="#3a1140"/>
+          <circle cx="38" cy="60" r="4" fill="#ff9fce" opacity=".7"/>
+          <circle cx="62" cy="60" r="4" fill="#ff9fce" opacity=".7"/>
+          <path d="M42 64 Q50 71 58 64" stroke="#c1006e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M64 28 l3 6 6 1 -4 5 1 6 -6 -3 -6 3 1 -6 -4 -5 6 -1Z" fill="#ffe36b" stroke="#e0a400" stroke-width="1"/>
+        </svg>
+        <ul class="about-me">
+          <li><b>שם:</b> ליהי, בת 13.5</li>
+          <li><b>עיר:</b> באיזור המרכז :-)</li>
+          <li><b>אוהבת:</b> חברות, מוזיקה, החתול פסיק</li>
+          <li><b>שונאת:</b> שיעורי בית בשישי</li>
+          <li><b>חלום:</b> אתר עם רקע שמנגן לבד</li>
+        </ul>
+      </div>
+
+      <!-- BFF -->
+      <div class="card panel">
+        <h3>החברות הכי טובות</h3>
+        <ul class="bff">
+          <li><span class="dot" style="background:#ff36a4"></span> גל &mdash; שכנה וסודות</li>
+          <li><span class="dot" style="background:#7ac8ff"></span> שירה &mdash; מלכת המסיבות</li>
+          <li><span class="dot" style="background:#ffe36b"></span> נועה &mdash; מצחיקה בטירוף</li>
+          <li><span class="dot" style="background:#a06bff"></span> פסיק &mdash; חתול, אבל נחשב</li>
+        </ul>
+      </div>
+
+      <!-- weekly poll -->
+      <div class="card panel">
+        <h3>סקר שבועי</h3>
+        <form class="poll" id="poll">
+          <fieldset>
+            <legend>מה הכי טוב באינטרנט?</legend>
+
+            <label>
+              <input type="radio" name="poll" value="icq">
+              <span>ICQ עם החברות</span>
+            </label>
+            <div class="bar-row" data-for="icq">
+              <div class="barwrap"><div class="bar" style="--p:46%"></div></div>
+              <span class="pct">46%</span>
+            </div>
+
+            <label>
+              <input type="radio" name="poll" value="games">
+              <span>משחקים באתרים</span>
+            </label>
+            <div class="bar-row" data-for="games">
+              <div class="barwrap"><div class="bar" style="--p:31%"></div></div>
+              <span class="pct">31%</span>
+            </div>
+
+            <label>
+              <input type="radio" name="poll" value="music">
+              <span>להוריד שירים</span>
+            </label>
+            <div class="bar-row" data-for="music">
+              <div class="barwrap"><div class="bar" style="--p:23%"></div></div>
+              <span class="pct">23%</span>
+            </div>
+
+          </fieldset>
+          <p class="pct" id="pollThanks" style="display:none; text-align:center; margin-top:6px;">תודה שהצבעת! :-)</p>
+        </form>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ============ GUESTBOOK ============ -->
+  <section class="guestbook" aria-labelledby="gbTitle">
+    <div class="gb-head">
+      <h2 id="gbTitle" class="chrome-text">~ ספר האורחים ~</h2>
+      <p>עברתם פה? אל תהיו ביישנים, תשאירו לי ברכה קטנה. אני קוראת הכל.</p>
+    </div>
+
+    <form class="gb-form panel" id="gbForm" novalidate>
+      <div class="row">
+        <label for="gbName">השם שלכם:</label>
+        <input type="text" id="gbName" name="name" maxlength="24" required
+               autocomplete="off" placeholder="איך קוראים לכם?">
+      </div>
+      <div class="row">
+        <label for="gbMsg">ההודעה שלכם:</label>
+        <textarea id="gbMsg" name="msg" maxlength="240" required
+                  placeholder="כתבו לי משהו נחמד :-)"></textarea>
+      </div>
+      <p id="gbError" role="alert" style="display:none; color:#c1006e; font-weight:700; text-align:center; font-size:13px;"></p>
+      <div class="btns">
+        <button type="submit" class="y2k-btn">חתמו בספר!</button>
+        <button type="reset" class="y2k-btn blue">נקה</button>
+      </div>
+    </form>
+
+    <ul class="gb-list" id="gbList" aria-live="polite"></ul>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="webring">
+      <span class="badge" aria-hidden="true">
+        <svg width="88" height="31" viewBox="0 0 88 31" role="img" aria-label="באנר טבעת אתרים">
+          <rect x="1" y="1" width="86" height="29" rx="4" fill="#3a1140" stroke="#ff36a4" stroke-width="2"/>
+          <text x="44" y="13" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="9" fill="#7ac8ff">חבר בטבעת</text>
+          <text x="44" y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#ffe36b">האתרים של בנות 2002</text>
+        </svg>
+      </span>
+      <span class="badge" aria-hidden="true">
+        <svg width="88" height="31" viewBox="0 0 88 31" role="img" aria-label="באנר: נבנה בפנקס רשימות">
+          <rect x="1" y="1" width="86" height="29" rx="4" fill="#eceef6" stroke="#5b3a6e" stroke-width="2"/>
+          <text x="44" y="13" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="9" fill="#3a1140">נבנה ידנית</text>
+          <text x="44" y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#c1006e">בפנקס רשימות</text>
+        </svg>
+      </span>
+    </div>
+    <div>העמוד הזה נצפה בצג בגודל 800&times;600 :-) &middot; כל הזכויות שמורות לליהי, 2002</div>
+    <p class="disclaimer">אתר בדיוני. ליהי היא דמות מומצאת והתכנים נכתבו לצורכי הדגמה בלבד, כמחווה לאתרים האישיים של תחילת שנות האלפיים.</p>
+    <a class="totop" href="#top">&#9650; חזרה לראש העמוד &#9650;</a>
+  </footer>
+
+</div>
+
+<div id="sparkle-layer" aria-hidden="true"></div>
+
+<script>
+"use strict";
+(function(){
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ========== HIT COUNTER (localStorage odometer) ========== */
+  const KEY_HITS = "lihi2002_hits";
+  const odo = document.getElementById("odometer");
+  let hits = parseInt(localStorage.getItem(KEY_HITS) || "0", 10);
+  if (!Number.isFinite(hits) || hits < 0) hits = 0;
+  hits += 1;                               // count this visit
+  // seed with a nostalgic base so it never looks brand-new
+  const shown = 13337 + hits;
+  try { localStorage.setItem(KEY_HITS, String(hits)); } catch(e){}
+  const str = String(shown).padStart(6, "0");
+  for (const ch of str){
+    const d = document.createElement("span");
+    d.className = "digit";
+    d.textContent = ch;
+    odo.appendChild(d);
+  }
+
+  /* ========== WEEKLY POLL (fake results reveal) ========== */
+  const poll = document.getElementById("poll");
+  const thanks = document.getElementById("pollThanks");
+  poll.addEventListener("change", function(e){
+    if (e.target && e.target.name === "poll"){
+      poll.classList.add("voted");
+      thanks.style.display = "block";
+      // lock inputs so it reads as "already voted"
+      poll.querySelectorAll('input[name="poll"]').forEach(i => { i.disabled = true; });
+      // animate the bars to their preset width
+      poll.querySelectorAll(".bar").forEach(bar => {
+        const p = bar.style.getPropertyValue("--p").trim();
+        if (reduce) bar.style.width = p;
+        else requestAnimationFrame(() => { bar.style.width = p; });
+      });
+    }
+  });
+
+  /* ========== GUESTBOOK (localStorage, newest-first) ========== */
+  const KEY_GB = "lihi2002_guestbook";
+  const form = document.getElementById("gbForm");
+  const list = document.getElementById("gbList");
+  const nameI = document.getElementById("gbName");
+  const msgI  = document.getElementById("gbMsg");
+  const errEl = document.getElementById("gbError");
+
+  const seed = [
+    { name: "גל", msg: "החברה הכי טובה בעולם! האתר שלך הכי יפה שראיתי. תוסיפי עוד תמונות של פסיק :-)", t: Date.parse("2002-05-14T20:12:00") },
+    { name: "שירה", msg: "היה כיף במסיבה!!! גם אם נפלת מהכיסא זה היה מצחיק ולא מביך. נשיקות", t: Date.parse("2002-05-13T09:40:00") },
+    { name: "מבקר אלמוני", msg: "הגעתי לפה מטבעת האתרים. אתר חמוד, כל הכבוד על העבודה הידנית!", t: Date.parse("2002-05-10T17:05:00") }
+  ];
+
+  function loadGB(){
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(KEY_GB) || "null"); } catch(e){ data = null; }
+    if (!Array.isArray(data)) { data = seed.slice(); saveGB(data); }
+    return data;
+  }
+  function saveGB(data){
+    try { localStorage.setItem(KEY_GB, JSON.stringify(data)); } catch(e){}
+  }
+  function fmt(t){
+    const d = new Date(t);
+    if (isNaN(d)) return "";
+    const pad = n => String(n).padStart(2,"0");
+    return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+  }
+  const SEP = "♥ · ★ · ♥ · ★ · ♥";
+
+  function render(){
+    const data = loadGB().slice().sort((a,b)=> b.t - a.t); // newest first
+    list.innerHTML = "";
+    if (!data.length){
+      const li = document.createElement("li");
+      li.className = "gb-empty";
+      li.textContent = "עדיין אין ברכות. תהיו הראשונים לחתום :-)";
+      list.appendChild(li);
+      return;
+    }
+    data.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.className = "gb-entry";
+
+      const who = document.createElement("span");
+      who.className = "who";
+      who.textContent = item.name;
+
+      const when = document.createElement("span");
+      when.className = "when";
+      when.textContent = "  —  " + fmt(item.t);
+
+      const msg = document.createElement("div");
+      msg.className = "msg";
+      msg.textContent = item.msg;           // textContent = safe against HTML injection
+
+      li.appendChild(who);
+      li.appendChild(when);
+      li.appendChild(msg);
+      list.appendChild(li);
+
+      if (idx < data.length - 1){
+        const sep = document.createElement("li");
+        sep.className = "gb-sep";
+        sep.setAttribute("aria-hidden","true");
+        sep.textContent = SEP;
+        list.appendChild(sep);
+      }
+    });
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = nameI.value.trim();
+    const msg  = msgI.value.trim();
+    errEl.style.display = "none";
+    if (!name || !msg){
+      errEl.textContent = "רגע! צריך גם שם וגם הודעה כדי לחתום :-)";
+      errEl.style.display = "block";
+      (!name ? nameI : msgI).focus();
+      return;
+    }
+    const data = loadGB();
+    data.push({ name: name.slice(0,24), msg: msg.slice(0,240), t: Date.now() });
+    saveGB(data);
+    form.reset();
+    render();
+    // jump the newest entry into view
+    const first = list.querySelector(".gb-entry");
+    if (first) first.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    nameI.focus();
+  });
+
+  render();
+
+  /* ========== BACKGROUND MUSIC (Web Audio, off by default) ========== */
+  const musicBtn = document.getElementById("musicBtn");
+  const musicLabel = document.getElementById("musicLabel");
+  let audioCtx = null, melodyTimer = null, masterGain = null, playing = false;
+
+  // a tiny cheesy MIDI-ish loop (note frequencies in Hz), square-wave "chiptune"
+  const NOTES = [
+    523.25, 659.25, 783.99, 659.25,  // C E G E
+    587.33, 698.46, 587.33, 493.88,  // D F D B
+    523.25, 659.25, 783.99, 1046.50, // C E G C(hi)
+    987.77, 783.99, 659.25, 523.25   // B G E C
+  ];
+  let step = 0;
+
+  function startMusic(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.05;         // gentle, cheesy but not loud
+    masterGain.connect(audioCtx.destination);
+    step = 0;
+    const beat = 220; // ms per note
+    function tick(){
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = NOTES[step % NOTES.length];
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.9, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + beat/1000 * 0.9);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + beat/1000);
+      step++;
+    }
+    tick();
+    melodyTimer = setInterval(tick, beat);
+    return true;
+  }
+  function stopMusic(){
+    if (melodyTimer){ clearInterval(melodyTimer); melodyTimer = null; }
+    if (masterGain){ try { masterGain.disconnect(); } catch(e){} masterGain = null; }
+  }
+
+  musicBtn.addEventListener("click", function(){
+    playing = !playing;
+    if (playing){
+      const ok = startMusic();
+      if (!ok){ playing = false; return; }
+      musicBtn.setAttribute("aria-pressed","true");
+      musicLabel.textContent = "כבה מנגינת רקע";
+    } else {
+      stopMusic();
+      musicBtn.setAttribute("aria-pressed","false");
+      musicLabel.textContent = "הפעל מנגינת רקע";
+    }
+  });
+
+  /* ========== SPARKLE TRAIL (throttled DOM particles) ========== */
+  if (!reduce){
+    const layer = document.getElementById("sparkle-layer");
+    const COLORS = ["#ff36a4","#7ac8ff","#ffe36b","#ffffff","#a06bff"];
+    let lastSpawn = 0;
+    const THROTTLE = 55; // ms between particles
+
+    function starSVG(color){
+      return '<svg width="14" height="14" viewBox="0 0 14 14">'+
+        '<path d="M7 0 l1.8 4.4 4.7.4 -3.6 3 1.2 4.6 -4.1-2.5 -4.1 2.5 1.2-4.6 -3.6-3 4.7-.4Z" '+
+        'fill="'+color+'" stroke="#fff" stroke-width="0.6"/></svg>';
+    }
+
+    function spawn(x, y){
+      const s = document.createElement("div");
+      s.className = "spark";
+      const color = COLORS[(Math.random()*COLORS.length)|0];
+      s.innerHTML = starSVG(color);
+      const jx = (Math.random()*16 - 8);
+      const drift = 26 + Math.random()*22;
+      const rot = (Math.random()*180 - 90);
+      s.style.left = (x - 7) + "px";
+      s.style.top  = (y - 7) + "px";
+      s.style.opacity = "1";
+      s.style.transform = "translate(0,0) scale(1) rotate(0deg)";
+      layer.appendChild(s);
+      // animate down + fade with the Web Animations API (respects the transform)
+      const anim = s.animate([
+        { transform: "translate(0px,0px) scale(1) rotate(0deg)",       opacity: 1 },
+        { transform: "translate("+jx+"px,"+drift+"px) scale(.2) rotate("+rot+"deg)", opacity: 0 }
+      ], { duration: 750, easing: "ease-out", fill: "forwards" });
+      anim.onfinish = () => s.remove();
+    }
+
+    function onMove(e){
+      const now = performance.now();
+      if (now - lastSpawn < THROTTLE) return;
+      lastSpawn = now;
+      spawn(e.clientX, e.clientY);
+    }
+    window.addEventListener("mousemove", onMove, { passive:true });
+
+    // touch: gentle sparkle on move too
+    window.addEventListener("touchmove", function(e){
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      const now = performance.now();
+      if (now - lastSpawn < THROTTLE) return;
+      lastSpawn = now;
+      spawn(t.clientX, t.clientY);
+    }, { passive:true });
+  }
+
+})();
+</script>
+</body>
+</html>

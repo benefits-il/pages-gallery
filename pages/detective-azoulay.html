@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="התיק של המפקח אזולאי — סיפור בלשי מסתעף מ־תל אביב הקטנה, 1949, שבו הקורא מחליט. תיק היהלום שנעלם. סיפור בדיוני שנכתב לצורכי הדגמה.">
+<meta name="theme-color" content="#0b0b0d">
+<title>התיק של המפקח אזולאי · תיק היהלום שנעלם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Miriam+Libre:wght@400;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=Cousine:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ============ 0. RESET + TOKENS ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root{
+  --black:      #0b0b0d;
+  --black-2:    #121216;
+  --coal:       #17171c;
+  --smoke:      #1d1d23;
+  --ash:        #2a2a31;
+  --paper:      #d6d2c8;
+  --paper-hi:   #efece3;
+  --paper-lo:   #a9a598;
+  --grey:       #8b8880;
+  --grey-dim:   #66645d;
+  --red:        #b0161a;
+  --red-hi:     #d21f24;
+  --red-dim:    #6e1214;
+  --rule:       rgba(214,210,200,.16);
+  --rule-hi:    rgba(214,210,200,.34);
+  --measure:    38rem;
+}
+
+html{ scroll-behavior:smooth; background:var(--black); }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+body{
+  font-family:'Cousine','Miriam Libre',monospace;
+  font-size:1.04rem;
+  line-height:1.85;
+  color:var(--paper);
+  background-color:var(--black);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(60,58,52,.34), transparent 60%),
+    radial-gradient(ellipse 90% 70% at 50% 120%, rgba(0,0,0,.85), transparent 60%);
+  min-height:100dvh;
+  overflow-x:hidden;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- venetian-blind light stripes cast over the whole page ---- */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  z-index:2;
+  pointer-events:none;
+  background-image:repeating-linear-gradient(
+    177deg,
+    rgba(255,252,240,.045) 0px,
+    rgba(255,252,240,.045) 2px,
+    transparent 2px,
+    transparent 34px
+  );
+  mix-blend-mode:screen;
+  opacity:.7;
+}
+
+/* ---- film grain over everything (inline SVG noise, no external file) ---- */
+body::after{
+  content:"";
+  position:fixed; inset:-50%;
+  z-index:60;
+  width:200%; height:200%;
+  pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='260' height='260' filter='url(%23n)' opacity='0.55'/></svg>");
+  opacity:.09;
+  mix-blend-mode:overlay;
+  animation:grain 620ms steps(5) infinite;
+}
+@keyframes grain{
+  0%{ transform:translate(0,0); }
+  20%{ transform:translate(-4%,3%); }
+  40%{ transform:translate(3%,-5%); }
+  60%{ transform:translate(-3%,4%); }
+  80%{ transform:translate(5%,-2%); }
+  100%{ transform:translate(0,0); }
+}
+@media (prefers-reduced-motion: reduce){
+  body::after{ animation:none; }
+  body::before{ opacity:.5; }
+}
+
+/* ---- vignette edges ---- */
+.vignette{
+  position:fixed; inset:0;
+  z-index:1;
+  pointer-events:none;
+  box-shadow:inset 0 0 12rem 3rem rgba(0,0,0,.9), inset 0 0 4rem 0 rgba(0,0,0,.6);
+}
+
+::selection{ background:var(--red); color:var(--paper-hi); }
+
+a{ color:inherit; }
+
+:focus-visible{
+  outline:2px solid var(--red-hi);
+  outline-offset:3px;
+  background:rgba(176,22,26,.12);
+}
+
+/* ============ 1. SKIP LINK ============ */
+.skip{
+  position:absolute; inset-inline-start:1rem; top:-4rem;
+  z-index:200;
+  background:var(--red); color:var(--paper-hi);
+  font-family:'Miriam Libre',monospace; font-weight:700; font-size:.9rem;
+  padding:.55rem 1.15rem;
+  text-decoration:none;
+  letter-spacing:.02em;
+  transition:top .18s ease;
+}
+.skip:focus-visible{ top:.7rem; outline-color:var(--paper-hi); }
+
+/* ============ 2. LAYOUT SHELL ============ */
+.wrap{
+  position:relative;
+  z-index:3;
+  max-width:74rem;
+  margin-inline:auto;
+  padding:clamp(1rem,3.5vw,2.4rem) clamp(1rem,4vw,2.4rem) 4rem;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 21rem;
+  gap:clamp(1.4rem,3vw,2.6rem);
+  align-items:start;
+}
+@media (max-width:64rem){
+  .wrap{ grid-template-columns:minmax(0,1fr); }
+}
+
+/* ============ 3. MASTHEAD ============ */
+.masthead{
+  grid-column:1 / -1;
+  border-block-end:1px solid var(--rule-hi);
+  padding-block-end:1.1rem;
+  margin-block-end:.4rem;
+}
+.tag-row{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem 1.1rem;
+  font-family:'Miriam Libre',monospace;
+  font-size:.72rem; letter-spacing:.22em;
+  color:var(--grey);
+  text-transform:none;
+}
+.tag-row .dot{ color:var(--red); }
+.masthead h1{
+  font-family:'Frank Ruhl Libre',serif;
+  font-weight:900;
+  font-size:clamp(2rem,7vw,3.7rem);
+  line-height:1.02;
+  letter-spacing:-.01em;
+  color:var(--paper-hi);
+  margin-block:.55rem .15rem;
+  text-shadow:0 2px 0 rgba(0,0,0,.6), 0 0 30px rgba(0,0,0,.4);
+}
+.masthead .sub{
+  font-family:'Miriam Libre',monospace;
+  font-size:clamp(.85rem,2.4vw,1.02rem);
+  color:var(--paper-lo);
+  letter-spacing:.02em;
+  max-width:44rem;
+}
+.masthead .sub .em{ color:var(--red-hi); font-weight:700; }
+
+/* ============ 4. STORY COLUMN ============ */
+.stage{
+  position:relative;
+  min-width:0;
+}
+
+.file-strip{
+  display:flex; align-items:center; gap:.7rem;
+  font-family:'Miriam Libre',monospace;
+  font-size:.7rem; letter-spacing:.2em;
+  color:var(--grey);
+  margin-block-end:1rem;
+}
+.file-strip::before,
+.file-strip::after{
+  content:""; flex:1; height:1px;
+  background:linear-gradient(90deg,transparent,var(--rule),transparent);
+}
+.file-strip span{ white-space:nowrap; }
+
+/* ---- the scene card: a dossier page under a hard lamp ---- */
+.scene{
+  position:relative;
+  background:
+    linear-gradient(155deg, rgba(255,252,240,.05), transparent 45%),
+    var(--coal);
+  border:1px solid var(--ash);
+  border-block-start:2px solid var(--rule-hi);
+  padding:clamp(1.3rem,3.5vw,2.4rem);
+  box-shadow:
+    0 1.6rem 3.4rem rgba(0,0,0,.6),
+    inset 0 0 5rem rgba(0,0,0,.55);
+}
+/* harsh chiaroscuro: a shaft of lamp-light in the top corner */
+.scene::before{
+  content:"";
+  position:absolute; inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 88% -8%, rgba(255,246,214,.10), transparent 60%);
+  mix-blend-mode:screen;
+}
+
+.scene .place{
+  font-family:'Miriam Libre',monospace;
+  font-size:.72rem; letter-spacing:.22em;
+  color:var(--red-hi);
+  margin-block-end:.9rem;
+  display:flex; align-items:center; gap:.6rem;
+}
+.scene .place .sq{ width:.5rem; height:.5rem; background:var(--red); box-shadow:0 0 10px var(--red); flex:none; }
+
+.scene h2{
+  font-family:'Frank Ruhl Libre',serif;
+  font-weight:700;
+  font-size:clamp(1.35rem,4vw,1.95rem);
+  line-height:1.22;
+  color:var(--paper-hi);
+  margin-block-end:1rem;
+}
+
+.prose p{
+  margin-block-end:1rem;
+  max-width:var(--measure);
+  color:var(--paper);
+}
+.prose p:first-of-type::first-letter{
+  font-family:'Frank Ruhl Libre',serif;
+  font-weight:900;
+  font-size:3.1em;
+  float:inline-start;
+  line-height:.78;
+  padding-inline-end:.12em;
+  padding-block-start:.06em;
+  color:var(--red-hi);
+}
+.prose em{ color:var(--paper-hi); font-style:italic; }
+.prose .whisper{ color:var(--grey); }
+
+/* clue-locked passage — only rendered when the clue is held */
+.prose .memory{
+  display:block;
+  border-inline-start:2px solid var(--red);
+  padding-inline-start:.9rem;
+  margin-block:1rem;
+  color:var(--paper-hi);
+  background:linear-gradient(90deg, rgba(176,22,26,.10), transparent 80%);
+}
+.prose .memory .tag{
+  font-family:'Miriam Libre',monospace;
+  font-size:.66rem; letter-spacing:.2em;
+  color:var(--red-hi);
+  display:block; margin-block-end:.2rem;
+}
+
+/* ---- choices ---- */
+.choices{
+  margin-block-start:1.6rem;
+  display:flex; flex-direction:column; gap:.7rem;
+}
+.choice{
+  appearance:none;
+  text-align:start;
+  font-family:'Cousine','Miriam Libre',monospace;
+  font-size:1rem;
+  line-height:1.5;
+  color:var(--paper);
+  background:var(--smoke);
+  border:1px solid var(--ash);
+  padding:.85rem 1.05rem .85rem 1.05rem;
+  cursor:pointer;
+  position:relative;
+  transition:background .16s ease, border-color .16s ease, transform .12s ease, color .16s ease;
+}
+.choice::before{
+  content:"←";
+  color:var(--red-hi);
+  font-weight:700;
+  margin-inline-start:.7rem;
+  float:inline-end;
+  opacity:.55;
+  transition:opacity .16s ease, transform .16s ease;
+}
+.choice:hover, .choice:focus-visible{
+  background:var(--ash);
+  border-color:var(--red-dim);
+  color:var(--paper-hi);
+}
+.choice:hover::before, .choice:focus-visible::before{
+  opacity:1;
+  transform:translateX(-.25rem);
+}
+.choice:active{ transform:translateY(1px); }
+.choice.memory-choice{
+  border-color:var(--red-dim);
+  background:linear-gradient(90deg, rgba(176,22,26,.12), var(--smoke));
+}
+.choice.memory-choice .flag{
+  display:block;
+  font-family:'Miriam Libre',monospace;
+  font-size:.64rem; letter-spacing:.16em;
+  color:var(--red-hi);
+  margin-block-end:.25rem;
+}
+@media (prefers-reduced-motion: reduce){
+  .choice, .choice::before{ transition:none; }
+}
+
+/* ---- cipher puzzle ---- */
+.cipher{
+  margin-block-start:1.5rem;
+  border:1px dashed var(--red-dim);
+  background:rgba(176,22,26,.06);
+  padding:1.1rem 1.15rem;
+}
+.cipher .cap{
+  font-family:'Miriam Libre',monospace;
+  font-size:.7rem; letter-spacing:.2em;
+  color:var(--red-hi);
+  margin-block-end:.6rem;
+}
+.cipher .glyphs{
+  font-family:'Cousine',monospace;
+  font-size:clamp(1.1rem,4vw,1.5rem);
+  letter-spacing:.35em;
+  color:var(--paper-hi);
+  margin-block-end:.4rem;
+  word-break:break-word;
+}
+.cipher .hint{ color:var(--grey); font-size:.9rem; margin-block-end:.9rem; }
+.cipher form{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:stretch; }
+.cipher input{
+  flex:1 1 12rem;
+  font-family:'Cousine',monospace;
+  font-size:1.05rem;
+  color:var(--paper-hi);
+  background:var(--black-2);
+  border:1px solid var(--ash);
+  padding:.7rem .9rem;
+  min-width:0;
+  text-align:start;
+}
+.cipher input:focus-visible{ border-color:var(--red-hi); outline-offset:2px; }
+.cipher button{
+  appearance:none;
+  font-family:'Miriam Libre',monospace;
+  font-weight:700; font-size:.9rem; letter-spacing:.06em;
+  color:var(--paper-hi);
+  background:var(--red);
+  border:1px solid var(--red-hi);
+  padding:.7rem 1.4rem;
+  cursor:pointer;
+  transition:background .15s ease;
+}
+.cipher button:hover, .cipher button:focus-visible{ background:var(--red-hi); }
+.cipher .verdict{
+  margin-block-start:.8rem;
+  font-size:.92rem;
+  min-height:1.2em;
+}
+.cipher .verdict.bad{ color:var(--red-hi); }
+.cipher .verdict.good{ color:var(--paper-hi); }
+
+/* ---- endings ---- */
+.ending{
+  margin-block-start:1.6rem;
+  border-block-start:1px solid var(--rule-hi);
+  padding-block-start:1.2rem;
+}
+.ending .stamp{
+  display:inline-block;
+  font-family:'Frank Ruhl Libre',serif;
+  font-weight:900;
+  font-size:clamp(1rem,3vw,1.3rem);
+  letter-spacing:.08em;
+  color:var(--red-hi);
+  border:3px solid var(--red);
+  padding:.35rem 1.1rem;
+  transform:rotate(-3.5deg);
+  box-shadow:0 0 0 1px rgba(176,22,26,.3);
+  filter:url(#rough);
+  margin-block-end:1rem;
+}
+.ending.fail .stamp{ color:var(--grey); border-color:var(--grey-dim); }
+.ending.partial .stamp{ color:var(--paper-hi); border-color:var(--paper-lo); }
+
+.restart-row{
+  margin-block-start:1.4rem;
+  display:flex; flex-wrap:wrap; gap:.7rem;
+}
+.btn-ghost{
+  appearance:none;
+  font-family:'Miriam Libre',monospace;
+  font-weight:700; font-size:.86rem; letter-spacing:.06em;
+  color:var(--paper);
+  background:transparent;
+  border:1px solid var(--ash);
+  padding:.7rem 1.3rem;
+  cursor:pointer;
+  transition:border-color .15s ease, color .15s ease, background .15s ease;
+}
+.btn-ghost:hover, .btn-ghost:focus-visible{ border-color:var(--red); color:var(--paper-hi); background:rgba(176,22,26,.08); }
+.btn-ghost.solid{ background:var(--red); border-color:var(--red-hi); color:var(--paper-hi); }
+.btn-ghost.solid:hover, .btn-ghost.solid:focus-visible{ background:var(--red-hi); }
+
+/* ---- scene transition ---- */
+.stage.turning .scene{ opacity:.12; transform:translateY(6px); }
+.scene{ transition:opacity .28s ease, transform .28s ease; }
+@media (prefers-reduced-motion: reduce){
+  .stage.turning .scene, .scene{ transition:none; opacity:1; transform:none; }
+}
+
+/* ============ 5. EVIDENCE BOARD (aside) ============ */
+.board{
+  position:sticky; top:1.2rem;
+  align-self:start;
+  background:
+    linear-gradient(160deg, rgba(255,252,240,.04), transparent 40%),
+    var(--black-2);
+  border:1px solid var(--ash);
+  padding:1.1rem 1.05rem 1.3rem;
+  box-shadow:0 1.2rem 2.6rem rgba(0,0,0,.55);
+}
+@media (max-width:64rem){
+  .board{ position:static; }
+}
+.board h3{
+  font-family:'Frank Ruhl Libre',serif;
+  font-weight:700; font-size:1.1rem;
+  color:var(--paper-hi);
+  display:flex; align-items:center; gap:.55rem;
+  margin-block-end:.2rem;
+}
+.board h3 .sq{ width:.55rem; height:.55rem; background:var(--red); box-shadow:0 0 8px var(--red); }
+.board .meta{
+  font-family:'Miriam Libre',monospace;
+  font-size:.66rem; letter-spacing:.16em;
+  color:var(--grey);
+  margin-block-end:.9rem;
+}
+
+/* the corkboard with red threads */
+.corkwrap{ position:relative; }
+.threads{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  pointer-events:none;
+  z-index:1;
+}
+.threads line{
+  stroke:var(--red);
+  stroke-width:1.4;
+  opacity:.85;
+  filter:drop-shadow(0 0 2px rgba(176,22,26,.6));
+  stroke-dasharray:200;
+  stroke-dashoffset:0;
+}
+.threads line.draw{ animation:thread .6s ease forwards; }
+@keyframes thread{ from{ stroke-dashoffset:200; } to{ stroke-dashoffset:0; } }
+@media (prefers-reduced-motion: reduce){
+  .threads line.draw{ animation:none; stroke-dashoffset:0; }
+}
+
+.clues{
+  list-style:none;
+  position:relative;
+  z-index:2;
+  display:flex; flex-direction:column; gap:.55rem;
+}
+.clue-item{
+  position:relative;
+  background:var(--paper);
+  color:var(--black);
+  font-family:'Miriam Libre',monospace;
+  font-size:.82rem;
+  line-height:1.4;
+  padding:.6rem .7rem .55rem;
+  box-shadow:2px 3px 0 rgba(0,0,0,.5);
+  transform:rotate(var(--tilt,-1deg));
+  border-block-start:.35rem solid var(--paper-hi);
+}
+.clue-item::before{ /* pushpin */
+  content:"";
+  position:absolute; top:-.4rem; inset-inline-end:.6rem;
+  width:.7rem; height:.7rem; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--red-hi), var(--red-dim));
+  box-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+.clue-item .k{
+  display:block;
+  font-size:.6rem; letter-spacing:.14em;
+  color:var(--red-dim);
+  margin-block-end:.15rem;
+}
+.clue-item.new{ animation:pin .4s ease; }
+@keyframes pin{ from{ transform:rotate(var(--tilt,-1deg)) scale(.6); opacity:0; } to{ transform:rotate(var(--tilt,-1deg)) scale(1); opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .clue-item.new{ animation:none; } }
+
+.board .empty{
+  font-family:'Miriam Libre',monospace;
+  font-size:.8rem;
+  color:var(--grey-dim);
+  border:1px dashed var(--ash);
+  padding:.9rem;
+  text-align:center;
+}
+
+.board .progress{
+  margin-block-start:1rem;
+  font-family:'Miriam Libre',monospace;
+  font-size:.66rem; letter-spacing:.14em;
+  color:var(--grey);
+}
+.board .bar{
+  height:.35rem;
+  background:var(--smoke);
+  margin-block-start:.4rem;
+  overflow:hidden;
+}
+.board .bar > i{
+  display:block; height:100%;
+  background:var(--red);
+  width:0%;
+  transition:width .5s ease;
+}
+@media (prefers-reduced-motion: reduce){ .board .bar > i{ transition:none; } }
+
+.board-reset{
+  margin-block-start:1.1rem;
+  width:100%;
+}
+
+/* ============ 6. FOOTER ============ */
+.foot{
+  grid-column:1 / -1;
+  margin-block-start:2.4rem;
+  border-block-start:1px solid var(--rule);
+  padding-block-start:1.2rem;
+  font-family:'Miriam Libre',monospace;
+  font-size:.72rem; letter-spacing:.06em;
+  color:var(--grey-dim);
+  line-height:1.7;
+}
+.foot .disc{ color:var(--grey); }
+.foot .marks{ margin-block-start:.4rem; }
+
+svg.defs{ position:absolute; width:0; height:0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">דילוג אל התיק</a>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- SVG filter defs: rough edges for the ink stamps -->
+<svg class="defs" aria-hidden="true">
+  <filter id="rough">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="2" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4"/>
+  </filter>
+</svg>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="tag-row">
+      <span>תל אביב הקטנה</span><span class="dot">◆</span>
+      <span>קיץ 1949</span><span class="dot">◆</span>
+      <span>תיק היהלום שנעלם</span><span class="dot">◆</span>
+      <span>מדור פנימי · חסוי</span>
+    </div>
+    <h1>התיק של המפקח אזולאי</h1>
+    <p class="sub">חקירה מסתעפת שבה <span class="em">אתה</span> המפקח. כל דלת שתפתח סוגרת אחרת. אסוף את הראיות, מתח את החוטים האדומים, ופענח את הצופן — רק כך תגיע אל האמת המלאה. <span class="whisper">סיפור בדיוני שנכתב לצורכי הדגמה.</span></p>
+  </header>
+
+  <!-- ===== STORY STAGE ===== -->
+  <main class="stage" id="stage" aria-live="polite">
+    <div class="file-strip"><span id="crumb">תיק פתוח · סצנה 1</span></div>
+    <article class="scene" id="scene" tabindex="-1">
+      <!-- injected by JS -->
+    </article>
+  </main>
+
+  <!-- ===== EVIDENCE BOARD ===== -->
+  <aside class="board" aria-label="תיק הראיות">
+    <h3><span class="sq" aria-hidden="true"></span>תיק הראיות</h3>
+    <p class="meta">כל רמז נעוץ ללוח וקשור בחוט אדום לקודמו.</p>
+    <div class="corkwrap">
+      <svg class="threads" id="threads" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <ul class="clues" id="clues">
+        <li class="empty" id="clues-empty">הלוח ריק. הראיות ייאספו תוך כדי החקירה.</li>
+      </ul>
+    </div>
+    <div class="progress">
+      <span id="progress-text">0 מתוך 6 ראיות נאספו</span>
+      <div class="bar" aria-hidden="true"><i id="progress-fill"></i></div>
+    </div>
+    <button class="btn-ghost board-reset" id="reset-side" type="button">תיק חדש</button>
+  </aside>
+
+  <footer class="foot">
+    <div class="disc">כל הדמויות, המקומות והאירועים בדויים. סיפור בלשי בדיוני שנכתב לצורכי הדגמה של עמוד אינטרנט אינטראקטיבי.</div>
+    <div class="marks">התקדמות ורמזים נשמרים במכשיר שלך. לחיצה על ״תיק חדש״ מוחקת הכל ומתחילה מבראשית.</div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     0. CLUE DEFINITIONS — the six pieces of evidence.
+        id -> short label shown on the board.
+     ============================================================ */
+  var CLUES = {
+    lipstick:  { k:"ראיה", t:"סימן שפתון ארגמן על כוס הקוניאק" },
+    ledger:    { k:"ראיה", t:"פנקס חשבונות עם דף שנתלש" },
+    key:       { k:"ראיה", t:"מפתח פליז זעיר, מספר 14 חרוט" },
+    telegram:  { k:"ראיה", t:"מברק קרוע: ...הספינה יוצאת בשלוש" },
+    watch:     { k:"ראיה", t:"שעון כיס שנעצר ב־2:47" },
+    cipher:    { k:"מפתח", t:"הצופן פוענח: המילה שנפתחה בו" }
+  };
+  var TOTAL_CLUES = 6;
+
+  /* ============================================================
+     1. SCENE GRAPH — the branching engine.
+        Each scene: place, title, prose (array of html paragraphs),
+        gain (clues added on arrival), choices, or an ending/cipher.
+        A choice may require a clue (needs) to appear.
+     ============================================================ */
+  var SCENES = {
+
+    start: {
+      place:"רחוב אלנבי · אחרי חצות",
+      title:"היהלום שקוראים לו ״עין הלילה״ נעלם, ואיתו כל מי שידע איפה הוא",
+      prose:[
+        "הגשם ירד על תל אביב הקטנה כמו שרק גשם של סוף קיץ יורד — פתאומי, חם, ומלוכלך מאבק. עמדתי בפתח חנות התכשיטים של רוזנברג ברחוב אלנבי, כובע רטוב על העיניים, וסיגריה שכבתה בין האצבעות עוד לפני שהצלחתי להצית אותה.",
+        "רוזנברג היה שרוע על הרצפה מאחורי הדלפק, חי ונושם, אבל לבן כמו סדין. ה־<em>עין הלילה</em> — יהלום בגודל של אגוז מלך, ששווה יותר מכל הרחוב הזה יחד — נעלם מהכספת. הכספת לא נפרצה. היא נפתחה. מישהו ידע את הצירוף.",
+        "״שני אנשים היו כאן הלילה,״ לחש רוזנברג. ״אישה בשמלה כחולה. וגבר עם צליעה. אחד מהם לקח אותו. תבחר במי אתה מתחיל, מפקח, כי עד הבוקר שניהם ייעלמו.״"
+      ],
+      choices:[
+        { t:"אני בודק קודם את הדלפק והכוסות — מה שנשאר מאחור מדבר.", to:"desk" },
+        { t:"אני יוצא מיד אל הנמל. גבר צולע לא מתרחק מהמים.", to:"harbor_early" },
+        { t:"אני מרים את רוזנברג ודורש את הצירוף. מי עוד הכיר אותו?", to:"rosenberg" }
+      ]
+    },
+
+    desk: {
+      place:"מאחורי הדלפק · פנס יד",
+      title:"על הזכוכית נשאר סימן ארגמן, כמו נשיקה שנשכחה",
+      gain:["lipstick"],
+      prose:[
+        "כיוונתי את פנס היד אל הדלפק. שתי כוסות קוניאק. אחת ריקה עד הסוף — שתויה בנחת. השנייה כמעט מלאה, ועל שפתה סימן <em>שפתון בצבע ארגמן</em>, חד כמו חתך סכין. מי ששתתה ממנה לא באה לשתות. היא באה כדי שיראו אותה.",
+        "מתחת לכוס, פינה של נייר בצבצה. משכתי — <em>פנקס חשבונות</em> קטן, כרוך בעור. הדף האחרון נתלש בכוח; נשארו רק סיבי הנייר בכריכה. מי שלקח את הדף לקח איתו שם.",
+        "<span class=\"whisper\">שני חוטים נמתחו לי בראש. הארגמן מוליך לאישה. הפנקס מוליך לכסף. הם לא בהכרח מובילים לאותו מקום.</span>"
+      ],
+      choices:[
+        { t:"האישה בשמלה הכחולה. אני מחפש את בעלת הארגמן במועדון ״הלילה הכחול״.", to:"club" },
+        { t:"הפנקס. אני נוסע אל רואה החשבון של רוזנברג לפני שהוא מתעורר.", to:"accountant" }
+      ]
+    },
+
+    rosenberg: {
+      place:"מאחורי הדלפק · לחישות",
+      title:"״את הצירוף ידעו שלושה,״ אמר, ״ואחד מהם כבר מת״",
+      gain:["watch"],
+      prose:[
+        "הרמתי אותו אל הכיסא. הוא רעד. ״את הצירוף,״ מלמל, ״ידעו שלושה. אני. השותף שלי, לוינסון — שנקבר לפני חודש. והמזכירה שלי.״ קולו נשבר על המילה האחרונה.",
+        "הוצאתי מכיסו <em>שעון כיס</em> ישן. המחוגים קפאו על 2:47. ״הוא נפל כשדחפו אותי,״ אמר. ״זו השעה. תזכור אותה, מפקח, כי מישהו רצה שתישאר.״",
+        "השעה נחקקה לי. 2:47. עוד לא ידעתי שהיא תהיה המפתח לכל התיק. שאלתי על המזכירה. הוא הסתכל הצידה. ״שמלה כחולה,״ אמר. ״שפתון אדום. תמצא אותה במועדון.״"
+      ],
+      choices:[
+        { t:"אני יורד אל מועדון ״הלילה הכחול״ לחפש את המזכירה.", to:"club" },
+        { t:"לוינסון מת לפני חודש? אני בודק קודם את קברו של השותף.", to:"grave" }
+      ]
+    },
+
+    harbor_early: {
+      place:"נמל תל אביב · רציף 3",
+      title:"רצת אל המים לפני שהיו לך רגליים לעמוד עליהן",
+      prose:[
+        "רצתי אל הנמל בלי כלום ביד. הרציף היה ריק, מלבד ערפל שעלה מהמים כמו נשימה של דג ענק. עמדתי שם עשרים דקות. שום גבר צולע. שום ספינה. רק שומר לילה זקן שצחק עליי מבעד לשיניו החסרות.",
+        "״באת בלי שום קצה חוט, מפקח?״ הוא ירק לים. ״כאן יוצאות שלוש ספינות ביום. בלי שם, בלי שעה, בלי סימן — אתה יכול לחכות עד יום הדין.״",
+        "הוא צדק. יצאתי אל הלילה בלי ראיה אחת, ובלי ראיה — הנמל בולע אותך. חזרתי אל אלנבי בידיים ריקות, והבוקר כבר האיר. מאוחר מדי."
+      ],
+      ending:{ kind:"fail", stamp:"התיק נסגר · ללא פתרון", text:"מיהרת אל הסוף לפני שאספת את ההתחלה. בלי ראיה ביד, הנמל שמר את סודו. אזולאי חזר לשולחן שלו, והיהלום נעלם לתמיד." }
+    },
+
+    grave: {
+      place:"בית הקברות הישן · שחר",
+      title:"על מצבה חדשה מונחת ראיה שלא הייתה צריכה להיות שם",
+      gain:["key"],
+      prose:[
+        "קברו של לוינסון היה טרי, האדמה עוד כהה. ועל השיש, במקום שאמורים להיות פרחים, הונח דבר קטן שנצץ. <em>מפתח פליז</em> זעיר, ועליו חרוט מספר: 14.",
+        "מפתח כזה אני מכיר. תא נעילה. יש שורה שלמה כזאת במשרד המכס בנמל. מישהו השאיר אותו כאן בכוונה — או שמישהו לא הספיק לחזור לקחת אותו.",
+        "<span class=\"whisper\">שתי אפשרויות. או שהמת מנסה לדבר, או שהחי מנסה להטעות. בשני המקרים, המפתח מוליך אל הנמל.</span>"
+      ],
+      choices:[
+        { t:"אני לוקח את המפתח ויורד אל תאי הנעילה בנמל.", to:"harbor_key" },
+        { t:"קודם המזכירה. פנים חיים מספרים יותר ממתכת קרה.", to:"club" }
+      ]
+    },
+
+    club: {
+      place:"מועדון ״הלילה הכחול״ · תת־קרקע",
+      title:"היא ישבה מתחת לזרקור, ובידיה סימני הצבע של הפשע",
+      gain:["lipstick"],
+      prose:[
+        "ירדתי במדרגות אל מרתף מלא עשן, שבו סקסופון בכה בפינה. היא ישבה לבד ליד הבר — <em>שמלה כחולה</em>, שפתיים ארגמן, ובעיניים שני דברים בבת אחת: פחד, ובוז. המזכירה של רוזנברג. השם שלה, גילתה לי אחר כך, מרים.",
+        "״ידעתי שתבוא,״ אמרה, ומחצה סיגריה. ״כולם באים אליי בסוף. אבל אני לא לקחתי את היהלום, מפקח. אני רק ידעתי את הצירוף. יש הבדל.״",
+        "היא הצמידה כוס אל שפתיה, והשאירה עליה את אותו סימן ארגמן שראיתי על הדלפק. ״שאל את עצמך,״ לחשה, ״מי מרוויח מזה שיאשימו אישה יפה. ומי מרוויח מזה שספינה תצא בשלוש.״"
+      ],
+      choices:[
+        { t:"״ספינה בשלוש? איזו ספינה?״ אני לוחץ עליה על הנמל.", to:"club_ship" },
+        { t:"״אם לא את — אז מי ידע את הצירוף חוץ ממך?״", to:"club_third" }
+      ]
+    },
+
+    club_ship: {
+      place:"מועדון ״הלילה הכחול״ · הבר",
+      title:"מברק קרוע החליק על השיש כמו קלף מסומן",
+      gain:["telegram"],
+      prose:[
+        "היא הוציאה מתיק היד פיסת נייר קרועה ודחפה אותה אליי. <em>מברק</em>, חצי שרוף, חצי קרוע. הצלחתי לקרוא רק שבר משפט: ״...הסחורה עוברת · הספינה יוצאת בשלוש · אל תבוא בעצמך...״",
+        "״מצאתי אותו בפח של רוזנברג לפני שבוע,״ אמרה. ״הוא לא כתב אותו. מישהו שלח לו אותו. מישהו שרוזנברג פחד ממנו יותר מכל גנב.״",
+        "השעה שלוש. הנמל. הכל התחיל להתחבר, אבל עוד היה חסר לי החוט האמצעי. <span class=\"whisper\">מי שולח מברק ומזהיר ׳אל תבוא בעצמך׳? רק מי ששולט במישהו אחר.</span>"
+      ],
+      choices:[
+        { t:"״מי שלח את המברק?״ אני חייב את השם השלישי.", to:"club_third" },
+        { t:"אין זמן. אני יורד אל הנמל עם מה שיש לי.", to:"harbor_gate" }
+      ]
+    },
+
+    club_third: {
+      place:"מועדון ״הלילה הכחול״ · לחישה אחרונה",
+      title:"היא כתבה שם על מפית, וקרעה אותה לפני שהספקתי לקרוא הכל",
+      gain:["ledger"],
+      prose:[
+        "היא היססה. ואז לקחה מפית, כתבה עליה משהו, ותכף קרעה אותה לחצי — כאילו התחרטה באמצע. השאירה בידי חצי שם וחצי מספר. ולצידו דחפה אליי <em>פנקס חשבונות</em> קטן. ״זה של רוזנברג,״ אמרה. ״הדף האחרון נתלש. תמצא מי תלש אותו, ותמצא את הגנב.״",
+        "פתחתי את הפנקס. עמודות של מספרים, תאריכים, ראשי תיבות. ובעמוד לפני האחרון, שם אחד חזר שוב ושוב, מסומן בעיפרון אדום: ״ק.ד.״",
+        "״קדרון,״ אמרה מרים, וקמה ללכת. ״זה כל מה שאני נותנת לך. השאר אתה תצטרך להוכיח לבד. ואם אתה חכם, מפקח — תספור את השעות.״"
+      ],
+      choices:[
+        { t:"אני יורד אל שער הנמל בעקבות השם קדרון.", to:"harbor_gate" },
+        { t:"״תספור את השעות?״ אני חוזר אל רוזנברג עם השם.", to:"confront_rosenberg" }
+      ]
+    },
+
+    accountant: {
+      place:"משרד רואה החשבון · שחר",
+      title:"הספרים לא משקרים — רק מי שכותב בהם משקר",
+      gain:["ledger"],
+      prose:[
+        "רואה החשבון של רוזנברג פתח לי בפיג׳מה, עם עיניים נפוחות. על שולחנו כבר חיכה <em>פנקס החשבונות</em> — עותק שני, שרוזנברג לא ידע שקיים. הדף שנתלש מהמקור היה כאן, שלם.",
+        "בעמוד האחרון, שם אחד חזר בכל חודש, מסומן באדום: ״ק.ד. — קדרון.״ סכומים שיצאו מהעסק אל אדם בשם קדרון, בלי חשבונית, בלי הסבר. כסף ששותק.",
+        "״קדרון הלווה לרוזנברג כשהעסק כמעט קרס,״ אמר רואה החשבון בשקט. ״ומאז רוזנברג שילם לו כל חודש. אבל החודש הוא לא יכול היה לשלם. אז אולי קדרון בא לקחת משהו ששווה יותר מכסף.״"
+      ],
+      choices:[
+        { t:"אני יורד אל שער הנמל לחפש את קדרון.", to:"harbor_gate" },
+        { t:"קודם המזכירה — היא בטח יודעת מי זה קדרון.", to:"club" }
+      ]
+    },
+
+    harbor_key: {
+      place:"נמל תל אביב · תאי המכס",
+      title:"תא מספר 14 נפתח, ובתוכו חיכה שקר יפה מדי",
+      gain:["telegram"],
+      prose:[
+        "המפתח נכנס בתא 14 כמו שהובטח. בפנים — לא היהלום. אלא <em>מברק</em> מקופל, ומתחתיו מעטפה ריקה שעליה נכתב בעיפרון: ״עבור מ׳. אל תפתח לפני שלוש.״",
+        "המברק אמר: ״הסחורה עוברת בספינה של שלוש. אל תבוא בעצמך. שלח את מי שלא יחשדו בו.״ מישהו תכנן שהמשלוח ייצא בלי שידיו יתלכלכו.",
+        "<span class=\"whisper\">התא היה מלכודת יפה. מי שהשאיר את המפתח על הקבר רצה שאמצא בדיוק את זה — ולא יותר. אבל טעות אחת עשה: השאיר לי את השעה.</span>"
+      ],
+      choices:[
+        { t:"אני עולה אל שער הנמל להמתין לספינת השלוש.", to:"harbor_gate" },
+        { t:"אני חוזר לרוזנברג. מישהו משתמש בו, ואני רוצה את השם.", to:"confront_rosenberg" }
+      ]
+    },
+
+    confront_rosenberg: {
+      place:"חנות התכשיטים · שוב",
+      title:"הפעם הוא לא התעלף. הפעם הוא סיפר",
+      gain:["watch"],
+      prose:[
+        "חזרתי אל רוזנברג עם השם על השפתיים. ״קדרון,״ אמרתי, ולא היה צריך יותר. הוא צנח על הכיסא כאילו חתכתי חוט.",
+        "״הוא הלווה לי כסף כשטבעתי,״ אמר. ״ומאז אני שלו. החודש לא היה לי לשלם. הוא אמר — אז ניקח את היהלום, ונאשים את מרים. אישה יפה תמיד נוחה להאשמה.״ הוא הוציא מהמגירה <em>שעון כיס</em> שבור, שנעצר על 2:47. ״זו השעה שהוא לקח אותו. הוא רצה שיישאר סימן.״",
+        "עכשיו היו לי כל הפרצופים. נשארה רק הספינה. וקדרון תכנן שהיא תצא בשלוש — כדי שאני, המפקח הטיפש, אאחר בדיוק בשעה."
+      ],
+      choices:[
+        { t:"אני ממהר אל שער הנמל לעצור את ספינת השלוש.", to:"harbor_gate" }
+      ]
+    },
+
+    harbor_gate: {
+      place:"נמל תל אביב · שער הברזל",
+      title:"על השער נעל שלט, ועל השלט צופן שמישהו התכוון שלא תבין",
+      prose:[
+        "שער הברזל של הרציף הפרטי היה נעול. עליו, במקום מנעול רגיל, גלגל עם אותיות — צופן שקדרון התקין כדי שאיש לא ייכנס בלי לדעת את המילה. לצד השער, חרוט בסכין על עמוד העץ, מישהו השאיר רמז. אולי מרים. אולי לוינסון, לפני שמת.",
+        "השעון בכיסי, זה שנעצר על 2:47, לחץ עליי כמו יד קרה. הרגשתי שהמספרים והמילים קשורים. שכל מה שאספתי הלילה מוביל לרגע הזה, אל הגלגל הזה, אל המילה האחת שתפתח את השער לפני שהספינה תצא.",
+        "<span class=\"whisper\">אם אפצח אותו — אני בפנים לפני שלוש. אם לא — אשמע את הספינה מפליגה מעברו השני של השער, ואשאר לבד עם צופן שלא נפתר.</span>"
+      ],
+      cipher:true
+    },
+
+    /* ---------- POST-CIPHER: the vault of the ship ---------- */
+    ship_hold: {
+      place:"בטן הספינה · שלוש פחות רבע",
+      title:"בין הארגזים חיכה קדרון, והיהלום נצץ בכף ידו",
+      gain:["cipher"],
+      prose:[
+        "השער נפתח. חצי דקה לפני שלוש נכנסתי אל בטן הספינה, בין ארגזי הדרים שהריחו כמו קיץ שלם. ושם, על ארגז, ישב קדרון — חליפה לבנה, צליעה קלה, וחיוך של מי שמעולם לא נתפס. בכף ידו נצץ ה<em>עין הלילה</em>.",
+        "״אזולאי,״ אמר, בלי להרים את הקול. ״באת מוקדם. אף פעם לא באים מוקדם.״ הוא סובב את היהלום באור. ״תכננתי הכל. השעון על 2:47. השפתון של מרים. המפתח על הקבר. כל חוט הוביל אל מישהו אחר — רק לא אליי.״"
+      ],
+      choices:[
+        { t:"״כל חוט הוביל אליך. פשוט לקח לי לספור את השעות.״", to:"ship_confront", needs:"watch",
+          flag:"הראיה: שעון כיס שנעצר ב־2:47" },
+        { t:"״תן לי את היהלום, קדרון, וזה נגמר בשקט.״", to:"ship_soft" }
+      ]
+    },
+
+    ship_soft: {
+      place:"בטן הספינה · מבוי סתום",
+      title:"בלי הוכחה, גם אמת נשמעת כמו בלוף",
+      prose:[
+        "״בשקט?״ הוא צחק. ״אין לך שום דבר, מפקח. יש לך יהלום ביד של סוחר הדרים תמים שקנה אותו כדין. יש לך אישה בשמלה כחולה שכל העיר ראתה במקום הפשע. יש לך שם בפנקס שאני יכול להסביר בשלושה משפטים.״",
+        "והוא צדק. אספתי פרצופים, אבל לא אספתי את החוט שקושר את קדרון עצמו אל הרגע. יצאתי מהספינה עם היהלום ביד — אבל בלי הראיה שתחזיק במשפט, קדרון ישוחרר עד הצהריים.",
+        "<span class=\"whisper\">תפסתי את החפץ, אבל לא את האיש. חצי ניצחון הוא לפעמים הפסד שלובש חליפה לבנה.</span>"
+      ],
+      ending:{ kind:"partial", stamp:"פתרון חלקי · היהלום הושב", text:"היהלום חזר לרוזנברג, אבל קדרון יצא לחופשי בהיעדר ראיה שקושרת אותו אל השעה והמקום. תפסת את הגניבה. את הגנב פספסת בחוט אחד." }
+    },
+
+    ship_confront: {
+      place:"בטן הספינה · הרגע האחרון",
+      title:"השעון שעצר על 2:47 הצביע עליו כמו אצבע מאשימה",
+      prose:[
+        "הוצאתי את השעון השבור והנחתי אותו על הארגז, ליד היהלום. ״2:47,״ אמרתי. ״השעה שבה נעצר השעון של רוזנברג, כשדחפת אותו. אבל שכחת דבר אחד, קדרון. שומר הלילה בנמל רשם בפנקס שלך כניסה מדויקת — 2:44. שלוש דקות הליכה מהחנות. אתה היית שם.״",
+        "החיוך שלו נסדק. ״והמברק,״ המשכתי, ״זה שאמר ׳אל תבוא בעצמך׳ — זה שכתבת כדי לשלוח שליח. אבל השליח פחד, ובאת בעצמך. וברגע שבאת בעצמך, כל חוט אדום שמתחתי הלילה נפגש בנקודה אחת. אתה.״",
+        "הוא הניח את היהלום על הארגז לאט, כמו מי שמניח נשק. ״טעות אחת,״ אמר בשקט. ״השארתי לך את השעה.״ מבחוץ נשמעה צפירת הספינה — שלוש בדיוק. היא הפליגה בלעדיו."
+      ],
+      ending:{ kind:"true", stamp:"האמת המלאה · התיק נסגר", text:"היהלום הושב, קדרון נכבל, ומרים יצאה נקייה. כל ראיה שאספת מצאה את מקומה בחוט האדום — והחוטים כולם הצביעו על אדם אחד. זו הפעם שאזולאי אהב לזכור: הפעם שבה השעון דיבר." }
+    }
+  };
+
+  var FIRST = "start";
+
+  /* ============================================================
+     2. THE CIPHER
+        A simple Caesar-style shift is described in-story; the
+        answer word is fixed. Accept a few spellings.
+     ============================================================ */
+  var CIPHER = {
+    glyphs:"נ · מ · ל",       /* the letters carved by the gate */
+    hint:"על עמוד העץ חרוט: ״שלוש אותיות. הַמָּקוֹם שממנו יוצאת הספינה. אותו קוראים בקול ליד המים.״",
+    answers:["נמל","הנמל","נָמָל"],   /* accepted solutions */
+    solvedTo:"ship_hold"
+  };
+
+  function normalize(s){
+    return (s||"")
+      .replace(/[֑-ׇ]/g,"")   /* strip niqqud */
+      .replace(/["'`.,\-\s]/g,"")
+      .trim();
+  }
+
+  /* ============================================================
+     3. STATE + PERSISTENCE
+     ============================================================ */
+  var KEY = "azoulay-case-v1";
+  var state = { scene:FIRST, clues:[], cipherSolved:false };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var p = JSON.parse(raw);
+        if(p && SCENES[p.scene]){
+          state.scene = p.scene;
+          state.clues = Array.isArray(p.clues) ? p.clues.filter(function(c){ return CLUES[c]; }) : [];
+          state.cipherSolved = !!p.cipherSolved;
+        }
+      }
+    }catch(e){ /* corrupt save — start clean */ }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function resetCase(){
+    state = { scene:FIRST, clues:[], cipherSolved:false };
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    renderedClues = [];
+    render(true);
+  }
+
+  function hasClue(id){ return state.clues.indexOf(id) !== -1; }
+  function addClue(id){
+    if(CLUES[id] && !hasClue(id)){ state.clues.push(id); }
+  }
+
+  /* ============================================================
+     4. RENDER — scene + choices + cipher + endings
+     ============================================================ */
+  var stageEl   = document.getElementById("stage");
+  var sceneEl   = document.getElementById("scene");
+  var crumbEl   = document.getElementById("crumb");
+  var reduce    = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function esc(s){ return String(s); } /* prose is authored trusted html */
+
+  function buildScene(scene){
+    var html = "";
+    html += '<div class="place"><span class="sq" aria-hidden="true"></span>'+esc(scene.place)+'</div>';
+    html += '<h2>'+esc(scene.title)+'</h2>';
+    html += '<div class="prose">';
+    scene.prose.forEach(function(p){ html += '<p>'+p+'</p>'; });
+
+    /* memory passage: extra intel that appears only if you hold a clue */
+    if(scene === SCENES.ship_hold && hasClue("ledger")){
+      html += '<div class="memory"><span class="tag">מהראיות שאספת</span>'
+           +  'הפנקס שבידך רשום על שם ק.ד. — קדרון. הוא לא יכול להכחיש את הכסף ששילם לו רוזנברג.</div>';
+    }
+    html += '</div>';
+
+    /* cipher scene */
+    if(scene.cipher){
+      html += renderCipher();
+    }
+
+    /* ending scene */
+    if(scene.ending){
+      html += renderEnding(scene.ending);
+    }
+
+    /* choices */
+    if(scene.choices){
+      html += '<div class="choices">';
+      scene.choices.forEach(function(ch, i){
+        if(ch.needs && !hasClue(ch.needs)) return; /* memory-gated choice hidden */
+        var extra = ch.needs ? ' memory-choice' : '';
+        var flag  = ch.needs ? '<span class="flag">אפשרות שנפתחה '+esc(ch.flag||"")+'</span>' : '';
+        html += '<button class="choice'+extra+'" type="button" data-to="'+esc(ch.to)+'">'+flag+esc(ch.t)+'</button>';
+      });
+      html += '</div>';
+    }
+
+    return html;
+  }
+
+  function renderCipher(){
+    if(state.cipherSolved){
+      return '<div class="cipher"><div class="cap">הצופן פוענח</div>'
+        + '<div class="glyphs">'+CIPHER.glyphs+'</div>'
+        + '<div class="verdict good">השער נפתח. אתה בפנים.</div></div>';
+    }
+    return '<div class="cipher">'
+      + '<div class="cap">הצופן שעל השער</div>'
+      + '<div class="glyphs" aria-hidden="true">'+CIPHER.glyphs+'</div>'
+      + '<p class="hint">'+CIPHER.hint+'</p>'
+      + '<form id="cipher-form" novalidate>'
+      +   '<label class="sr-only" for="cipher-input">המילה שפותחת את השער</label>'
+      +   '<input id="cipher-input" type="text" inputmode="text" autocomplete="off" placeholder="הקלד את המילה כאן" aria-describedby="cipher-verdict">'
+      +   '<button type="submit">פתח את השער</button>'
+      + '</form>'
+      + '<div class="verdict" id="cipher-verdict" role="status" aria-live="polite"></div>'
+      + '</div>';
+  }
+
+  function renderEnding(end){
+    var cls = end.kind === "fail" ? "fail" : (end.kind === "partial" ? "partial" : "true");
+    return '<div class="ending '+cls+'">'
+      + '<span class="stamp">'+esc(end.stamp)+'</span>'
+      + '<p class="prose"><em>'+esc(end.text)+'</em></p>'
+      + '<div class="restart-row">'
+      +   '<button class="btn-ghost solid" type="button" data-reset="1">תיק חדש</button>'
+      +   (end.kind !== "true" ? '<button class="btn-ghost" type="button" data-restart="1">חזור אל תחילת התיק</button>' : '')
+      + '</div>'
+      + '</div>';
+  }
+
+  function render(fromReset){
+    var scene = SCENES[state.scene] || SCENES[FIRST];
+
+    /* on arrival at a scene, collect its clues */
+    if(scene.gain){ scene.gain.forEach(addClue); }
+    save();
+
+    var doPaint = function(){
+      sceneEl.innerHTML = buildScene(scene);
+      crumbEl.textContent = crumbLabel(scene);
+      wireScene();
+      renderBoard();
+      if(!fromReset){
+        try{ sceneEl.focus({ preventScroll:false }); }catch(e){ sceneEl.focus(); }
+      }
+    };
+
+    if(reduce || fromReset){
+      doPaint();
+    }else{
+      stageEl.classList.add("turning");
+      window.setTimeout(function(){
+        doPaint();
+        window.requestAnimationFrame(function(){
+          stageEl.classList.remove("turning");
+        });
+      }, 190);
+    }
+  }
+
+  function crumbLabel(scene){
+    if(scene.ending){
+      var m = { fail:"סוף · כישלון", partial:"סוף · פתרון חלקי", "true":"סוף · האמת המלאה" };
+      return "תיק סגור · " + (m[scene.ending.kind] || "סוף");
+    }
+    return "תיק פתוח · " + esc(scene.place);
+  }
+
+  /* ============================================================
+     5. WIRE EVENTS on the freshly rendered scene
+     ============================================================ */
+  function wireScene(){
+    /* choices */
+    var btns = sceneEl.querySelectorAll(".choice");
+    btns.forEach(function(b){
+      b.addEventListener("click", function(){
+        var to = b.getAttribute("data-to");
+        if(SCENES[to]){ state.scene = to; render(false); }
+      });
+    });
+
+    /* restart / reset inside endings */
+    var r = sceneEl.querySelector("[data-reset]");
+    if(r){ r.addEventListener("click", resetCase); }
+    var rs = sceneEl.querySelector("[data-restart]");
+    if(rs){ rs.addEventListener("click", function(){ state.scene = FIRST; save(); render(false); }); }
+
+    /* cipher form */
+    var form = document.getElementById("cipher-form");
+    if(form){
+      form.addEventListener("submit", function(e){
+        e.preventDefault();
+        var val = normalize(document.getElementById("cipher-input").value);
+        var verdict = document.getElementById("cipher-verdict");
+        var ok = CIPHER.answers.some(function(a){ return normalize(a) === val; });
+        if(ok){
+          state.cipherSolved = true;
+          addClue("cipher");
+          state.scene = CIPHER.solvedTo;
+          save();
+          verdict.textContent = "הגלגל הסתובב. השער נפתח.";
+          verdict.className = "verdict good";
+          window.setTimeout(function(){ render(false); }, reduce ? 0 : 450);
+        }else{
+          verdict.textContent = val ? "הגלגל לא זז. המילה אינה נכונה. חשוב על המקום שליד המים." : "הקלד את המילה כדי לנסות.";
+          verdict.className = "verdict bad";
+        }
+      });
+    }
+  }
+
+  /* ============================================================
+     6. EVIDENCE BOARD + RED THREADS (inline SVG)
+     ============================================================ */
+  var cluesEl    = document.getElementById("clues");
+  var emptyEl    = document.getElementById("clues-empty");
+  var threadsEl  = document.getElementById("threads");
+  var progText   = document.getElementById("progress-text");
+  var progFill   = document.getElementById("progress-fill");
+  var tilts      = [-1.4, 1.2, -0.8, 1.6, -1.1, 0.9];
+  var renderedClues = [];
+
+  function renderBoard(){
+    var list = state.clues.slice();
+
+    /* progress */
+    progText.textContent = list.length + " מתוך " + TOTAL_CLUES + " ראיות נאספו";
+    progFill.style.width = Math.round((list.length / TOTAL_CLUES) * 100) + "%";
+
+    if(list.length === 0){
+      if(emptyEl) emptyEl.style.display = "";
+      cluesEl.querySelectorAll(".clue-item").forEach(function(n){ n.remove(); });
+      threadsEl.innerHTML = "";
+      renderedClues = [];
+      return;
+    }
+    if(emptyEl) emptyEl.style.display = "none";
+
+    /* add only the new cards (keeps DOM stable so threads line up) */
+    list.forEach(function(id, i){
+      if(renderedClues.indexOf(id) !== -1) return;
+      var li = document.createElement("li");
+      li.className = "clue-item new";
+      li.style.setProperty("--tilt", tilts[i % tilts.length] + "deg");
+      li.setAttribute("data-clue", id);
+      li.innerHTML = '<span class="k">'+CLUES[id].k+'</span>'+CLUES[id].t;
+      cluesEl.appendChild(li);
+      renderedClues.push(id);
+      if(reduce){ li.classList.remove("new"); }
+      else{ window.setTimeout(function(){ li.classList.remove("new"); }, 420); }
+    });
+
+    /* draw red threads connecting consecutive pinned clues */
+    window.requestAnimationFrame(drawThreads);
+  }
+
+  function drawThreads(){
+    var items = Array.prototype.slice.call(cluesEl.querySelectorAll(".clue-item"));
+    if(items.length < 2){ threadsEl.innerHTML = ""; return; }
+
+    var wrapBox = threadsEl.getBoundingClientRect();
+    if(wrapBox.width === 0){ return; }
+    threadsEl.setAttribute("viewBox", "0 0 " + wrapBox.width + " " + wrapBox.height);
+
+    var pins = items.map(function(el){
+      var b = el.getBoundingClientRect();
+      /* pin sits at the top-inline-end corner (rtl => visually top-left) */
+      return {
+        x: b.left - wrapBox.left + 12,
+        y: b.top - wrapBox.top + 2
+      };
+    });
+
+    var existing = threadsEl.querySelectorAll("line").length;
+    var svgns = "http://www.w3.org/2000/svg";
+    for(var i=0; i<pins.length-1; i++){
+      var line = threadsEl.querySelector('line[data-seg="'+i+'"]');
+      if(!line){
+        line = document.createElementNS(svgns, "line");
+        line.setAttribute("data-seg", i);
+        threadsEl.appendChild(line);
+        if(i >= existing){ line.classList.add("draw"); }
+      }
+      line.setAttribute("x1", pins[i].x);
+      line.setAttribute("y1", pins[i].y);
+      line.setAttribute("x2", pins[i+1].x);
+      line.setAttribute("y2", pins[i+1].y);
+    }
+    /* remove stale segments if clue count shrank (reset) */
+    threadsEl.querySelectorAll("line").forEach(function(l){
+      if(+l.getAttribute("data-seg") >= pins.length-1){ l.remove(); }
+    });
+  }
+
+  /* redraw threads on resize so they keep tracking the cards */
+  var rz;
+  window.addEventListener("resize", function(){
+    window.clearTimeout(rz);
+    rz = window.setTimeout(drawThreads, 120);
+  });
+
+  /* ============================================================
+     7. BOOT
+     ============================================================ */
+  document.getElementById("reset-side").addEventListener("click", resetCase);
+
+  /* tiny sr-only helper (used by cipher label) */
+  var style = document.createElement("style");
+  style.textContent = ".sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}";
+  document.head.appendChild(style);
+
+  load();
+  render(true);
+
+})();
+</script>
+</body>
+</html>

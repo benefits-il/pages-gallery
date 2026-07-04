@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="הלוח של ג'ינו — תפריט לוח גיר של מסעדה איטלקית משפחתית. סמנו מנות, סננו וצברו חשבון.">
+<meta name="theme-color" content="#14261c">
+<title>הלוח של ג'ינו · ג'ינו — מטבח איטלקי משפחתי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Suez+One&family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board: #16281d;
+    --board-deep: #0e1c14;
+    --board-edge: #10201740;
+    --chalk: #f4f1e4;
+    --chalk-soft: #d8d3bf;
+    --chalk-dim: #a7a893;
+    --lemon: #e9d16b;
+    --tomato: #e08267;
+    --basil: #9ec48a;
+    --wine: #c98aa6;
+    --wood-1: #6b4a2a;
+    --wood-2: #4a3018;
+    --wood-3: #8a6238;
+    --wood-hi: #a67c48;
+    --ease: cubic-bezier(0.22, 0.61, 0.28, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: clamp(10px, 3vw, 34px);
+    background:
+      radial-gradient(140% 120% at 50% 0%, #2a1c0d 0%, #1a1108 40%, #0a0704 100%);
+    color: var(--chalk);
+    font-family: 'Gveret Levin', 'Amatic SC', cursive;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(233, 209, 107, 0.28); color: #fff; }
+
+  a { color: inherit; }
+
+  /* skip link */
+  .skip {
+    position: absolute;
+    right: -999px;
+    top: 10px;
+    background: var(--lemon);
+    color: #1a2a1f;
+    padding: 10px 18px;
+    border-radius: 4px;
+    font-size: 1.15rem;
+    z-index: 100;
+    text-decoration: none;
+  }
+  .skip:focus { right: 14px; }
+
+  :focus-visible {
+    outline: 3px dashed var(--lemon);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* ===================== wooden frame ===================== */
+  .frame {
+    position: relative;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(10px, 2.4vw, 26px);
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(
+        94deg,
+        var(--wood-2) 0px,
+        var(--wood-1) 5px,
+        var(--wood-3) 11px,
+        var(--wood-2) 15px,
+        var(--wood-1) 22px
+      );
+    background-blend-mode: normal;
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 220, 160, 0.18),
+      inset 0 0 22px rgba(0, 0, 0, 0.55),
+      0 2px 0 rgba(255, 230, 180, 0.12),
+      0 28px 60px rgba(0, 0, 0, 0.6),
+      0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+  /* wood grain knots / highlights */
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    background:
+      radial-gradient(60px 22px at 18% 30%, rgba(0,0,0,0.28), transparent 70%),
+      radial-gradient(80px 26px at 78% 72%, rgba(0,0,0,0.24), transparent 70%),
+      linear-gradient(180deg, rgba(255,220,160,0.10), transparent 20%),
+      linear-gradient(0deg, rgba(0,0,0,0.28), transparent 20%);
+    mix-blend-mode: overlay;
+  }
+
+  /* ===================== the board ===================== */
+  .board {
+    position: relative;
+    border-radius: 6px;
+    padding: clamp(18px, 4vw, 52px) clamp(16px, 4vw, 54px) clamp(24px, 4vw, 48px);
+    background:
+      radial-gradient(120% 90% at 50% 8%, #1d3527 0%, var(--board) 46%, var(--board-deep) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.5),
+      inset 0 0 90px rgba(0,0,0,0.55),
+      inset 0 2px 30px rgba(255,255,255,0.03);
+    overflow: hidden;
+  }
+  /* realistic chalk dust texture via SVG feTurbulence */
+  .board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+    mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.95  0 0 0 0 0.94  0 0 0 0 0.87  0 0 0 0.05 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+    background-size: 300px 300px;
+  }
+  /* faint chalk smudges / eraser streaks */
+  .board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(70% 40% at 22% 14%, rgba(244,241,228,0.05), transparent 60%),
+      radial-gradient(55% 30% at 82% 62%, rgba(244,241,228,0.045), transparent 60%),
+      radial-gradient(40% 22% at 60% 90%, rgba(244,241,228,0.04), transparent 60%);
+    mix-blend-mode: screen;
+  }
+  .board > * { position: relative; z-index: 1; }
+
+  /* ===================== header ===================== */
+  header.masthead {
+    text-align: center;
+    padding-bottom: clamp(14px, 3vw, 26px);
+    margin-bottom: clamp(10px, 2vw, 20px);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vw, 22px);
+    flex-wrap: wrap;
+  }
+  .brand-illo { width: clamp(44px, 8vw, 74px); height: auto; color: var(--basil); }
+  .brand-name {
+    font-family: 'Suez One', serif;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 9vw, 6rem);
+    line-height: 0.95;
+    margin: 0;
+    letter-spacing: 0.5px;
+    color: var(--chalk);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .brand-sub {
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 4.4vw, 2.4rem);
+    color: var(--lemon);
+    margin: 4px 0 0;
+    letter-spacing: 1px;
+  }
+  .masthead .rule { margin: 14px auto 8px; max-width: 420px; }
+  .est {
+    font-family: 'Amatic SC', cursive;
+    font-size: clamp(1.05rem, 3vw, 1.35rem);
+    color: var(--chalk-dim);
+    letter-spacing: 2px;
+  }
+
+  /* chalk hairline rule (SVG-ish via gradient + irregular) */
+  .rule {
+    height: 4px;
+    border: 0;
+    background:
+      linear-gradient(90deg, transparent, var(--chalk-soft) 12%, var(--chalk) 50%, var(--chalk-soft) 88%, transparent);
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='6'><path d='M2 3 Q 100 1 200 3.4 T 398 2.6' stroke='black' stroke-width='3.4' fill='none' stroke-linecap='round'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='6'><path d='M2 3 Q 100 1 200 3.4 T 398 2.6' stroke='black' stroke-width='3.4' fill='none' stroke-linecap='round'/></svg>");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    opacity: 0.85;
+  }
+
+  /* ===================== dish of the day (wow) ===================== */
+  .special {
+    position: relative;
+    margin: 0 auto clamp(20px, 3.5vw, 34px);
+    max-width: 760px;
+    text-align: center;
+    padding: clamp(14px, 3vw, 24px);
+    border-radius: 8px;
+    background: rgba(233, 209, 107, 0.06);
+    box-shadow: inset 0 0 0 2px rgba(233,209,107,0.28);
+  }
+  /* hand-drawn box corners */
+  .special .frame-corners { position: absolute; inset: 6px; pointer-events: none; color: var(--lemon); opacity: 0.7; }
+  .special-label {
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 3.6vw, 1.7rem);
+    letter-spacing: 3px;
+    color: var(--lemon);
+    margin: 0 0 6px;
+  }
+  .special-name {
+    font-family: 'Suez One', serif;
+    font-size: clamp(1.7rem, 6vw, 3.1rem);
+    line-height: 1.1;
+    color: var(--chalk);
+    margin: 0;
+    min-height: 1.15em;
+  }
+  .special-name .ch {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    transform: translateY(0.14em) rotate(0deg);
+  }
+  .special-desc {
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+    color: var(--chalk-soft);
+    margin: 8px 0 0;
+  }
+  .special-under { width: min(320px, 70%); height: 22px; margin: 6px auto 0; display: block; color: var(--tomato); }
+  .special-under path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 340;
+    stroke-dashoffset: 340;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .special-name.writing .ch {
+      animation: chalk-in 0.34s var(--ease) forwards, squeak 0.34s ease-in-out;
+      animation-delay: var(--cd), var(--cd);
+    }
+    .special-under.draw path {
+      animation: draw-under 0.9s var(--ease) forwards;
+      animation-delay: var(--underDelay, 1.6s);
+    }
+  }
+  /* reduced-motion / no-JS fallback: show whole, static */
+  html:not(.js) .special-name .ch,
+  .special-name.shown .ch { opacity: 1 !important; transform: none !important; }
+  html:not(.js) .special-under path { stroke-dashoffset: 0; }
+
+  @keyframes chalk-in {
+    0%   { opacity: 0; transform: translateY(0.18em) rotate(-2deg); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  }
+  @keyframes squeak {
+    0%, 100% { filter: none; }
+    30% { transform: translateX(-0.5px) rotate(-1.4deg); }
+    55% { transform: translateX(0.8px) rotate(1.2deg); }
+    78% { transform: translateX(-0.3px) rotate(-0.4deg); }
+  }
+  @keyframes draw-under { to { stroke-dashoffset: 0; } }
+
+  /* ===================== filter bar ===================== */
+  .filters {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    margin: 0 auto clamp(22px, 4vw, 36px);
+    padding: clamp(12px, 2.4vw, 18px) clamp(12px, 2.4vw, 20px);
+    border-radius: 10px;
+    background: rgba(11, 22, 16, 0.86);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    box-shadow:
+      inset 0 0 0 2px rgba(244,241,228,0.14),
+      0 10px 24px rgba(0,0,0,0.4);
+  }
+  .filters-title {
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    font-size: clamp(1.15rem, 3vw, 1.5rem);
+    letter-spacing: 2px;
+    color: var(--chalk-dim);
+    margin: 0 0 10px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+  .chip { position: relative; }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    width: 100%; height: 100%;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+    letter-spacing: 1px;
+    color: var(--chalk-soft);
+    cursor: pointer;
+    border-radius: 22px;
+    transition: color 0.2s, transform 0.12s var(--ease);
+    -webkit-mask-image: none;
+  }
+  /* chalk-drawn chip outline via inline SVG background */
+  .chip label::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 46' preserveAspectRatio='none'><rect x='3' y='3' rx='22' ry='22' width='194' height='40' fill='none' stroke='%23d8d3bf' stroke-width='2.4' stroke-linecap='round' stroke-dasharray='2 5'/></svg>") center/100% 100% no-repeat;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .chip input:hover + label { transform: translateY(-1px); }
+  .chip input:checked + label { color: #14261c; }
+  .chip input:checked + label::before {
+    opacity: 1;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 46' preserveAspectRatio='none'><rect x='3' y='3' rx='22' ry='22' width='194' height='40' fill='%23e9d16b' stroke='%23f4f1e4' stroke-width='2.6' stroke-linecap='round'/></svg>") center/100% 100% no-repeat;
+  }
+  .chip input:focus-visible + label { outline: 3px dashed var(--lemon); outline-offset: 3px; }
+  .chip .chip-ic { width: 18px; height: 18px; }
+
+  .budget { margin-top: 14px; }
+  .budget-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: 'Amatic SC', cursive; font-weight: 700;
+    font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+    letter-spacing: 1px; color: var(--chalk-soft);
+  }
+  .budget-val { color: var(--lemon); font-size: 1.2em; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 22px; margin: 8px 0 0;
+    background: transparent; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 3px;
+    background: repeating-linear-gradient(90deg, var(--chalk-soft) 0 8px, transparent 8px 13px);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px; border-radius: 3px;
+    background: repeating-linear-gradient(90deg, var(--chalk-soft) 0 8px, transparent 8px 13px);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 24px; height: 24px; margin-top: -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--lemon) 60%, #c9a83f);
+    box-shadow: 0 0 0 2px #14261c, 0 2px 6px rgba(0,0,0,0.5);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px; border: 2px solid #14261c;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--lemon) 60%, #c9a83f);
+  }
+  input[type="range"]:focus-visible { outline: none; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #14261c, 0 0 0 5px var(--lemon); }
+
+  /* ===================== menu ===================== */
+  .menu { columns: 2; column-gap: clamp(24px, 5vw, 60px); }
+  .course {
+    break-inside: avoid;
+    margin: 0 0 clamp(24px, 4vw, 40px);
+  }
+  .course-head {
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 0 4px;
+  }
+  .course-ic { width: clamp(30px, 6vw, 42px); height: auto; flex: 0 0 auto; }
+  .course-title {
+    font-family: 'Suez One', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--chalk);
+    margin: 0;
+    line-height: 1;
+  }
+  .course-c1 .course-ic { color: var(--basil); }
+  .course-c1 .course-title { color: var(--basil); }
+  .course-c2 .course-ic, .course-c2 .course-title { color: var(--lemon); }
+  .course-c3 .course-ic, .course-c3 .course-title { color: var(--tomato); }
+  .course-c4 .course-ic, .course-c4 .course-title { color: var(--wine); }
+  .course-c5 .course-ic, .course-c5 .course-title { color: #c9b6e0; }
+
+  .course-rule { margin: 4px 0 14px; }
+
+  .dishes { list-style: none; margin: 0; padding: 0; }
+  .dish {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+    align-items: start;
+    gap: 4px 10px;
+    padding: 9px 0;
+    border-bottom: 1px dotted rgba(244,241,228,0.16);
+    transition: opacity 0.42s var(--ease), transform 0.42s var(--ease), filter 0.42s var(--ease);
+  }
+  .dish.hidden {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+    height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .dish-check { position: relative; grid-row: span 2; padding-top: 2px; }
+  .dish-check input {
+    position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; cursor: pointer;
+  }
+  .dish-box {
+    display: block; width: 22px; height: 22px;
+    color: var(--chalk-dim);
+    pointer-events: none;
+  }
+  .dish-check input:checked + .dish-box { color: var(--lemon); }
+  .dish-check input:focus-visible + .dish-box { outline: 3px dashed var(--lemon); outline-offset: 2px; }
+  .dish-box .tick { opacity: 0; transition: opacity 0.15s; }
+  .dish-check input:checked + .dish-box .tick { opacity: 1; }
+
+  .dish-main { min-width: 0; }
+  .dish-name {
+    font-family: 'Suez One', serif;
+    font-size: clamp(1.15rem, 3vw, 1.4rem);
+    color: var(--chalk);
+    line-height: 1.15;
+  }
+  .dish-name .it {
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    color: var(--chalk-dim);
+    font-size: 0.82em;
+    letter-spacing: 0.5px;
+    margin-inline-start: 6px;
+  }
+  .dish-desc {
+    font-family: 'Amatic SC', cursive;
+    font-weight: 700;
+    font-size: clamp(1.02rem, 2.7vw, 1.22rem);
+    color: var(--chalk-soft);
+    line-height: 1.25;
+    grid-column: 2 / 3;
+  }
+  .dish-tags { display: inline-flex; gap: 5px; margin-inline-start: 7px; vertical-align: middle; }
+  .tag-ic { width: 17px; height: 17px; }
+  .tag-gf { color: var(--lemon); }
+  .tag-veg { color: var(--basil); }
+  .tag-spicy { color: var(--tomato); }
+  .dish-price {
+    font-family: 'Suez One', serif;
+    font-size: clamp(1.1rem, 3vw, 1.35rem);
+    color: var(--lemon);
+    white-space: nowrap;
+    grid-row: span 2;
+    align-self: start;
+    padding-top: 2px;
+  }
+
+  .no-results {
+    display: none;
+    font-family: 'Amatic SC', cursive; font-weight: 700;
+    font-size: 1.5rem; color: var(--chalk-dim);
+    text-align: center; padding: 20px;
+  }
+  .menu.empty ~ .no-results,
+  .no-results.show { display: block; }
+
+  /* ===================== running bill (החשבון שלי) ===================== */
+  .bill {
+    position: fixed;
+    left: clamp(12px, 3vw, 28px);
+    bottom: clamp(12px, 3vw, 28px);
+    z-index: 40;
+    min-width: 220px;
+    max-width: min(88vw, 340px);
+    padding: 16px 20px;
+    border-radius: 10px;
+    background:
+      radial-gradient(120% 120% at 20% 0%, #21372a, #12241a 90%);
+    box-shadow:
+      inset 0 0 0 2px rgba(244,241,228,0.18),
+      0 14px 30px rgba(0,0,0,0.55);
+    transform: translateY(0);
+    transition: transform 0.35s var(--ease);
+  }
+  .bill-title {
+    font-family: 'Amatic SC', cursive; font-weight: 700;
+    font-size: 1.35rem; letter-spacing: 2px;
+    color: var(--chalk-dim); margin: 0 0 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bill-title svg { width: 22px; height: 22px; color: var(--lemon); }
+  .bill-lines { list-style: none; margin: 0 0 8px; padding: 0; max-height: 30vh; overflow-y: auto; }
+  .bill-lines li {
+    display: flex; justify-content: space-between; gap: 10px;
+    font-family: 'Amatic SC', cursive; font-weight: 700;
+    font-size: 1.12rem; color: var(--chalk-soft);
+    padding: 2px 0;
+  }
+  .bill-lines .ln-price { color: var(--chalk); white-space: nowrap; }
+  .bill-empty { font-family: 'Amatic SC', cursive; font-weight: 700; color: var(--chalk-dim); font-size: 1.12rem; margin: 0 0 8px; }
+  .bill-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 2px dotted rgba(244,241,228,0.28);
+    padding-top: 8px;
+    font-family: 'Suez One', serif;
+  }
+  .bill-total .lbl { font-size: 1.2rem; color: var(--chalk); }
+  .bill-total .amt { font-size: 1.7rem; color: var(--lemon); }
+  .amt.bump { animation: bump 0.3s var(--ease); }
+  @keyframes bump { 0%{transform:scale(1);} 40%{transform:scale(1.18) rotate(-1deg);} 100%{transform:scale(1);} }
+
+  /* ===================== footer ===================== */
+  footer.foot {
+    text-align: center;
+    margin-top: clamp(20px, 4vw, 34px);
+    padding-top: 16px;
+  }
+  .foot-note {
+    font-family: 'Amatic SC', cursive; font-weight: 700;
+    font-size: 1.1rem; color: var(--chalk-dim);
+    letter-spacing: 1px; margin: 12px 0 0;
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  /* ===================== responsive ===================== */
+  @media (max-width: 720px) {
+    .menu { columns: 1; }
+    .bill {
+      left: 0; right: 0; bottom: 0;
+      max-width: none; border-radius: 12px 12px 0 0;
+      min-width: 0;
+    }
+    .bill-lines { max-height: 22vh; }
+    body { padding-bottom: 130px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#menu">דילוג ישר לתפריט</a>
+
+<div class="frame">
+  <div class="board">
+
+    <header class="masthead">
+      <div class="brand-row">
+        <!-- olive branch chalk illustration -->
+        <svg class="brand-illo" viewBox="0 0 90 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 40 C 30 34, 55 24, 84 14"/>
+          <ellipse cx="20" cy="34" rx="7" ry="3.4" transform="rotate(-24 20 34)"/>
+          <ellipse cx="34" cy="30" rx="7" ry="3.4" transform="rotate(-22 34 30)"/>
+          <ellipse cx="49" cy="25" rx="7" ry="3.4" transform="rotate(-20 49 25)"/>
+          <ellipse cx="64" cy="20" rx="7" ry="3.4" transform="rotate(-18 64 20)"/>
+          <circle cx="27" cy="41" r="3.2"/>
+          <circle cx="45" cy="37" r="3.2"/>
+          <circle cx="60" cy="32" r="3.2"/>
+        </svg>
+        <h1 class="brand-name">הלוח של ג'ינו</h1>
+      </div>
+      <p class="brand-sub">מטבח איטלקי משפחתי</p>
+      <hr class="rule">
+      <p class="est">מאז 1961 · שולחן אחד גדול · יין ולחם על חשבון הבית</p>
+    </header>
+
+    <!-- ===================== WOW: dish of the day ===================== -->
+    <section class="special" aria-labelledby="special-label">
+      <svg class="frame-corners" viewBox="0 0 300 120" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M14 40 L14 12 L46 12"/>
+        <path d="M286 40 L286 12 L254 12"/>
+        <path d="M14 80 L14 108 L46 108"/>
+        <path d="M286 80 L286 108 L254 108"/>
+      </svg>
+      <p class="special-label" id="special-label">מנת היום</p>
+      <h2 class="special-name" data-text="פּפַּרְדֶלֶה עם ראגו בקר">&nbsp;</h2>
+      <svg class="special-under" viewBox="0 0 340 22" aria-hidden="true">
+        <path d="M6 14 Q 90 4 170 12 T 334 9"/>
+      </svg>
+      <p class="special-desc">בישול איטי של שמונה שעות ביין אדום, פרמז'ן מגורר בשולחן — ‏58 ₪</p>
+    </section>
+
+    <!-- ===================== filters ===================== -->
+    <section class="filters" aria-label="סינון התפריט">
+      <p class="filters-title">מה מתחשק לכם היום</p>
+      <div class="chips">
+        <span class="chip">
+          <input type="checkbox" id="f-gf" data-filter="gf">
+          <label for="f-gf">
+            <svg class="chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 C7 8 7 15 12 21 C17 15 17 8 12 3Z"/><line x1="5" y1="5" x2="19" y2="19"/></svg>
+            ללא גלוטן
+          </label>
+        </span>
+        <span class="chip">
+          <input type="checkbox" id="f-veg" data-filter="veg">
+          <label for="f-veg">
+            <svg class="chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg>
+            צמחוני
+          </label>
+        </span>
+        <span class="chip">
+          <input type="checkbox" id="f-spicy" data-filter="spicy">
+          <label for="f-spicy">
+            <svg class="chip-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13 C 6 20 12 21 15 20 C 20 18 21 11 18 8 C 16 6 13 7 12 9"/><path d="M12 9 C 12 5 14 3 17 3"/></svg>
+            חריף
+          </label>
+        </span>
+      </div>
+      <div class="budget">
+        <div class="budget-head">
+          <label for="budget">התקציב שלי לכל מנה</label>
+          <span class="budget-val">עד <span id="budget-out">70</span> ₪</span>
+        </div>
+        <input type="range" id="budget" min="30" max="70" step="1" value="70" aria-describedby="budget-out">
+      </div>
+    </section>
+
+    <!-- ===================== menu ===================== -->
+    <div id="menu" class="menu" tabindex="-1">
+      <!-- section: ראשונות -->
+      <section class="course course-c1">
+        <div class="course-head">
+          <svg class="course-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 C 12 6 6 14 6 24 L42 24 C42 14 36 6 24 6Z"/><line x1="4" y1="30" x2="44" y2="30"/><path d="M14 15 h.01 M20 12 h.01 M27 13 h.01 M33 16 h.01"/></svg>
+          <h3 class="course-title">ראשונות</h3>
+        </div>
+        <hr class="rule course-rule">
+        <ul class="dishes">
+          <li class="dish" data-price="34" data-veg data-gf>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: ברוסקטה של ג'ינו"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">ברוסקטה של ג'ינו<span class="it">Bruschetta</span><span class="dish-tags"><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">34 ₪</span>
+            <span class="dish-desc">לחם כפרי קלוי, עגבניות שדה, בזיליקום ושמן זית של המשפחה</span>
+          </li>
+          <li class="dish" data-price="46" data-gf>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: קרפצ'ו בקר"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">קרפצ'ו בקר<span class="it">Carpaccio</span><span class="dish-tags"><svg class="tag-ic tag-gf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="ללא גלוטן"><title>ללא גלוטן</title><path d="M12 3 C7 8 7 15 12 21 C17 15 17 8 12 3Z"/><line x1="5" y1="5" x2="19" y2="19"/></svg></span></span></span>
+            <span class="dish-price">46 ₪</span>
+            <span class="dish-desc">פרוסות דקיקות, רוקט, שבבי פרמז'ן ולימון</span>
+          </li>
+          <li class="dish" data-price="38" data-veg>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: אַרַנצ'יני"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">אַרַנצ'יני<span class="it">Arancini</span><span class="dish-tags"><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">38 ₪</span>
+            <span class="dish-desc">כדורי ריזוטו פריכים במילוי מוצרלה, רוטב עגבניות בצד</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- section: פסטות -->
+      <section class="course course-c2">
+        <div class="course-head">
+          <svg class="course-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 42 C 8 30 8 20 12 12 M18 42 C 16 30 16 20 20 11 M26 42 C 24 30 24 20 28 12 M34 42 C 32 30 32 20 36 13"/><path d="M8 12 Q24 4 40 13"/></svg>
+          <h3 class="course-title">פסטות</h3>
+        </div>
+        <hr class="rule course-rule">
+        <ul class="dishes">
+          <li class="dish" data-price="52">
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: קצ'יו א פפה"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">קצ'יו א פפה<span class="it">Cacio e Pepe</span></span></span>
+            <span class="dish-price">52 ₪</span>
+            <span class="dish-desc">טונרלי, פקורינו רומאנו ופלפל שחור גרוס — שלושה מרכיבים, שלמות</span>
+          </li>
+          <li class="dish" data-price="56" data-spicy>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: אַרַבּיאטה"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">פֶּנֶה אַרַבּיאטה<span class="it">Arrabbiata</span><span class="dish-tags"><svg class="tag-ic tag-spicy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="חריף"><title>חריף</title><path d="M6 13 C 6 20 12 21 15 20 C 20 18 21 11 18 8 C 16 6 13 7 12 9"/><path d="M12 9 C 12 5 14 3 17 3"/></svg></span></span></span>
+            <span class="dish-price">56 ₪</span>
+            <span class="dish-desc">רוטב עגבניות חריף, שום, צ'ילי קלברזי ופטרוזיליה</span>
+          </li>
+          <li class="dish" data-price="64">
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: טליאטלה ראגו"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">טליאטלה ראגו<span class="it">Ragù</span></span></span>
+            <span class="dish-price">64 ₪</span>
+            <span class="dish-desc">ראגו בקר בבישול איטי, טליאטלה טרייה שנמתחת כל בוקר</span>
+          </li>
+          <li class="dish" data-price="49" data-veg>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: פסטו ג'נובזה"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">טרופיה פסטו<span class="it">Pesto Genovese</span><span class="dish-tags"><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">49 ₪</span>
+            <span class="dish-desc">בזיליקום טרי, צנוברים, שום ושמן זית — נטחן בהזמנה</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- section: פיצות -->
+      <section class="course course-c3">
+        <div class="course-head">
+          <svg class="course-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 L42 38 C 30 44, 18 44, 6 38 Z"/><circle cx="21" cy="24" r="2"/><circle cx="29" cy="30" r="2"/><circle cx="18" cy="33" r="2"/></svg>
+          <h3 class="course-title">פיצות</h3>
+        </div>
+        <hr class="rule course-rule">
+        <ul class="dishes">
+          <li class="dish" data-price="48" data-veg>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: מרגריטה"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">מרגריטה<span class="it">Margherita</span><span class="dish-tags"><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">48 ₪</span>
+            <span class="dish-desc">רוטב עגבניות סן מרצאנו, מוצרלה, בזיליקום — הקלאסיקה</span>
+          </li>
+          <li class="dish" data-price="58" data-spicy>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: דיאבולה"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">דיאבולה<span class="it">Diavola</span><span class="dish-tags"><svg class="tag-ic tag-spicy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="חריף"><title>חריף</title><path d="M6 13 C 6 20 12 21 15 20 C 20 18 21 11 18 8 C 16 6 13 7 12 9"/><path d="M12 9 C 12 5 14 3 17 3"/></svg></span></span></span>
+            <span class="dish-price">58 ₪</span>
+            <span class="dish-desc">סלמי חריף, מוצרלה, צ'ילי ודבש ג'ינו על הקצה</span>
+          </li>
+          <li class="dish" data-price="62" data-veg>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: קוואטרו פורמאג'י"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">קוואטרו פורמאג'י<span class="it">4 Formaggi</span><span class="dish-tags"><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">62 ₪</span>
+            <span class="dish-desc">מוצרלה, גורגונזולה, פרמז'ן ופונטינה — ארבעה גבינות</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- section: קינוחים -->
+      <section class="course course-c4">
+        <div class="course-head">
+          <svg class="course-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22 H38 L34 42 H14 Z"/><path d="M10 22 C 10 14 16 10 24 10 C 32 10 38 14 38 22"/><line x1="24" y1="6" x2="24" y2="10"/></svg>
+          <h3 class="course-title">קינוחים</h3>
+        </div>
+        <hr class="rule course-rule">
+        <ul class="dishes">
+          <li class="dish" data-price="36" data-veg>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: טירמיסו"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">טירמיסו<span class="it">Tiramisù</span><span class="dish-tags"><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">36 ₪</span>
+            <span class="dish-desc">מסקרפונה, סוואיארדי בקפה אספרסו וקקאו — מתכון של סבתא</span>
+          </li>
+          <li class="dish" data-price="32" data-veg data-gf>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: פנה קוטה"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">פנה קוטה<span class="it">Panna Cotta</span><span class="dish-tags"><svg class="tag-ic tag-gf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="ללא גלוטן"><title>ללא גלוטן</title><path d="M12 3 C7 8 7 15 12 21 C17 15 17 8 12 3Z"/><line x1="5" y1="5" x2="19" y2="19"/></svg><svg class="tag-ic tag-veg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="צמחוני"><title>צמחוני</title><path d="M12 21 C 12 14 8 11 4 11 C 4 18 8 21 12 21Z"/><path d="M12 21 C 12 12 16 6 20 5 C 20 15 16 20 12 21Z"/></svg></span></span></span>
+            <span class="dish-price">32 ₪</span>
+            <span class="dish-desc">שמנת מתוקה ווניל בורבון, קולי פירות יער</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- section: יין -->
+      <section class="course course-c5">
+        <div class="course-head">
+          <svg class="course-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 H34 C 34 18, 30 24, 24 24 C 18 24, 14 18, 14 6Z"/><path d="M15 12 H33"/><line x1="24" y1="24" x2="24" y2="38"/><line x1="16" y1="40" x2="32" y2="40"/></svg>
+          <h3 class="course-title">יין</h3>
+        </div>
+        <hr class="rule course-rule">
+        <ul class="dishes">
+          <li class="dish" data-price="42" data-veg data-gf>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: כיאנטי, כוס"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">כיאנטי, כוס<span class="it">Chianti</span></span></span>
+            <span class="dish-price">42 ₪</span>
+            <span class="dish-desc">אדום יבש מטוסקנה, פירותי עם נגיעת עשן</span>
+          </li>
+          <li class="dish" data-price="38" data-veg data-gf>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: פינוט גריג'ו, כוס"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">פינוט גריג'ו, כוס<span class="it">Pinot Grigio</span></span></span>
+            <span class="dish-price">38 ₪</span>
+            <span class="dish-desc">לבן קליל ומרענן מהצפון, פריכות של תפוח ירוק</span>
+          </li>
+          <li class="dish" data-price="30" data-veg data-gf>
+            <span class="dish-check"><input type="checkbox" aria-label="הוסף לחשבון: אַפֶּרוֹל שֶׁפְּריץ"><svg class="dish-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6 Q3 4 5 4 H19 Q21 4 20 6 V19 Q20 21 18 20 H6 Q4 21 4 19 Z"/><path class="tick" d="M8 12 l3 3 l5-6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="dish-main"><span class="dish-name">אַפֶּרוֹל שֶׁפְּריץ<span class="it">Aperol Spritz</span></span></span>
+            <span class="dish-price">30 ₪</span>
+            <span class="dish-desc">פרוסקו, אפרול וסודה, פרוסת תפוז — האפריטיף של הבית</span>
+          </li>
+        </ul>
+      </section>
+    </div><!-- /menu -->
+
+    <p class="no-results" id="no-results" role="status">אין מנות שמתאימות לסינון. נסו לשחרר קצת ←</p>
+
+    <footer class="foot">
+      <hr class="rule" style="max-width:260px;margin:0 auto;">
+      <p class="foot-note">ג'ינו הוא מסעדה בדיונית. המחירים והמנות הומצאו לצורך התרגול.</p>
+    </footer>
+
+  </div><!-- /board -->
+</div><!-- /frame -->
+
+<!-- ===================== running bill ===================== -->
+<aside class="bill" aria-live="polite" aria-label="החשבון שלי">
+  <p class="bill-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 L6 21 L9 19 L12 21 L15 19 L18 21 L18 3 L15 5 L12 3 L9 5 Z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+    החשבון שלי
+  </p>
+  <p class="bill-empty" id="bill-empty">סמנו מנות כדי לפתוח חשבון</p>
+  <ul class="bill-lines" id="bill-lines"></ul>
+  <div class="bill-total">
+    <span class="lbl">סה״כ</span>
+    <span class="amt" id="bill-amt">0 ₪</span>
+  </div>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- WOW: dish-of-the-day writes itself ---------- */
+  var nameEl = document.querySelector(".special-name");
+  var underEl = document.querySelector(".special-under");
+  if (nameEl) {
+    var text = nameEl.getAttribute("data-text") || "";
+    nameEl.textContent = "";
+    var chars = Array.prototype.slice.call(text);
+    var step = 0.055; // seconds between letters
+    chars.forEach(function (c, i) {
+      var s = document.createElement("span");
+      s.className = "ch";
+      s.textContent = c;
+      s.style.setProperty("--cd", (i * step).toFixed(3) + "s");
+      nameEl.appendChild(s);
+    });
+    if (reduce) {
+      nameEl.classList.add("shown");
+      if (underEl) underEl.classList.add("draw"); // CSS keyframe skipped under reduced-motion; fallback shows solid
+      var p = underEl && underEl.querySelector("path");
+      if (p) p.style.strokeDashoffset = "0";
+    } else {
+      var total = chars.length * step;
+      underEl.style.setProperty("--underDelay", (total + 0.15).toFixed(2) + "s");
+      // start when it scrolls into view (or immediately if already visible)
+      var kicked = false;
+      var kick = function () {
+        if (kicked) return; kicked = true;
+        nameEl.classList.add("writing");
+        underEl.classList.add("draw");
+      };
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { kick(); io.disconnect(); } });
+        }, { threshold: 0.4 });
+        io.observe(nameEl);
+      } else {
+        kick();
+      }
+    }
+  }
+
+  /* ---------- filters ---------- */
+  var filterInputs = Array.prototype.slice.call(document.querySelectorAll(".chip input[data-filter]"));
+  var budget = document.getElementById("budget");
+  var budgetOut = document.getElementById("budget-out");
+  var dishes = Array.prototype.slice.call(document.querySelectorAll(".dish"));
+  var menu = document.getElementById("menu");
+  var noResults = document.getElementById("no-results");
+  var courses = Array.prototype.slice.call(document.querySelectorAll(".course"));
+
+  function applyFilters() {
+    var wantGf = document.getElementById("f-gf").checked;
+    var wantVeg = document.getElementById("f-veg").checked;
+    var wantSpicy = document.getElementById("f-spicy").checked;
+    var cap = parseInt(budget.value, 10);
+    var anyVisible = false;
+
+    dishes.forEach(function (d) {
+      var price = parseInt(d.getAttribute("data-price"), 10);
+      var ok = true;
+      if (wantGf && !d.hasAttribute("data-gf")) ok = false;
+      if (wantVeg && !d.hasAttribute("data-veg")) ok = false;
+      if (wantSpicy && !d.hasAttribute("data-spicy")) ok = false;
+      if (price > cap) ok = false;
+      d.classList.toggle("hidden", !ok);
+      if (ok) anyVisible = true;
+    });
+
+    // hide a whole course if none of its dishes are visible
+    courses.forEach(function (c) {
+      var visible = c.querySelectorAll(".dish:not(.hidden)").length;
+      c.style.display = visible ? "" : "none";
+    });
+
+    noResults.classList.toggle("show", !anyVisible);
+  }
+
+  filterInputs.forEach(function (inp) { inp.addEventListener("change", applyFilters); });
+  budget.addEventListener("input", function () {
+    budgetOut.textContent = budget.value;
+    applyFilters();
+  });
+
+  /* ---------- running bill (החשבון שלי) ---------- */
+  var dishChecks = Array.prototype.slice.call(document.querySelectorAll(".dish-check input"));
+  var billLines = document.getElementById("bill-lines");
+  var billEmpty = document.getElementById("bill-empty");
+  var billAmt = document.getElementById("bill-amt");
+
+  function dishInfo(input) {
+    var li = input.closest(".dish");
+    var name = li.querySelector(".dish-name").firstChild.textContent.trim();
+    var price = parseInt(li.getAttribute("data-price"), 10);
+    return { name: name, price: price };
+  }
+
+  function updateBill() {
+    var total = 0;
+    var count = 0;
+    billLines.innerHTML = "";
+    dishChecks.forEach(function (inp) {
+      if (!inp.checked) return;
+      count++;
+      var info = dishInfo(inp);
+      total += info.price;
+      var li = document.createElement("li");
+      var nm = document.createElement("span");
+      nm.className = "ln-name";
+      nm.textContent = info.name;
+      var pr = document.createElement("span");
+      pr.className = "ln-price";
+      pr.textContent = info.price + " ₪";
+      li.appendChild(nm);
+      li.appendChild(pr);
+      billLines.appendChild(li);
+    });
+    billEmpty.style.display = count ? "none" : "";
+    billAmt.textContent = total + " ₪";
+    if (!reduce) {
+      billAmt.classList.remove("bump");
+      // reflow to restart animation
+      void billAmt.offsetWidth;
+      billAmt.classList.add("bump");
+    }
+  }
+
+  dishChecks.forEach(function (inp) { inp.addEventListener("change", updateBill); });
+
+  // initial paint (in case of restored form state)
+  applyFilters();
+  updateBill();
+})();
+</script>
+</body>
+</html>

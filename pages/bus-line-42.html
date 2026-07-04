@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="לוח הזמנים המלא של קו 42: תחנה מרכזית ← שכונת הדקלים. ימי חול, יום שישי ומוצאי שבת, כולל היציאה הקרובה בזמן אמת.">
+<title>קו 42 — לוח זמנים</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;max-width:44rem;margin:0 auto;padding:0 1rem 2rem;line-height:1.5;color:#000;background:#fff}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+caption{text-align:start;font-weight:bold;padding:.3rem 0}
+th,td{border:1px solid #000;padding:.3rem .5rem;text-align:start;vertical-align:top}
+th{background:#eee}
+.next{font-weight:bold}
+</style>
+</head>
+<body>
+<h1>קו 42 — לוח זמנים</h1>
+<p><strong>תחנה מרכזית ← שכונת הדקלים</strong><br>
+קו עירוני רגיל. משך הנסיעה המלא: כ-24 דקות. כל השעות בדף הן שעות היציאה מהתחנה הראשונה.</p>
+<p><strong id="status"><noscript>להצגת היציאה הקרובה יש להפעיל JavaScript. הלוחות המלאים מוצגים כאן למטה.</noscript></strong></p>
+<hr>
+<nav aria-label="תוכן העמוד">
+<ul>
+<li><a href="#hol-s">לוח זמנים לימי חול (ראשון עד חמישי)</a></li>
+<li><a href="#shishi-s">לוח זמנים ליום שישי ולערבי חג</a></li>
+<li><a href="#motzash-s">לוח זמנים למוצאי שבת</a></li>
+<li><a href="#stops">מסלול ותחנות</a></li>
+<li><a href="#info">מידע נוסף</a></li>
+</ul>
+</nav>
+<hr>
+<h2 id="hol-s">ימי חול — ראשון עד חמישי</h2>
+<table id="hol">
+<caption>יציאות מתחנה מרכזית בימי חול</caption>
+<thead><tr><th scope="col">שעה</th><th scope="col">יציאות</th></tr></thead>
+<tbody>
+<tr><th scope="row">05</th><td><time>05:30</time> <time>05:50</time></td></tr>
+<tr><th scope="row">06</th><td><time>06:10</time> <time>06:30</time> <time>06:45</time></td></tr>
+<tr><th scope="row">07</th><td><time>07:00</time> <time>07:15</time> <time>07:30</time> <time>07:45</time></td></tr>
+<tr><th scope="row">08</th><td><time>08:00</time> <time>08:15</time> <time>08:30</time> <time>08:45</time></td></tr>
+<tr><th scope="row">09</th><td><time>09:00</time> <time>09:20</time> <time>09:40</time></td></tr>
+<tr><th scope="row">10</th><td><time>10:00</time> <time>10:20</time> <time>10:40</time></td></tr>
+<tr><th scope="row">11</th><td><time>11:00</time> <time>11:20</time> <time>11:40</time></td></tr>
+<tr><th scope="row">12</th><td><time>12:00</time> <time>12:20</time> <time>12:40</time></td></tr>
+<tr><th scope="row">13</th><td><time>13:00</time> <time>13:20</time> <time>13:40</time></td></tr>
+<tr><th scope="row">14</th><td><time>14:00</time> <time>14:15</time> <time>14:30</time> <time>14:45</time></td></tr>
+<tr><th scope="row">15</th><td><time>15:00</time> <time>15:15</time> <time>15:30</time> <time>15:45</time></td></tr>
+<tr><th scope="row">16</th><td><time>16:00</time> <time>16:15</time> <time>16:30</time> <time>16:45</time></td></tr>
+<tr><th scope="row">17</th><td><time>17:00</time> <time>17:15</time> <time>17:30</time> <time>17:45</time></td></tr>
+<tr><th scope="row">18</th><td><time>18:00</time> <time>18:20</time> <time>18:40</time></td></tr>
+<tr><th scope="row">19</th><td><time>19:00</time> <time>19:20</time> <time>19:40</time></td></tr>
+<tr><th scope="row">20</th><td><time>20:00</time> <time>20:30</time></td></tr>
+<tr><th scope="row">21</th><td><time>21:00</time> <time>21:30</time></td></tr>
+<tr><th scope="row">22</th><td><time>22:00</time> <time>22:30</time></td></tr>
+<tr><th scope="row">23</th><td><time>23:00</time> <time>23:30</time></td></tr>
+</tbody>
+</table>
+<p>תדירות בימי חול: כל 12 עד 30 דקות, לפי שעות היום. היציאה האחרונה בשעה 23:30.</p>
+<hr>
+<h2 id="shishi-s">יום שישי וערבי חג</h2>
+<table id="shishi">
+<caption>יציאות מתחנה מרכזית ביום שישי ובערבי חג</caption>
+<thead><tr><th scope="col">שעה</th><th scope="col">יציאות</th></tr></thead>
+<tbody>
+<tr><th scope="row">05</th><td><time>05:30</time></td></tr>
+<tr><th scope="row">06</th><td><time>06:00</time> <time>06:30</time></td></tr>
+<tr><th scope="row">07</th><td><time>07:00</time> <time>07:20</time> <time>07:40</time></td></tr>
+<tr><th scope="row">08</th><td><time>08:00</time> <time>08:20</time> <time>08:40</time></td></tr>
+<tr><th scope="row">09</th><td><time>09:00</time> <time>09:20</time> <time>09:40</time></td></tr>
+<tr><th scope="row">10</th><td><time>10:00</time> <time>10:20</time> <time>10:40</time></td></tr>
+<tr><th scope="row">11</th><td><time>11:00</time> <time>11:20</time> <time>11:40</time></td></tr>
+<tr><th scope="row">12</th><td><time>12:00</time> <time>12:20</time> <time>12:40</time></td></tr>
+<tr><th scope="row">13</th><td><time>13:00</time> <time>13:30</time></td></tr>
+<tr><th scope="row">14</th><td><time>14:00</time> <time>14:30</time></td></tr>
+<tr><th scope="row">15</th><td><time>15:00</time> <time>15:30</time></td></tr>
+</tbody>
+</table>
+<p>היציאה האחרונה ביום שישי בשעה 15:30. אין שירות בשבת ובחג.</p>
+<hr>
+<h2 id="motzash-s">מוצאי שבת</h2>
+<table id="motzash">
+<caption>יציאות מתחנה מרכזית במוצאי שבת</caption>
+<thead><tr><th scope="col">שעה</th><th scope="col">יציאות</th></tr></thead>
+<tbody>
+<tr><th scope="row">19</th><td><time>19:45</time></td></tr>
+<tr><th scope="row">20</th><td><time>20:15</time> <time>20:45</time></td></tr>
+<tr><th scope="row">21</th><td><time>21:15</time> <time>21:45</time></td></tr>
+<tr><th scope="row">22</th><td><time>22:15</time> <time>22:45</time></td></tr>
+<tr><th scope="row">23</th><td><time>23:15</time> <time>23:45</time></td></tr>
+</tbody>
+</table>
+<p>השירות במוצאי שבת נפתח בשעה 19:45 ומסתיים בשעה 23:45.</p>
+<hr>
+<h2 id="stops">מסלול ותחנות</h2>
+<p>כיוון הנסיעה: תחנה מרכזית ← שכונת הדקלים. זמני ההגעה מחושבים מרגע היציאה מהתחנה הראשונה, בתנועה רגילה.</p>
+<ol>
+<li>תחנה מרכזית, רציף 4 — תחנת מוצא</li>
+<li>שדרות הרצל / רחוב העצמאות — <time datetime="PT4M">4 דקות</time></li>
+<li>בית החולים המרכזי — <time datetime="PT7M">7 דקות</time></li>
+<li>קניון העיר — <time datetime="PT11M">11 דקות</time></li>
+<li>רחוב הגפן / רחוב התאנה — <time datetime="PT14M">14 דקות</time></li>
+<li>בית הספר אלונים — <time datetime="PT17M">17 דקות</time></li>
+<li>מרכז הספורט העירוני — <time datetime="PT20M">20 דקות</time></li>
+<li>שכונת הדקלים, מסוף — <time datetime="PT24M">24 דקות</time></li>
+</ol>
+<hr>
+<h2 id="info">מידע נוסף</h2>
+<ul>
+<li>מחיר נסיעה: 5.50 שקלים. התשלום בכרטיס חכם או באפליקציה בלבד.</li>
+<li>אין שירות בשבתות ובחגים. בערבי חג פועל לוח הזמנים של יום שישי.</li>
+<li>כל האוטובוסים בקו נגישים לעגלות ולכיסאות גלגלים.</li>
+<li>עדכון אחרון של הלוח: 1 ביולי 2026.</li>
+</ul>
+<hr>
+<footer>
+<p><strong>העמוד הזה שוקל פחות מתמונה אחת ונטען מיידית:</strong> 9,620 בייטים בסך הכול, פחות מ-10 קילובייט. בלי תמונות, בלי פונטים חיצוניים, בלי ספריות — קובץ HTML אחד ותו לא.</p>
+<p>קו 42 הוא קו בדיוני. העמוד נבנה כתרגיל בפשטות רדיקלית: דף שנותן תשובה בשנייה אחת.</p>
+</footer>
+<script>
+(function(){
+var map=['hol','hol','hol','hol','hol','shishi','motzash'];
+var days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+var status=document.getElementById('status');
+function rel(m){
+if(m<1)return 'יוצא ממש עכשיו';
+if(m<2)return 'בעוד דקה';
+if(m<60)return 'בעוד '+m+' דקות';
+var h=Math.floor(m/60),r=m%60;
+var t=h===1?'שעה':h===2?'שעתיים':h+' שעות';
+return 'בעוד '+t+(r?' ו-'+r+' דקות':'');
+}
+function upd(){
+var i,old=document.querySelectorAll('.next');
+for(i=0;i<old.length;i++)old[i].className='';
+var mk=document.getElementById('mk');
+if(mk)mk.parentNode.removeChild(mk);
+var now=new Date();
+for(var off=0;off<8;off++){
+var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off);
+var tid=map[d.getDay()];
+var els=document.getElementById(tid).getElementsByTagName('time');
+for(i=0;i<els.length;i++){
+var p=els[i].textContent.split(':');
+var dep=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]);
+if(dep>=now){
+var m=Math.round((dep-now)/60000);
+els[i].className='next';
+mk=document.createElement('mark');
+mk.id='mk';
+mk.textContent=' היציאה הקרובה'+(off===0?' — '+rel(m):'');
+els[i].parentNode.insertBefore(mk,els[i].nextSibling);
+var label=tid==='motzash'?'מוצאי שבת':'יום '+days[d.getDay()];
+var txt='היציאה הקרובה: '+els[i].textContent;
+if(off===0)txt+=' ('+rel(m)+')';
+else if(off===1)txt+=' — מחר, '+label;
+else txt+=' — '+label;
+status.textContent=txt;
+return;
+}
+}
+}
+status.textContent='אין יציאות קרובות בלוח.';
+}
+upd();
+setInterval(upd,30000);
+})();
+</script>
+</body>
+</html>

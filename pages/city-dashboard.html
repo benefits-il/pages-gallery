@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="העיר במספרים — לוח נתונים חי ובדיוני של עיר הנמל אלמוגן: מדדי אוכלוסייה, תחבורה, מים ואנרגיה עם סינון צולב לפי רובע. נתונים בדיוניים לצורכי הדגמה.">
+<title>העיר במספרים — לוח נתונים חי של עיר הנמל אלמוגן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f17;
+    --panel:#161923;
+    --panel-2:#1c202c;
+    --ink:#f4f6fb;
+    --ink-dim:#9aa2b8;
+    --ink-faint:#5b6379;
+    --line:rgba(255,255,255,.06);
+    --line-strong:rgba(255,255,255,.12);
+    --accent:#6ce5b1;      /* mint */
+    --accent-2:#7aa2ff;    /* periwinkle */
+    --accent-3:#ffb454;    /* amber */
+    --accent-4:#ff7a90;    /* coral */
+    --radius:26px;
+    --radius-sm:16px;
+    --gap:14px;
+    --num:"Space Grotesk",'Heebo',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Heebo',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgba(122,162,255,.10), transparent 60%),
+      radial-gradient(900px 600px at 0% 110%, rgba(108,229,177,.08), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    padding:clamp(14px,3vw,40px);
+    letter-spacing:.1px;
+  }
+  .tnum{font-family:var(--num);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.5px}
+  a{color:inherit}
+
+  /* ---------- shell ---------- */
+  .wrap{max-width:1320px;margin:0 auto}
+  header.top{
+    display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;
+    margin-bottom:22px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .glyph{
+    width:52px;height:52px;flex:0 0 52px;border-radius:15px;
+    background:linear-gradient(135deg,var(--accent) 0%, var(--accent-2) 100%);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    box-shadow:0 8px 30px rgba(108,229,177,.25);
+  }
+  .glyph::before{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(90deg,rgba(13,15,23,.55) 0 2px,transparent 2px 7px),
+      repeating-linear-gradient(0deg,rgba(13,15,23,.35) 0 2px,transparent 2px 9px);
+    mix-blend-mode:multiply;opacity:.7;
+  }
+  .glyph b{position:relative;font-family:var(--num);font-weight:700;font-size:24px;color:#0d0f17}
+  .titles h1{margin:0;font-size:clamp(20px,3.4vw,30px);font-weight:900;letter-spacing:-.3px}
+  .titles p{margin:2px 0 0;color:var(--ink-dim);font-size:13px;font-weight:500}
+  .top-right{margin-inline-start:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .live{
+    display:inline-flex;align-items:center;gap:9px;
+    background:var(--panel);border:1px solid var(--line-strong);
+    padding:9px 15px;border-radius:999px;font-size:13px;font-weight:600;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 0 rgba(108,229,177,.55);animation:beat 2.4s ease-out infinite}
+  @keyframes beat{0%{box-shadow:0 0 0 0 rgba(108,229,177,.5)}70%{box-shadow:0 0 0 9px rgba(108,229,177,0)}100%{box-shadow:0 0 0 0 rgba(108,229,177,0)}}
+  .updated{color:var(--ink-dim);font-size:13px;font-weight:500}
+  .updated .tnum{color:var(--ink)}
+
+  .filterbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:16px;
+  }
+  .filterbar .lab{font-size:12.5px;color:var(--ink-dim);font-weight:600;padding-inline:4px}
+  .filterbar .active-flt{
+    margin-inline-start:auto;font-size:12.5px;color:var(--ink-dim);font-weight:500;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .clearbtn{
+    background:var(--accent-4);color:#20060c;border:0;font-family:inherit;font-weight:700;
+    font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;
+  }
+  .clearbtn[hidden]{display:none}
+
+  /* ---------- grid ---------- */
+  .grid{
+    display:grid;gap:var(--gap);
+    grid-template-columns:repeat(12,1fr);
+    grid-auto-rows:118px;
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;min-width:0;
+    transition:border-color .25s ease, transform .25s ease, background .25s ease;
+  }
+  .card::after{ /* refresh pulse overlay */
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 0 1.5px var(--accent);opacity:0;transition:opacity .12s ease;
+  }
+  .card.pulse::after{opacity:.5;transition:opacity .05s ease}
+
+  /* spans */
+  .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}
+  .c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  .r2{grid-row:span 2}.r3{grid-row:span 3}
+
+  /* ---------- KPI ---------- */
+  .kpi .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .kpi .lab{font-size:13px;color:var(--ink-dim);font-weight:600}
+  .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 34px;
+    background:var(--panel-2);border:1px solid var(--line)}
+  .ico svg{width:18px;height:18px;stroke-width:1.9;fill:none;stroke:var(--accent)}
+  .kpi .val{font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1;margin-top:auto}
+  .kpi .unit{font-size:14px;color:var(--ink-dim);font-weight:600;margin-inline-start:4px}
+  .kpi .delta{margin-top:9px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+  .up{color:var(--accent)}.down{color:var(--accent-4)}
+  .kpi .spark{position:absolute;inset-inline:0;bottom:0;height:34px;opacity:.55}
+  .kpi .spark svg{width:100%;height:100%}
+
+  /* accent tints per kpi */
+  .t2 .ico svg{stroke:var(--accent-2)} .t3 .ico svg{stroke:var(--accent-3)} .t4 .ico svg{stroke:var(--accent-4)}
+
+  /* ---------- chart cards ---------- */
+  .card h3{margin:0 0 2px;font-size:15px;font-weight:700}
+  .card .sub{margin:0 0 14px;font-size:12px;color:var(--ink-faint);font-weight:500}
+  .chart-wrap{flex:1;min-height:0;position:relative}
+  .chart-wrap svg{width:100%;height:100%;display:block;overflow:visible}
+
+  .axis text{fill:var(--ink-faint);font-size:11px;font-family:var(--num)}
+  .grid-line{stroke:var(--line)}
+  .bar{transition:height .6s cubic-bezier(.22,1,.36,1),y .6s cubic-bezier(.22,1,.36,1),opacity .3s;cursor:default}
+  .line-path{fill:none;stroke:var(--accent-2);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+    transition:stroke-dashoffset 1.1s ease}
+  .area-fill{fill:url(#areaGrad);opacity:.85;transition:d .8s ease}
+  .lpt{fill:var(--accent-2);transition:cx .8s ease,cy .8s ease}
+
+  /* districts */
+  .districts{display:flex;flex-direction:column;gap:9px}
+  .dist{
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:14px;
+    padding:11px 13px;cursor:pointer;text-align:start;font-family:inherit;color:inherit;width:100%;
+    transition:border-color .2s,background .2s,transform .12s;
+  }
+  .dist:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+  .dist:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .dist .swatch{width:12px;height:12px;border-radius:4px}
+  .dist .dname{font-weight:600;font-size:14px}
+  .dist .dmeta{font-size:11.5px;color:var(--ink-dim);margin-top:1px}
+  .dist .dval{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+  .dist[aria-pressed="true"]{background:rgba(108,229,177,.10);border-color:var(--accent)}
+  .dist[aria-pressed="true"] .dval{color:var(--accent)}
+  body.has-filter .dist:not([aria-pressed="true"]){opacity:.5}
+
+  /* donut */
+  .donut-card .chart-wrap{display:flex;align-items:center;gap:18px}
+  .donut-svg{flex:0 0 auto;width:150px;height:150px}
+  .donut-legend{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+  .leg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;font-size:12.5px}
+  .leg .sw{width:11px;height:11px;border-radius:3px}
+  .leg .ln{color:var(--ink-dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .leg .lv{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700}
+  .donut-center{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+  /* air quality gauge */
+  .aqi-big{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1}
+  .aqi-tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;
+    background:rgba(108,229,177,.14);color:var(--accent)}
+
+  /* footnote */
+  .foot{margin-top:20px;color:var(--ink-faint);font-size:11.5px;text-align:center;line-height:1.7}
+  .foot b{color:var(--ink-dim)}
+
+  .card:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:1040px){
+    .grid{grid-template-columns:repeat(6,1fr);grid-auto-rows:120px}
+    .c7,.c8,.c12{grid-column:span 6}.c5,.c6{grid-column:span 6}.c4{grid-column:span 3}.c3{grid-column:span 3}
+  }
+  @media(max-width:680px){
+    .grid{grid-template-columns:1fr;grid-auto-rows:auto}
+    .card{grid-column:1/-1 !important;grid-row:auto !important;min-height:150px}
+    .card.tall{min-height:300px}
+    .donut-card .chart-wrap{flex-wrap:wrap;justify-content:center}
+    .top-right{width:100%}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="glyph" aria-hidden="true"><b>אל</b></div>
+      <div class="titles">
+        <h1>העיר במספרים</h1>
+        <p>לוח נתונים חי · עיר הנמל אלמוגן</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="live"><span class="dot" aria-hidden="true"></span> משדר עכשיו</span>
+      <span class="updated">עודכן לפני <span class="tnum" id="ago">0</span> שניות</span>
+    </div>
+  </header>
+
+  <div class="filterbar">
+    <span class="lab">סינון לפי רובע</span>
+    <span class="active-flt">
+      <span id="fltState">כל הרובעים</span>
+      <button class="clearbtn" id="clearBtn" hidden>נקה סינון</button>
+    </span>
+  </div>
+
+  <main class="grid" id="grid">
+
+    <!-- KPI: population -->
+    <section class="card kpi c3" tabindex="0" aria-label="אוכלוסייה">
+      <div class="kpi-top">
+        <span class="lab">אוכלוסייה</span>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.5-5 5.5-5s5.5 1.7 5.5 5"/><path d="M16 6.2a3 3 0 0 1 0 5.6"/><path d="M15.5 15c2.6.3 4.5 2 4.5 5"/></svg></span>
+      </div>
+      <div class="val"><span class="tnum" data-kpi="pop">0</span></div>
+      <div class="delta up" data-delta="pop">▲ 0.0%</div>
+      <div class="spark" aria-hidden="true"><svg viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="pop"></svg></div>
+    </section>
+
+    <!-- KPI: buses -->
+    <section class="card kpi t2 c3" tabindex="0" aria-label="אוטובוסים בקו">
+      <div class="kpi-top">
+        <span class="lab">אוטובוסים בקו</span>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2.5"/><path d="M4 11h16"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/></svg></span>
+      </div>
+      <div class="val"><span class="tnum" data-kpi="bus">0</span></div>
+      <div class="delta up" data-delta="bus">▲ 0.0%</div>
+      <div class="spark" aria-hidden="true"><svg viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="bus"></svg></div>
+    </section>
+
+    <!-- KPI: water -->
+    <section class="card kpi c3" tabindex="0" aria-label="צריכת מים">
+      <div class="kpi-top">
+        <span class="lab">צריכת מים</span>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.2 6 7.4 6 10.5A6 6 0 0 1 6 13.5C6 10.4 8.5 7.2 12 3Z"/></svg></span>
+      </div>
+      <div class="val"><span class="tnum" data-kpi="water">0</span><span class="unit">מ״ק/ש׳</span></div>
+      <div class="delta down" data-delta="water">▼ 0.0%</div>
+      <div class="spark" aria-hidden="true"><svg viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="water"></svg></div>
+    </section>
+
+    <!-- KPI: bikes -->
+    <section class="card kpi t3 c3" tabindex="0" aria-label="השכרות אופניים">
+      <div class="kpi-top">
+        <span class="lab">השכרות אופניים</span>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.4"/><circle cx="18" cy="16" r="3.4"/><path d="M6 16l4-7h5l-2.5 7M9 9h3"/></svg></span>
+      </div>
+      <div class="val"><span class="tnum" data-kpi="bike">0</span></div>
+      <div class="delta up" data-delta="bike">▲ 0.0%</div>
+      <div class="spark" aria-hidden="true"><svg viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="bike"></svg></div>
+    </section>
+
+    <!-- Districts cross-filter (tall) -->
+    <section class="card c4 r3 tall" aria-label="רבעי העיר — לחצו לסינון">
+      <h3>רבעי העיר</h3>
+      <p class="sub">לחיצה על רובע מסננת את כל הלוח ←</p>
+      <div class="districts" id="districts" role="group" aria-label="בחירת רובע לסינון צולב"></div>
+    </section>
+
+    <!-- Bar: activity by district -->
+    <section class="card c8 r3" aria-label="פעילות שעתית לפי רובע">
+      <h3>תנועה בעיר לאורך היום</h3>
+      <p class="sub" id="barSub">כלל הרבעים · אינדקס עומס לפי שעה</p>
+      <div class="chart-wrap">
+        <svg id="barChart" role="img" aria-label="תרשים עמודות: אינדקס עומס תנועה לפי שעות היום"></svg>
+      </div>
+    </section>
+
+    <!-- Line: water flow over 24h -->
+    <section class="card c8 r2" aria-label="צריכת מים לאורך היממה">
+      <h3>זרימת מים ביממה האחרונה</h3>
+      <p class="sub" id="lineSub">כלל הרבעים · מטר מעוקב לשעה</p>
+      <div class="chart-wrap">
+        <svg id="lineChart" role="img" aria-label="תרשים קו: צריכת מים לפי שעות היממה"></svg>
+      </div>
+    </section>
+
+    <!-- Air quality -->
+    <section class="card t2 c4 r2" tabindex="0" aria-label="איכות אוויר">
+      <div class="kpi-top"><span class="lab">מדד איכות אוויר</span>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h11a3 3 0 1 0-3-3"/><path d="M4 14h14a2.6 2.6 0 1 1-2.4 3.6"/></svg></span>
+      </div>
+      <div style="margin-top:auto">
+        <div class="aqi-big"><span class="tnum" data-kpi="aqi">0</span></div>
+        <span class="aqi-tag" id="aqiTag">טוב</span>
+      </div>
+      <div class="sub" style="margin:12px 0 0" id="aqiSub">חלקיקים עדינים · עדכון בזמן אמת</div>
+    </section>
+
+    <!-- Donut: energy mix -->
+    <section class="card donut-card c6 r2" aria-label="תמהיל מקורות אנרגיה">
+      <h3>תמהיל מקורות אנרגיה</h3>
+      <p class="sub" id="donutSub">חלוקה לפי מקור · אחוז מכלל ההספק</p>
+      <div class="chart-wrap">
+        <svg class="donut-svg" id="donut" role="img" aria-label="תרשים טבעת: תמהיל מקורות אנרגיה בעיר"></svg>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </section>
+
+    <!-- Parking KPI wide -->
+    <section class="card t4 c6 r2" tabindex="0" aria-label="תפוסת חניה">
+      <h3>תפוסת חניונים ציבוריים</h3>
+      <p class="sub" id="parkSub">כלל הרבעים · אחוז תפוסה כרגע</p>
+      <div style="display:flex;align-items:flex-end;gap:20px;margin-top:auto">
+        <div class="aqi-big"><span class="tnum" data-kpi="park">0</span><span class="unit">%</span></div>
+        <div style="flex:1">
+          <svg id="parkBar" viewBox="0 0 300 26" preserveAspectRatio="none" role="img" aria-label="מד תפוסת חניה" style="width:100%;height:26px">
+            <rect x="0" y="6" width="300" height="14" rx="7" fill="var(--panel-2)" stroke="var(--line)"/>
+            <rect id="parkFill" x="0" y="6" width="0" height="14" rx="7" fill="var(--accent-4)"/>
+          </svg>
+          <div class="sub" style="margin-top:8px" id="parkSpots"><span class="tnum">0</span> מקומות פנויים מתוך <span class="tnum">0</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <p class="foot">
+    <b>נתונים בדיוניים לצורכי הדגמה בלבד.</b> עיר הנמל אלמוגן והמספרים המוצגים כאן אינם אמיתיים ונוצרו לצורך הדגמה בשיעור.
+    הערכים מתעדכנים אוטומטית מדי שנייה סביב קו בסיס קבוע.
+  </p>
+</div>
+
+<script>
+"use strict";
+(function(){
+  const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s,r)=> (r||document).querySelector(s);
+  const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+  const rand = (a,b)=> a + Math.random()*(b-a);
+  const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
+
+  /* ---------- fictional dataset ---------- */
+  const districts = [
+    {id:'namal',   name:'רובע הנמל',    color:'#6ce5b1', pop:41200, load:1.24, water:1.30, bike:1.35, energy:1.15},
+    {id:'gvaot',   name:'הגבעות',       color:'#7aa2ff', pop:58700, load:0.92, water:0.88, bike:0.70, energy:1.05},
+    {id:'shuk',    name:'רובע השוק',    color:'#ffb454', pop:33500, load:1.48, water:1.12, bike:1.10, energy:0.95},
+    {id:'marina',  name:'המרינה',       color:'#ff7a90', pop:22800, load:0.78, water:1.05, bike:1.55, energy:0.80},
+    {id:'tzafon',  name:'הרובע הצפוני', color:'#b48cff', pop:47100, load:1.02, water:0.95, bike:0.85, energy:1.25},
+  ];
+  const totalPop = districts.reduce((s,d)=>s+d.pop,0);
+
+  // baselines for the whole city
+  const base = {
+    pop:  totalPop,
+    bus:  148,
+    water:8720,
+    bike: 3140,
+    aqi:  38,
+    park: 71,
+  };
+  // per-district multiplier weight so a filter scales the "whole-city" KPIs
+  function distWeight(d){ return d.pop/totalPop; }
+
+  let activeDist = null; // id or null
+
+  /* ================= COUNT-UP ENGINE ================= */
+  const counters = {}; // key -> {el, cur, target, fmt}
+  function registerKpi(key, el, fmt){ counters[key] = {el, cur:0, target:0, fmt}; }
+  function fmtInt(v){ return Math.round(v).toLocaleString('en-US'); }
+  function fmtNone(v){ return Math.round(v).toString(); }
+
+  $$('[data-kpi]').forEach(el=>{
+    const k = el.getAttribute('data-kpi');
+    const fmt = (k==='aqi'||k==='park'||k==='bus') ? fmtNone : fmtInt;
+    registerKpi(k, el, fmt);
+  });
+
+  function setTargets(){
+    // scale factor: if a district is active, KPIs reflect that district only
+    let f = 1, popTarget = base.pop;
+    if(activeDist){
+      const d = districts.find(x=>x.id===activeDist);
+      f = distWeight(d);
+      popTarget = d.pop;
+    }
+    counters.pop.target   = popTarget * rand(0.999,1.001);
+    counters.bus.target   = base.bus  * (activeDist? clamp(f*5,0.15,1):1) * rand(0.97,1.03);
+    counters.water.target = base.water* (activeDist? f * (districts.find(x=>x.id===activeDist).water):1) * rand(0.98,1.02);
+    counters.bike.target  = base.bike * (activeDist? f * (districts.find(x=>x.id===activeDist).bike):1) * rand(0.96,1.04);
+    counters.aqi.target   = clamp(base.aqi * (activeDist? districts.find(x=>x.id===activeDist).load:1) * rand(0.9,1.1), 8, 160);
+    counters.park.target  = clamp(base.park* (activeDist? districts.find(x=>x.id===activeDist).load:1) * rand(0.97,1.03), 5, 99);
+  }
+
+  // easing count-up animation loop
+  function tickCounters(){
+    for(const k in counters){
+      const c = counters[k];
+      if(RM){ c.cur = c.target; }
+      else { c.cur += (c.target - c.cur) * 0.12; }
+      c.el.textContent = c.fmt(c.cur);
+    }
+    if(!RM) requestAnimationFrame(tickCounters);
+  }
+
+  /* ================= DELTAS + SPARKLINES ================= */
+  const sparkHist = {pop:[],bus:[],water:[],bike:[]};
+  function pushSpark(k,v){
+    const h = sparkHist[k]; h.push(v); if(h.length>26) h.shift();
+    const svg = $('[data-spark="'+k+'"]'); if(!svg) return;
+    const min=Math.min(...h), max=Math.max(...h), r=(max-min)||1;
+    const pts = h.map((val,i)=>{
+      const x = (i/(Math.max(h.length-1,1)))*120;
+      const y = 32 - ((val-min)/r)*28 - 2;
+      return x.toFixed(1)+','+y.toFixed(1);
+    }).join(' ');
+    const stroke = svg.closest('.t2')?'var(--accent-2)': svg.closest('.t3')?'var(--accent-3)': svg.closest('.t4')?'var(--accent-4)':'var(--accent)';
+    svg.innerHTML =
+      '<polyline points="'+pts+'" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
+  }
+  function setDelta(k,pct){
+    const el = $('[data-delta="'+k+'"]'); if(!el) return;
+    const up = pct>=0;
+    el.className = 'delta '+(up?'up':'down');
+    el.textContent = (up?'▲ ':'▼ ') + Math.abs(pct).toFixed(1) + '%';
+  }
+
+  /* ================= BAR CHART (hourly load by district) ================= */
+  const hours = Array.from({length:12},(_,i)=> i*2); // 0,2,...22
+  // base hourly load curve (city rhythm), index 0..100
+  const loadCurve = [22,15,12,30,62,88,74,70,82,95,58,34];
+  const barSvg = $('#barChart');
+  function drawBar(){
+    const W=100, H=100; // use viewBox units, responsive
+    barSvg.setAttribute('viewBox','0 0 '+W+' '+H);
+    barSvg.setAttribute('preserveAspectRatio','none');
+    const padL=6, padB=12, padT=6, padR=2;
+    const iw = W-padL-padR, ih = H-padT-padB;
+    let mult = 1, col = 'var(--accent)';
+    if(activeDist){ const d=districts.find(x=>x.id===activeDist); mult=d.load; col=d.color; }
+    const vals = loadCurve.map(v=> clamp(v*mult*rand(0.94,1.06),4,118));
+    const maxV = 120;
+    const bw = iw/vals.length;
+    let g = '';
+    // gridlines
+    for(let gy=0; gy<=4; gy++){
+      const y = padT + (ih*gy/4);
+      g += '<line class="grid-line" x1="'+padL+'" y1="'+y.toFixed(2)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(2)+'" vector-effect="non-scaling-stroke"/>';
+    }
+    vals.forEach((v,i)=>{
+      const h = (v/maxV)*ih;
+      const x = padL + i*bw + bw*0.16;
+      const y = padT + ih - h;
+      const w = bw*0.68;
+      g += '<rect class="bar" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="1.4" fill="'+col+'" opacity=".92"><title>שעה '+String(hours[i]).padStart(2,'0')+':00 — עומס '+Math.round(v)+'</title></rect>';
+    });
+    // x labels every other
+    g += '<g class="axis">';
+    hours.forEach((hh,i)=>{ if(i%2===0){ const x=padL+i*bw+bw/2; g+='<text x="'+x.toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle" style="font-size:4px">'+String(hh).padStart(2,'0')+'</text>';}});
+    g += '</g>';
+    barSvg.innerHTML = g;
+  }
+
+  /* ================= LINE CHART (water flow 24h) ================= */
+  const lineSvg = $('#lineChart');
+  const waterCurve = [40,32,28,26,30,48,72,88,80,70,66,62,68,74,70,66,72,86,92,84,70,60,52,46];
+  function drawLine(){
+    const W=100,H=100;
+    lineSvg.setAttribute('viewBox','0 0 '+W+' '+H);
+    lineSvg.setAttribute('preserveAspectRatio','none');
+    const padL=6,padB=12,padT=8,padR=4, iw=W-padL-padR, ih=H-padT-padB;
+    let mult=1, col='var(--accent-2)';
+    if(activeDist){ const d=districts.find(x=>x.id===activeDist); mult=d.water; col=d.color; }
+    const vals = waterCurve.map(v=> clamp(v*mult*rand(0.97,1.03),8,120));
+    const maxV=125;
+    const X=i=> padL + (i/(vals.length-1))*iw;
+    const Y=v=> padT + ih - (v/maxV)*ih;
+    let g='';
+    for(let gy=0; gy<=3; gy++){ const y=padT+(ih*gy/3);
+      g+='<line class="grid-line" x1="'+padL+'" y1="'+y.toFixed(2)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(2)+'" vector-effect="non-scaling-stroke"/>';}
+    const linePts = vals.map((v,i)=> X(i).toFixed(2)+' '+Y(v).toFixed(2));
+    const d = 'M'+linePts.join(' L');
+    const area = d + ' L'+X(vals.length-1).toFixed(2)+' '+(padT+ih)+' L'+X(0).toFixed(2)+' '+(padT+ih)+' Z';
+    g+='<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">'+
+       '<stop offset="0" stop-color="'+col+'" stop-opacity=".28"/>'+
+       '<stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>';
+    g+='<path d="'+area+'" fill="url(#areaGrad)"/>';
+    g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    // markers every 4h
+    vals.forEach((v,i)=>{ if(i%4===0){ g+='<circle cx="'+X(i).toFixed(2)+'" cy="'+Y(v).toFixed(2)+'" r="1.4" fill="'+col+'"><title>'+String(i).padStart(2,'0')+':00 — '+Math.round(v)+' מ״ק</title></circle>';}});
+    g+='<g class="axis">';
+    for(let i=0;i<vals.length;i+=4){ g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle" style="font-size:4px">'+String(i).padStart(2,'0')+'</text>';}
+    g+='</g>';
+    lineSvg.innerHTML=g;
+  }
+
+  /* ================= DONUT (energy mix) ================= */
+  const energySrc = [
+    {name:'סולארי',   color:'#ffb454', val:34},
+    {name:'רוח',      color:'#6ce5b1', val:23},
+    {name:'גז טבעי',  color:'#7aa2ff', val:28},
+    {name:'רשת ארצית',color:'#b48cff', val:11},
+    {name:'אחר',      color:'#ff7a90', val:4},
+  ];
+  const donutSvg = $('#donut'), donutLegend = $('#donutLegend');
+  function drawDonut(){
+    let mix = energySrc.map(s=>({...s}));
+    if(activeDist){
+      const d=districts.find(x=>x.id===activeDist);
+      // tilt the mix by the district's energy character
+      mix[0].val *= (2-d.energy);   // solar higher where energy demand lower
+      mix[2].val *= d.energy;        // gas higher where demand higher
+      mix[1].val *= d.bike;          // wind loosely tied to greener districts
+    }
+    // jitter + renormalize to 100
+    mix.forEach(s=> s.val = Math.max(1,s.val*rand(0.97,1.03)));
+    const sum = mix.reduce((a,b)=>a+b.val,0);
+    mix.forEach(s=> s.pct = s.val/sum*100);
+    const cx=50,cy=50,r=38,sw=15, C=2*Math.PI*r;
+    let off=0, g='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--panel-2)" stroke-width="'+sw+'"/>';
+    mix.forEach(s=>{
+      const len = C*(s.pct/100);
+      g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+s.color+'" stroke-width="'+sw+'" '+
+         'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" '+
+         'transform="rotate(-90 '+cx+' '+cy+')" stroke-linecap="butt"><title>'+s.name+' '+s.pct.toFixed(0)+'%</title></circle>';
+      off += len;
+    });
+    const green = (mix[0].pct+mix[1].pct);
+    g+='<text class="donut-center" x="50" y="47" text-anchor="middle" fill="var(--ink)" style="font-size:15px;font-weight:700">'+Math.round(green)+'%</text>';
+    g+='<text x="50" y="60" text-anchor="middle" fill="var(--ink-dim)" style="font-size:7px;font-family:Heebo">אנרגיה נקייה</text>';
+    donutSvg.setAttribute('viewBox','0 0 100 100');
+    donutSvg.innerHTML=g;
+    donutLegend.innerHTML = mix.map(s=>
+      '<div class="leg"><span class="sw" style="background:'+s.color+'"></span>'+
+      '<span class="ln">'+s.name+'</span><span class="lv tnum">'+s.pct.toFixed(0)+'%</span></div>').join('');
+  }
+
+  /* ================= AIR QUALITY + PARKING refresh ================= */
+  function refreshAqi(){
+    const v = counters.aqi.cur;
+    const tag = $('#aqiTag');
+    let label='מצוין', bg='rgba(108,229,177,.14)', col='#6ce5b1';
+    if(v>50){label='סביר';bg='rgba(255,180,84,.16)';col='#ffb454';}
+    if(v>90){label='ירוד';bg='rgba(255,122,144,.16)';col='#ff7a90';}
+    else if(v>35 && v<=50){label='טוב';}
+    tag.textContent=label; tag.style.background=bg; tag.style.color=col;
+  }
+  const parkFill=$('#parkFill'), parkTotalSpots=8600;
+  function refreshPark(){
+    const pct = counters.park.cur;
+    const w = (pct/100)*300;
+    parkFill.setAttribute('width', w.toFixed(1));
+    parkFill.setAttribute('fill', pct>85?'var(--accent-4)': pct>65?'var(--accent-3)':'var(--accent)');
+    const free = Math.round(parkTotalSpots*(1-pct/100));
+    const sp = $('#parkSpots');
+    sp.querySelectorAll('.tnum')[0].textContent = free.toLocaleString('en-US');
+    sp.querySelectorAll('.tnum')[1].textContent = parkTotalSpots.toLocaleString('en-US');
+  }
+
+  /* ================= DISTRICTS UI ================= */
+  const distWrap = $('#districts');
+  function renderDistricts(){
+    distWrap.innerHTML = districts.map(d=>
+      '<button class="dist" role="button" data-dist="'+d.id+'" aria-pressed="false">'+
+        '<span class="swatch" style="background:'+d.color+'"></span>'+
+        '<span><span class="dname">'+d.name+'</span><br><span class="dmeta">אינדקס עומס '+d.load.toFixed(2)+'</span></span>'+
+        '<span class="dval tnum">'+d.pop.toLocaleString('en-US')+'</span>'+
+      '</button>').join('');
+    $$('.dist',distWrap).forEach(b=>{
+      b.addEventListener('click',()=> toggleDist(b.getAttribute('data-dist')));
+    });
+  }
+  function toggleDist(id){
+    activeDist = (activeDist===id)? null : id;
+    $$('.dist').forEach(b=> b.setAttribute('aria-pressed', b.getAttribute('data-dist')===activeDist ? 'true':'false'));
+    document.body.classList.toggle('has-filter', !!activeDist);
+    const name = activeDist ? districts.find(x=>x.id===activeDist).name : null;
+    $('#fltState').textContent = name ? ('מציג: '+name) : 'כל הרובעים';
+    $('#clearBtn').hidden = !activeDist;
+    const scope = name ? name : 'כלל הרבעים';
+    $('#barSub').textContent = scope+' · אינדקס עומס לפי שעה';
+    $('#lineSub').textContent = scope+' · מטר מעוקב לשעה';
+    $('#donutSub').textContent = scope+' · חלוקה לפי מקור';
+    $('#parkSub').textContent = scope+' · אחוז תפוסה כרגע';
+    $('#aqiSub').textContent = scope+' · חלקיקים עדינים';
+    // instant redraw on filter change
+    setTargets(); drawAll(); pulseAll();
+  }
+  $('#clearBtn').addEventListener('click',()=>{ if(activeDist) toggleDist(activeDist); });
+
+  /* ================= ORCHESTRATION ================= */
+  function drawAll(){ drawBar(); drawLine(); drawDonut(); }
+  function pulseAll(){
+    if(RM) return;
+    $$('.card').forEach(c=>{ c.classList.add('pulse'); setTimeout(()=>c.classList.remove('pulse'),160); });
+  }
+
+  // seconds-since-update indicator
+  let lastUpdate = Date.now();
+  const agoEl = $('#ago');
+  setInterval(()=>{ agoEl.textContent = Math.round((Date.now()-lastUpdate)/1000); }, 250);
+
+  // main refresh heartbeat (every second)
+  function heartbeat(){
+    setTargets();
+    // deltas + sparks derived from targets
+    ['pop','bus','water','bike'].forEach(k=>{
+      const prev = counters[k]._prev ?? counters[k].target;
+      const pct = ((counters[k].target - prev)/(prev||1))*100;
+      counters[k]._prev = counters[k].target;
+      pushSpark(k, counters[k].target);
+      setDelta(k, clamp(pct + rand(-0.4,0.6), -4, 6));
+    });
+    drawAll();
+    refreshAqi(); refreshPark();
+    lastUpdate = Date.now(); agoEl.textContent='0';
+    pulseAll();
+  }
+
+  /* ================= INIT ================= */
+  renderDistricts();
+  setTargets();
+  // seed sparks so lines aren't empty
+  ['pop','bus','water','bike'].forEach(k=>{ for(let i=0;i<12;i++){ pushSpark(k, counters[k].target*rand(0.98,1.02)); }});
+  drawAll();
+  if(RM){
+    // reduced motion: land everything instantly, redraw refreshAqi/park after counters set
+    for(const k in counters) counters[k].cur = counters[k].target;
+    for(const k in counters) counters[k].el.textContent = counters[k].fmt(counters[k].cur);
+    refreshAqi(); refreshPark();
+  } else {
+    requestAnimationFrame(tickCounters);
+    // small continuous UI refresh so aqi/park labels track counters
+    setInterval(()=>{ refreshAqi(); refreshPark(); }, 300);
+  }
+  heartbeat();
+  setInterval(heartbeat, 1000);
+})();
+</script>
+</body>
+</html>

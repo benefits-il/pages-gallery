@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="מחשבון המשכנתא השקוף: תשלום חודשי, לוח סילוקין ופירוק שקוף של כל שקל לריבית ולקרן. כלי הדגמה לזוגות לפני רכישת דירה.">
+<title>מחשבון המשכנתא השקוף</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --paper:#ffffff;
+    --line:#0a0a0a;
+    --hair:rgba(10,10,10,.16);
+    --muted:#666666;
+    --accent:#ff2d00;        /* signal red */
+    --accent-soft:#ffe1da;
+    --grid:1.5rem;
+    --w:72rem;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-weight:400;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.4;
+    font-feature-settings:"tnum" 1,"lnum" 1;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  /* numbers always render LTR with tabular figures */
+  .num,.tnum,input[type=number],output,td.n,th.n{
+    font-variant-numeric:tabular-nums lining-nums;
+    font-feature-settings:"tnum" 1,"lnum" 1;
+    direction:ltr;
+    unicode-bidi:isolate;
+  }
+  .wrap{max-width:var(--w);margin:0 auto;padding:0 var(--grid)}
+
+  /* ---------- masthead ---------- */
+  header.mast{
+    border-bottom:2px solid var(--line);
+    padding-top:calc(var(--grid)*2.2);
+    padding-bottom:var(--grid);
+  }
+  .kicker{
+    font-size:.72rem;
+    font-weight:500;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  h1{
+    font-weight:900;
+    font-size:clamp(2.3rem,7vw,4.4rem);
+    line-height:.98;
+    letter-spacing:-.01em;
+    margin-top:.5rem;
+  }
+  .lede{
+    max-width:34rem;
+    margin-top:var(--grid);
+    font-size:1.02rem;
+    font-weight:300;
+    color:#222;
+  }
+  .disc{
+    margin-top:1rem;
+    font-size:.78rem;
+    font-weight:500;
+    letter-spacing:.02em;
+    color:var(--muted);
+    border-right:2px solid var(--accent);
+    padding-right:.7rem;
+  }
+
+  /* ---------- top grid: controls + headline figure ---------- */
+  .lede-grid{
+    display:grid;
+    grid-template-columns:1.15fr .85fr;
+    gap:0;
+    border-bottom:2px solid var(--line);
+  }
+  .controls{
+    padding:calc(var(--grid)*1.4) 0;
+    border-left:1px solid var(--hair);
+    padding-left:calc(var(--grid)*1.4);
+  }
+  .headline{
+    padding:calc(var(--grid)*1.4) 0 calc(var(--grid)*1.4) calc(var(--grid)*1.4);
+  }
+
+  .field{
+    padding:calc(var(--grid)*.9) 0;
+    border-bottom:1px solid var(--hair);
+  }
+  .field:first-child{padding-top:0}
+  .field:last-child{border-bottom:0;padding-bottom:0}
+  .field-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:.7rem;
+  }
+  .field-top label{
+    font-size:.9rem;
+    font-weight:500;
+    letter-spacing:.01em;
+  }
+  .field-note{
+    font-size:.72rem;
+    color:var(--muted);
+    font-weight:400;
+  }
+  .val-input{
+    display:flex;
+    align-items:baseline;
+    gap:.35ch;
+  }
+  .val-input input[type=number]{
+    font-family:inherit;
+    font-weight:700;
+    font-size:1.5rem;
+    line-height:1;
+    border:0;
+    border-bottom:2px solid var(--line);
+    background:transparent;
+    color:var(--ink);
+    width:auto;
+    max-width:9ch;
+    text-align:left;
+    padding:0 0 .12rem 0;
+    -moz-appearance:textfield;
+  }
+  .val-input input[type=number]::-webkit-outer-spin-button,
+  .val-input input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .val-input .unit{
+    font-size:.9rem;
+    font-weight:500;
+    color:var(--ink);
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:2px;
+    background:var(--line);
+    margin-top:1rem;
+    cursor:pointer;
+    direction:ltr;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:18px;height:18px;
+    background:var(--accent);
+    border:0;border-radius:0;
+    cursor:pointer;
+    transform:translateY(-8px);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;
+    background:var(--accent);
+    border:0;border-radius:0;
+    cursor:pointer;
+  }
+  input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+  .range-scale{
+    display:flex;justify-content:space-between;
+    font-size:.66rem;color:var(--muted);margin-top:.4rem;
+  }
+
+  /* headline figure */
+  .headline .hl-kick{
+    font-size:.72rem;font-weight:500;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .headline .hl-big{
+    font-weight:900;
+    font-size:clamp(2.6rem,8vw,4.2rem);
+    line-height:.95;
+    letter-spacing:-.02em;
+    margin:.4rem 0 .1rem;
+    color:var(--accent);
+  }
+  .headline .hl-unit{font-size:1.4rem;font-weight:500}
+  .headline .hl-sub{
+    margin-top:1.4rem;
+    display:grid;grid-template-columns:1fr;gap:.7rem;
+  }
+  .hl-row{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:1rem;
+    padding-top:.7rem;
+    border-top:1px solid var(--hair);
+  }
+  .hl-row .k{font-size:.82rem;font-weight:400;color:#333}
+  .hl-row .v{font-weight:700;font-size:1.05rem}
+
+  /* ---------- section scaffolding ---------- */
+  .sec{border-bottom:2px solid var(--line);padding:calc(var(--grid)*2) 0}
+  .sec-head{
+    display:flex;align-items:baseline;gap:1rem;
+    margin-bottom:calc(var(--grid)*1.4);
+  }
+  .sec-idx{
+    font-weight:900;font-size:1rem;color:var(--accent);
+    font-variant-numeric:tabular-nums;direction:ltr;
+  }
+  .sec-title{font-weight:700;font-size:1.25rem;letter-spacing:-.01em}
+  .sec-desc{margin-inline-start:auto;max-width:22rem;font-size:.8rem;color:var(--muted);font-weight:300;text-align:left}
+
+  /* ---------- transparent shekel ---------- */
+  .shekel-grid{display:grid;grid-template-columns:1fr;gap:var(--grid)}
+  .shk-legend{
+    display:flex;flex-wrap:wrap;gap:calc(var(--grid)*1.5);
+    align-items:flex-end;
+  }
+  .shk-item{display:flex;flex-direction:column;gap:.2rem;min-width:9rem}
+  .shk-item .swatch{width:2rem;height:.55rem;margin-bottom:.3rem}
+  .shk-item .lab{font-size:.8rem;font-weight:500}
+  .shk-item .pct{font-weight:900;font-size:2.2rem;line-height:1;letter-spacing:-.02em;direction:ltr;font-variant-numeric:tabular-nums}
+  .shk-item .agora{font-size:.74rem;color:var(--muted);direction:ltr;font-variant-numeric:tabular-nums}
+  .swatch.interest{background:var(--accent)}
+  .swatch.principal{background:var(--ink)}
+
+  .bar-wrap{margin-top:.6rem}
+  .bar-caption{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.45rem}
+  .shk-bar{position:relative;width:100%;height:3.4rem;border:2px solid var(--line);display:flex;overflow:hidden}
+  .shk-bar .seg{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+  .shk-bar .seg.interest{background:var(--accent);color:#fff}
+  .shk-bar .seg.principal{background:var(--ink);color:#fff}
+  .shk-bar .seg .segl{font-size:.78rem;font-weight:500;padding:0 .5rem;direction:ltr}
+  .anim .shk-bar .seg{transition:width .28s cubic-bezier(.4,0,.15,1)}
+  .anim .shk-item .pct,.anim .shk-item .agora{transition:none}
+
+  .scrubber{margin-top:calc(var(--grid)*1.2)}
+  .scrubber .scr-top{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+  .scrubber label{font-size:.85rem;font-weight:500}
+  .scrubber .scr-val{font-weight:700;font-size:1rem;direction:ltr;font-variant-numeric:tabular-nums}
+  .scrubber .scr-val small{font-weight:400;color:var(--muted)}
+
+  /* ---------- chart ---------- */
+  .chart-block{display:grid;grid-template-columns:1fr;gap:var(--grid)}
+  .chart-frame{width:100%}
+  svg.chart{width:100%;height:auto;display:block;overflow:visible}
+  .chart .axis{stroke:var(--line);stroke-width:1}
+  .chart .grid-line{stroke:var(--hair);stroke-width:1}
+  .chart .area-principal{fill:var(--ink)}
+  .chart .area-interest{fill:var(--accent)}
+  .chart .marker{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+  .chart .tick{font-size:11px;fill:var(--muted);font-family:inherit;font-variant-numeric:tabular-nums}
+  .chart-legend{display:flex;gap:1.6rem;font-size:.8rem;flex-wrap:wrap}
+  .chart-legend span{display:inline-flex;align-items:center;gap:.5rem}
+  .chart-legend i{width:1.1rem;height:.55rem;display:inline-block}
+  .chart-legend i.principal{background:var(--ink)}
+  .chart-legend i.interest{background:var(--accent)}
+
+  /* ---------- table ---------- */
+  .table-tools{display:flex;align-items:center;gap:1rem;margin-bottom:var(--grid);flex-wrap:wrap}
+  button.toggle{
+    font-family:inherit;font-size:.82rem;font-weight:500;
+    background:transparent;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:0;
+    padding:.5rem 1rem;cursor:pointer;letter-spacing:.01em;
+    display:inline-flex;align-items:center;gap:.6rem;
+  }
+  button.toggle .chev{font-size:.7rem;color:var(--accent);direction:ltr}
+  button.toggle[aria-expanded=true]{background:var(--ink);color:#fff}
+  button.toggle[aria-expanded=true] .chev{color:#fff}
+  .table-note{font-size:.75rem;color:var(--muted)}
+  .table-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+  table.amort{border-collapse:collapse;width:100%;min-width:34rem}
+  table.amort caption{text-align:right;font-size:.78rem;color:var(--muted);padding:.6rem 0}
+  table.amort th,table.amort td{
+    padding:.5rem .7rem;text-align:left;
+    border-bottom:1px solid var(--hair);
+    font-size:.85rem;white-space:nowrap;
+  }
+  table.amort thead th{
+    font-weight:700;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--ink);border-bottom:1.5px solid var(--line);
+    position:sticky;top:0;background:var(--paper);
+  }
+  table.amort th[scope=row]{font-weight:500;text-align:right;color:var(--ink)}
+  table.amort tbody tr.year-sep th[scope=row]{border-top:1.5px solid var(--line)}
+  table.amort td.n,table.amort th.n{text-align:left}
+  table.amort .band{font-weight:700;background:#f4f4f4}
+  table.amort .band th{background:#f4f4f4}
+
+  /* ---------- footer ---------- */
+  footer.foot{padding:calc(var(--grid)*2) 0 calc(var(--grid)*3);color:var(--muted);font-size:.78rem;font-weight:300}
+  footer.foot .foot-rule{border-top:1px solid var(--hair);padding-top:1rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  footer.foot strong{font-weight:700;color:var(--ink)}
+
+  a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+  /* focus states */
+  a:focus-visible,button:focus-visible,input:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+  input[type=range]:focus-visible{outline-offset:6px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:820px){
+    .lede-grid{grid-template-columns:1fr}
+    .controls{border-left:0;padding-left:0;border-bottom:1px solid var(--hair)}
+    .headline{padding-left:0}
+    .sec-desc{display:none}
+  }
+  @media (max-width:520px){
+    :root{--grid:1.1rem}
+    .val-input input[type=number]{font-size:1.3rem}
+    .shk-item .pct{font-size:1.8rem}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .anim .shk-bar .seg{transition:none !important}
+    *{scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div class="kicker">כלי הדגמה · לוח סילוקין שפיצר</div>
+    <h1>מחשבון<br>המשכנתא השקוף</h1>
+    <p class="lede">כלי לזוגות לפני רכישת דירה. מזיזים שלושה מחוונים ורואים מיד את התשלום החודשי, את הריבית המצטברת ואת הפירוק המדויק של כל שקל לריבית ולקרן — בכל חודש לאורך חיי ההלוואה.</p>
+    <p class="disc">כלי הדגמה בלבד, לא ייעוץ פיננסי.</p>
+  </header>
+
+  <!-- controls + headline -->
+  <section class="lede-grid" aria-label="נתוני ההלוואה והתוצאה הראשית">
+    <div class="controls">
+
+      <div class="field">
+        <div class="field-top">
+          <label for="amount">סכום ההלוואה</label>
+          <span class="field-note">קרן ההלוואה מהבנק</span>
+        </div>
+        <div class="val-input">
+          <span class="unit">₪</span>
+          <input class="num" type="number" id="amount" min="100000" max="5000000" step="10000" value="1200000" inputmode="numeric" aria-describedby="amount-scale">
+        </div>
+        <input type="range" id="amount-range" min="100000" max="5000000" step="10000" value="1200000" aria-label="סכום ההלוואה, מחוון">
+        <div class="range-scale num" id="amount-scale" aria-hidden="true"><span>100,000</span><span>5,000,000</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="rate">ריבית שנתית</label>
+          <span class="field-note">ריבית נומינלית קבועה</span>
+        </div>
+        <div class="val-input">
+          <input class="num" type="number" id="rate" min="0.5" max="12" step="0.05" value="4.5" inputmode="decimal" aria-describedby="rate-scale">
+          <span class="unit">%</span>
+        </div>
+        <input type="range" id="rate-range" min="0.5" max="12" step="0.05" value="4.5" aria-label="ריבית שנתית, מחוון">
+        <div class="range-scale num" id="rate-scale" aria-hidden="true"><span>0.5%</span><span>12%</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="years">תקופה</label>
+          <span class="field-note">אורך ההלוואה בשנים</span>
+        </div>
+        <div class="val-input">
+          <input class="num" type="number" id="years" min="4" max="35" step="1" value="25" inputmode="numeric" aria-describedby="years-scale">
+          <span class="unit">שנים</span>
+        </div>
+        <input type="range" id="years-range" min="4" max="35" step="1" value="25" aria-label="תקופת ההלוואה, מחוון">
+        <div class="range-scale num" id="years-scale" aria-hidden="true"><span>4</span><span>35</span></div>
+      </div>
+
+    </div>
+
+    <div class="headline" aria-live="polite">
+      <div class="hl-kick">תשלום חודשי</div>
+      <div><span class="hl-big num" id="out-monthly">0</span> <span class="hl-unit">₪</span></div>
+      <div class="hl-sub">
+        <div class="hl-row">
+          <span class="k">סך ההחזר לאורך התקופה</span>
+          <span class="v num" id="out-total">0 ₪</span>
+        </div>
+        <div class="hl-row">
+          <span class="k">מזה ריבית מצטברת</span>
+          <span class="v num" id="out-interest">0 ₪</span>
+        </div>
+        <div class="hl-row">
+          <span class="k">יחס ריבית מסך ההחזר</span>
+          <span class="v num" id="out-ratio">0%</span>
+        </div>
+        <div class="hl-row">
+          <span class="k">מספר תשלומים</span>
+          <span class="v num" id="out-count">0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WOW: transparent shekel -->
+  <section class="sec" aria-labelledby="shk-h">
+    <div class="sec-head">
+      <span class="sec-idx">01</span>
+      <h2 class="sec-title" id="shk-h">השקל השקוף</h2>
+      <p class="sec-desc">בכל תשלום חודשי, חלק מהשקל מכסה ריבית והשאר מקטין את הקרן. היחס משתנה מחודש לחודש. בוחרים חודש ורואים בדיוק לאן הולך כל שקל.</p>
+    </div>
+
+    <div class="shekel-grid anim" id="shk-block">
+      <div class="shk-legend">
+        <div class="shk-item">
+          <span class="swatch interest"></span>
+          <span class="lab">ריבית</span>
+          <span class="pct" id="shk-int-pct">0%</span>
+          <span class="agora" id="shk-int-ag">0 אג׳ מכל שקל</span>
+        </div>
+        <div class="shk-item">
+          <span class="swatch principal"></span>
+          <span class="lab">קרן</span>
+          <span class="pct" id="shk-prn-pct">0%</span>
+          <span class="agora" id="shk-prn-ag">0 אג׳ מכל שקל</span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-caption">
+          <span id="shk-bar-cap">שקל אחד מהתשלום החודשי</span>
+          <span class="num" id="shk-bar-month">חודש 1</span>
+        </div>
+        <div class="shk-bar" role="img" id="shk-bar" aria-label="פירוק שקל אחד לריבית ולקרן">
+          <div class="seg interest" id="shk-seg-int"><span class="segl num" id="shk-seg-int-l"></span></div>
+          <div class="seg principal" id="shk-seg-prn"><span class="segl num" id="shk-seg-prn-l"></span></div>
+        </div>
+      </div>
+
+      <div class="scrubber">
+        <div class="scr-top">
+          <label for="month-scrub">בחירת חודש לאורך חיי ההלוואה</label>
+          <span class="scr-val num" id="scr-val">חודש 1 <small>מתוך 300</small></span>
+        </div>
+        <input type="range" id="month-scrub" min="1" max="300" step="1" value="1" aria-label="בחירת חודש">
+        <div class="range-scale num" aria-hidden="true"><span id="scr-first">חודש 1</span><span id="scr-last">חודש 300</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- chart -->
+  <section class="sec" aria-labelledby="chart-h">
+    <div class="sec-head">
+      <span class="sec-idx">02</span>
+      <h2 class="sec-title" id="chart-h">קרן מול ריבית לאורך הזמן</h2>
+      <p class="sec-desc">בכל חודש, שטח החתך מראה כמה מהתשלום הלך לקרן וכמה לריבית. בתחילת הדרך הריבית שולטת, ובהמשך הקרן מתגברת.</p>
+    </div>
+
+    <div class="chart-block">
+      <div class="chart-legend">
+        <span><i class="principal"></i> קרן (החזר החוב)</span>
+        <span><i class="interest"></i> ריבית</span>
+        <span class="num" id="chart-marker-note"></span>
+      </div>
+      <div class="chart-frame">
+        <svg class="chart" id="chart" viewBox="0 0 1000 420" preserveAspectRatio="none" role="img" aria-labelledby="chart-h chart-desc">
+          <desc id="chart-desc">תרשים שטח המראה את חלוקת התשלום החודשי בין קרן לריבית לאורך כל חודשי ההלוואה.</desc>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- table -->
+  <section class="sec" aria-labelledby="tbl-h">
+    <div class="sec-head">
+      <span class="sec-idx">03</span>
+      <h2 class="sec-title" id="tbl-h">לוח הסילוקין</h2>
+      <p class="sec-desc">השנה הראשונה מוצגת חודש-חודש, ולאחריה סיכום לפי שנה. כל שורה מפרטת ריבית, קרן ויתרת חוב.</p>
+    </div>
+
+    <div class="table-tools">
+      <button class="toggle" id="tbl-toggle" aria-expanded="false" aria-controls="tbl-scroll">
+        <span class="chev" aria-hidden="true">▶</span>
+        <span id="tbl-toggle-label">הצגת לוח הסילוקין המלא</span>
+      </button>
+      <span class="table-note">שנה 1 לפי חודשים, לאחר מכן לפי שנים.</span>
+    </div>
+
+    <div class="table-scroll" id="tbl-scroll" hidden>
+      <table class="amort" id="amort">
+        <caption>לוח סילוקין — כל הסכומים בשקלים חדשים.</caption>
+        <thead>
+          <tr>
+            <th scope="col">תקופה</th>
+            <th scope="col" class="n">תשלום</th>
+            <th scope="col" class="n">ריבית</th>
+            <th scope="col" class="n">קרן</th>
+            <th scope="col" class="n">יתרת חוב</th>
+          </tr>
+        </thead>
+        <tbody id="amort-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>החישוב מבוסס על לוח סילוקין <strong>שפיצר</strong> בריבית קבועה: תשלום חודשי אחיד שבו רכיב הריבית יורד ורכיב הקרן עולה מחודש לחודש. הריבית החודשית מחושבת כריבית השנתית חלקי שנים-עשר.</p>
+    <div class="foot-rule">
+      <span>מחשבון המשכנתא השקוף</span>
+      <span><strong>כלי הדגמה בלבד, לא ייעוץ פיננסי.</strong></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- elements ----
+  var $ = function(id){ return document.getElementById(id); };
+
+  var amountN = $("amount"), amountR = $("amount-range");
+  var rateN   = $("rate"),   rateR   = $("rate-range");
+  var yearsN  = $("years"),  yearsR  = $("years-range");
+
+  var outMonthly = $("out-monthly"), outTotal = $("out-total"),
+      outInterest = $("out-interest"), outRatio = $("out-ratio"), outCount = $("out-count");
+
+  var scrub = $("month-scrub"), scrVal = $("scr-val"),
+      scrFirst = $("scr-first"), scrLast = $("scr-last");
+
+  var shkIntPct = $("shk-int-pct"), shkPrnPct = $("shk-prn-pct"),
+      shkIntAg = $("shk-int-ag"), shkPrnAg = $("shk-prn-ag"),
+      segInt = $("shk-seg-int"), segPrn = $("shk-seg-prn"),
+      segIntL = $("shk-seg-int-l"), segPrnL = $("shk-seg-prn-l"),
+      barMonth = $("shk-bar-month");
+
+  var chart = $("chart"), chartMarkerNote = $("chart-marker-note");
+
+  var tblToggle = $("tbl-toggle"), tblScroll = $("tbl-scroll"),
+      tblToggleLabel = $("tbl-toggle-label"), amortBody = $("amort-body");
+
+  // ---- formatting (LTR numerals) ----
+  var nf0 = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
+  var nf2 = new Intl.NumberFormat("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  function shekels(x){ return nf0.format(Math.round(x)) + " ₪"; }
+
+  // ---- clamp helper ----
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+
+  // ---- core state ----
+  var state = { amount:1200000, rate:4.5, years:25, schedule:[], monthly:0, scrubMonth:1 };
+
+  // ---- Spitzer amortization ----
+  // monthly payment M = P * i / (1 - (1+i)^-n) ; i = annualRate/12/100 ; n = years*12
+  function computeSchedule(P, annualRate, years){
+    var n = Math.round(years * 12);
+    var i = (annualRate / 100) / 12;
+    var M;
+    if (i === 0){ M = P / n; }
+    else { M = P * i / (1 - Math.pow(1 + i, -n)); }
+
+    var sched = [];
+    var bal = P;
+    var totalInterest = 0;
+    for (var k = 1; k <= n; k++){
+      var interest = bal * i;
+      var principal = M - interest;
+      // guard last payment against float drift
+      if (k === n){ principal = bal; M = interest + principal; }
+      bal = bal - principal;
+      if (bal < 0) bal = 0;
+      totalInterest += interest;
+      sched.push({ m:k, payment:interest + principal, interest:interest, principal:principal, balance:bal });
+    }
+    return { schedule:sched, monthly:M, n:n, totalInterest:totalInterest, totalPaid:P + totalInterest };
+  }
+
+  // ---- render headline figures ----
+  function renderHeadline(res){
+    outMonthly.textContent = nf0.format(Math.round(res.monthly));
+    outTotal.textContent = shekels(res.totalPaid);
+    outInterest.textContent = shekels(res.totalInterest);
+    var ratio = res.totalPaid > 0 ? (res.totalInterest / res.totalPaid * 100) : 0;
+    outRatio.textContent = nf0.format(Math.round(ratio)) + "%";
+    outCount.textContent = nf0.format(res.n);
+  }
+
+  // ---- transparent shekel for a given month ----
+  function renderShekel(monthIdx){
+    var s = state.schedule[monthIdx - 1];
+    if (!s) return;
+    var pay = s.payment;
+    var intShare = pay > 0 ? (s.interest / pay) : 0;
+    var prnShare = 1 - intShare;
+    var intPct = intShare * 100;
+    var prnPct = prnShare * 100;
+
+    shkIntPct.textContent = nf0.format(Math.round(intPct)) + "%";
+    shkPrnPct.textContent = nf0.format(Math.round(prnPct)) + "%";
+    shkIntAg.textContent = nf0.format(Math.round(intPct)) + " אג׳ מכל שקל";
+    shkPrnAg.textContent = nf0.format(Math.round(prnPct)) + " אג׳ מכל שקל";
+
+    // bar widths
+    segInt.style.width = (intPct) + "%";
+    segPrn.style.width = (prnPct) + "%";
+    // labels only if wide enough
+    segIntL.textContent = intPct >= 14 ? (nf0.format(Math.round(intPct)) + "%") : "";
+    segPrnL.textContent = prnPct >= 14 ? (nf0.format(Math.round(prnPct)) + "%") : "";
+
+    barMonth.textContent = "חודש " + monthIdx;
+    scrVal.innerHTML = "חודש " + monthIdx + " <small>מתוך " + state.schedule.length + "</small>";
+
+    // move chart marker
+    drawMarker(monthIdx);
+  }
+
+  // ---- SVG chart (area: principal bottom, interest on top) ----
+  var CH = { w:1000, h:420, padL:8, padR:8, padT:14, padB:34 };
+  function drawChart(){
+    var sched = state.schedule;
+    var n = sched.length;
+    if (!n){ chart.innerHTML = ""; return; }
+
+    var payMax = sched[0].payment; // constant except tiny last-row drift; use as ceiling
+    // ensure ceiling covers all
+    for (var t=0;t<n;t++){ if (sched[t].payment > payMax) payMax = sched[t].payment; }
+
+    var plotW = CH.w - CH.padL - CH.padR;
+    var plotH = CH.h - CH.padT - CH.padB;
+    var x = function(k){ return CH.padL + (n<=1?0:(k/(n-1))*plotW); };
+    var yFromTop = function(v){ return CH.padT + (1 - v/payMax) * plotH; };
+    var baseY = CH.padT + plotH;
+
+    // principal area: from baseline up to principal value
+    var prnTop = [], intTop = [];
+    for (var k=0;k<n;k++){
+      var p = sched[k].principal;
+      prnTop.push([x(k), yFromTop(p)]);
+      // interest stacked on top of principal => total = payment
+      intTop.push([x(k), yFromTop(sched[k].payment)]);
+    }
+
+    function areaPath(topPts, bottomYfn, bottomPts){
+      var d = "M " + topPts[0][0].toFixed(1) + " " + topPts[0][1].toFixed(1);
+      for (var a=1;a<topPts.length;a++){ d += " L " + topPts[a][0].toFixed(1) + " " + topPts[a][1].toFixed(1); }
+      if (bottomPts){
+        for (var b=bottomPts.length-1;b>=0;b--){ d += " L " + bottomPts[b][0].toFixed(1) + " " + bottomPts[b][1].toFixed(1); }
+      } else {
+        d += " L " + topPts[topPts.length-1][0].toFixed(1) + " " + bottomYfn.toFixed(1);
+        d += " L " + topPts[0][0].toFixed(1) + " " + bottomYfn.toFixed(1);
+      }
+      return d + " Z";
+    }
+
+    var SVGNS = "http://www.w3.org/2000/svg";
+    // clear (keep <desc>)
+    var desc = chart.querySelector("desc");
+    while (chart.firstChild) chart.removeChild(chart.firstChild);
+    if (desc) chart.appendChild(desc);
+
+    function el(name, attrs){
+      var e = document.createElementNS(SVGNS, name);
+      for (var a in attrs){ if (attrs.hasOwnProperty(a)) e.setAttribute(a, attrs[a]); }
+      return e;
+    }
+
+    // gridlines (quarters)
+    for (var g=1; g<4; g++){
+      var gy = CH.padT + (g/4)*plotH;
+      chart.appendChild(el("line", {class:"grid-line", x1:CH.padL, y1:gy, x2:CH.w-CH.padR, y2:gy}));
+    }
+
+    // principal area (ink) from baseline up
+    chart.appendChild(el("path", {class:"area-principal", d:areaPath(prnTop, baseY)}));
+    // interest area (accent) between principal top and payment top
+    chart.appendChild(el("path", {class:"area-interest", d:areaPath(intTop, null, prnTop)}));
+
+    // baseline axis
+    chart.appendChild(el("line", {class:"axis", x1:CH.padL, y1:baseY, x2:CH.w-CH.padR, y2:baseY}));
+
+    // year ticks
+    var years = state.years;
+    var tickEvery = years <= 12 ? 1 : (years <= 24 ? 2 : 5);
+    for (var yTick=0; yTick<=years; yTick+=tickEvery){
+      var monthIndex = Math.min(yTick*12, n-1);
+      var tx = x(monthIndex);
+      chart.appendChild(el("line", {class:"grid-line", x1:tx, y1:baseY, x2:tx, y2:baseY+5}));
+      var tlabel = el("text", {class:"tick", x:tx, y:baseY+20, "text-anchor":"middle"});
+      tlabel.textContent = yTick + (yTick===0 ? "" : "");
+      chart.appendChild(tlabel);
+    }
+    // "years" caption at right/left ends
+    var capL = el("text", {class:"tick", x:CH.padL, y:CH.padT+12, "text-anchor":"start"});
+    capL.textContent = "";
+    chart.appendChild(capL);
+
+    // marker group placeholder (drawn/updated by drawMarker)
+    var mg = el("g", {id:"chart-marker-g"});
+    chart.appendChild(mg);
+    drawMarker(state.scrubMonth);
+  }
+
+  function drawMarker(monthIdx){
+    var mg = document.getElementById("chart-marker-g");
+    if (!mg) return;
+    while (mg.firstChild) mg.removeChild(mg.firstChild);
+    var n = state.schedule.length;
+    if (!n) return;
+    var plotW = CH.w - CH.padL - CH.padR;
+    var mx = CH.padL + (n<=1?0:((monthIdx-1)/(n-1))*plotW);
+    var line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("class","marker");
+    line.setAttribute("x1", mx.toFixed(1)); line.setAttribute("y1", CH.padT-6);
+    line.setAttribute("x2", mx.toFixed(1)); line.setAttribute("y2", CH.padT + (CH.h-CH.padT-CH.padB));
+    mg.appendChild(line);
+
+    var yr = Math.ceil(monthIdx/12);
+    chartMarkerNote.textContent = "סמן: חודש " + monthIdx + " (שנה " + yr + ")";
+  }
+
+  // ---- amortization table ----
+  function renderTable(){
+    var sched = state.schedule;
+    var rows = "";
+    var mNames = ["חודש 1","חודש 2","חודש 3","חודש 4","חודש 5","חודש 6","חודש 7","חודש 8","חודש 9","חודש 10","חודש 11","חודש 12"];
+
+    // first 12 months (or fewer)
+    var firstMonths = Math.min(12, sched.length);
+    for (var k=0;k<firstMonths;k++){
+      var s = sched[k];
+      rows += "<tr><th scope='row'>" + mNames[k] + "</th>"
+            + "<td class='n'>" + nf0.format(Math.round(s.payment)) + "</td>"
+            + "<td class='n'>" + nf0.format(Math.round(s.interest)) + "</td>"
+            + "<td class='n'>" + nf0.format(Math.round(s.principal)) + "</td>"
+            + "<td class='n'>" + nf0.format(Math.round(s.balance)) + "</td></tr>";
+    }
+
+    // yearly summaries from year 1 onward
+    var totalYears = Math.ceil(sched.length/12);
+    for (var y=1;y<=totalYears;y++){
+      var start = (y-1)*12;
+      var end = Math.min(y*12, sched.length);
+      if (start >= sched.length) break;
+      var yInt=0, yPrn=0, yPay=0;
+      for (var m=start;m<end;m++){ yInt+=sched[m].interest; yPrn+=sched[m].principal; yPay+=sched[m].payment; }
+      var endBal = sched[end-1].balance;
+      var cls = (y===1) ? "band" : "";
+      rows += "<tr class='" + cls + "'><th scope='row'>שנה " + y + "</th>"
+            + "<td class='n'>" + nf0.format(Math.round(yPay)) + "</td>"
+            + "<td class='n'>" + nf0.format(Math.round(yInt)) + "</td>"
+            + "<td class='n'>" + nf0.format(Math.round(yPrn)) + "</td>"
+            + "<td class='n'>" + nf0.format(Math.round(endBal)) + "</td></tr>";
+    }
+
+    amortBody.innerHTML = rows;
+  }
+
+  // ---- master recompute ----
+  function recompute(){
+    var res = computeSchedule(state.amount, state.rate, state.years);
+    state.schedule = res.schedule;
+    state.monthly = res.monthly;
+    state.n = res.n;
+
+    renderHeadline(res);
+
+    // rescale month scrubber
+    scrub.max = res.n;
+    if (state.scrubMonth > res.n) state.scrubMonth = res.n;
+    if (state.scrubMonth < 1) state.scrubMonth = 1;
+    scrub.value = state.scrubMonth;
+    scrFirst.textContent = "חודש 1";
+    scrLast.textContent = "חודש " + res.n;
+
+    drawChart();
+    renderShekel(state.scrubMonth);
+    renderTable();
+  }
+
+  // ---- input wiring: pair number + range, clamp, sync ----
+  function pair(numEl, rangeEl, key, isFloat){
+    function apply(raw, fromRange){
+      var lo = parseFloat(numEl.min), hi = parseFloat(numEl.max);
+      var v = isFloat ? parseFloat(raw) : parseInt(raw, 10);
+      if (isNaN(v)) return;
+      v = clamp(v, lo, hi);
+      state[key] = v;
+      // reflect to both, formatted plainly (no grouping in inputs to keep editable)
+      if (fromRange){ numEl.value = isFloat ? v : v; }
+      else { rangeEl.value = v; }
+      recompute();
+    }
+    // range = live
+    rangeEl.addEventListener("input", function(){ apply(rangeEl.value, true); });
+    // number = live but clamp on change to allow typing
+    numEl.addEventListener("input", function(){
+      var lo = parseFloat(numEl.min), hi = parseFloat(numEl.max);
+      var v = isFloat ? parseFloat(numEl.value) : parseInt(numEl.value,10);
+      if (isNaN(v)) return;
+      // don't hard-clamp mid-typing above; allow, but clamp state & range
+      var cv = clamp(v, lo, hi);
+      state[key] = cv;
+      rangeEl.value = cv;
+      recompute();
+    });
+    numEl.addEventListener("change", function(){
+      var lo = parseFloat(numEl.min), hi = parseFloat(numEl.max);
+      var v = isFloat ? parseFloat(numEl.value) : parseInt(numEl.value,10);
+      if (isNaN(v)){ numEl.value = state[key]; return; }
+      v = clamp(v, lo, hi);
+      numEl.value = v; rangeEl.value = v; state[key]=v; recompute();
+    });
+  }
+
+  pair(amountN, amountR, "amount", false);
+  pair(rateN, rateR, "rate", true);
+  pair(yearsN, yearsR, "years", false);
+
+  // ---- month scrubber ----
+  scrub.addEventListener("input", function(){
+    var v = parseInt(scrub.value,10);
+    if (isNaN(v)) return;
+    state.scrubMonth = clamp(v, 1, state.schedule.length);
+    renderShekel(state.scrubMonth);
+  });
+
+  // ---- table toggle ----
+  tblToggle.addEventListener("click", function(){
+    var open = tblToggle.getAttribute("aria-expanded") === "true";
+    tblToggle.setAttribute("aria-expanded", String(!open));
+    tblScroll.hidden = open;
+    tblToggle.querySelector(".chev").textContent = open ? "▶" : "▼";
+    tblToggleLabel.textContent = open ? "הצגת לוח הסילוקין המלא" : "הסתרת לוח הסילוקין";
+  });
+
+  // ---- init ----
+  recompute();
+})();
+</script>
+</body>
+</html>

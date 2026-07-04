@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסע המגלה — מסעה של אביגיל ורד, 1897–1903</title>
+<meta name="description" content="מפה אינטראקטיבית של מסע חוקרת בדיונית ביבשת עלמונה. סרגל זמן מושך את קו המסע על פני המפה ומעדכן את יומן המסע. סיפור בדיוני לחלוטין.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --parchment:#e6d3aa;
+    --parchment-deep:#d8bd8b;
+    --parchment-shadow:#c2a367;
+    --ink:#3a2410;
+    --ink-soft:#5c3f22;
+    --ink-faded:#7a5a34;
+    --sepia-line:#6b4a26;
+    --seal-red:#8a2f22;
+    --seal-red-deep:#6d2118;
+    --gold:#a9812f;
+    --sea:#b7a273;
+    --focus:#8a2f22;
+  }
+
+  *{box-sizing:border-box}
+
+  html{scroll-behavior:smooth}
+
+  body{
+    margin:0;
+    font-family:"Frank Ruhl Libre",serif;
+    color:var(--ink);
+    background:#cbb488;
+    background-image:
+      radial-gradient(circle at 18% 22%, rgba(255,246,224,.55), transparent 40%),
+      radial-gradient(circle at 82% 78%, rgba(120,86,40,.30), transparent 45%),
+      radial-gradient(circle at 50% 50%, #e6d3aa, #c9ab74 78%, #b2925c 100%);
+    min-height:100vh;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  /* aged paper grain, inline SVG feTurbulence as data URI */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.30;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
+    background-size:220px 220px;
+  }
+  /* soft blotches, second layer */
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.5;
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(90,60,26,.20), transparent 22%),
+      radial-gradient(ellipse at 88% 14%, rgba(90,60,26,.16), transparent 20%),
+      radial-gradient(ellipse at 30% 92%, rgba(90,60,26,.18), transparent 24%),
+      radial-gradient(ellipse at 70% 96%, rgba(120,86,40,.14), transparent 22%);
+  }
+
+  a.skip{
+    position:absolute;
+    right:-9999px;
+    top:0;
+    background:var(--ink);
+    color:var(--parchment);
+    padding:.6rem 1rem;
+    z-index:50;
+  }
+  a.skip:focus{right:12px;top:12px}
+
+  .shell{
+    position:relative;
+    z-index:1;
+    max-width:1180px;
+    margin:0 auto;
+    padding:clamp(14px,3.5vw,44px);
+  }
+
+  /* ============ ORNATE DECORATIVE BORDER ============ */
+  .frame{
+    position:relative;
+    background:
+      linear-gradient(135deg, rgba(255,248,228,.35), rgba(180,140,80,.12)),
+      var(--parchment);
+    padding:clamp(18px,3.5vw,46px);
+    box-shadow:
+      inset 0 0 0 2px var(--sepia-line),
+      inset 0 0 0 6px var(--parchment),
+      inset 0 0 0 8px var(--sepia-line),
+      inset 0 0 90px rgba(90,55,20,.30),
+      0 24px 60px rgba(40,24,10,.45);
+    border-radius:3px;
+  }
+  .frame-flourish{
+    position:absolute;
+    width:clamp(48px,8vw,94px);
+    height:clamp(48px,8vw,94px);
+    color:var(--sepia-line);
+    z-index:3;
+    pointer-events:none;
+  }
+  .fl-tr{top:2px;right:2px}
+  .fl-tl{top:2px;left:2px;transform:scaleX(-1)}
+  .fl-br{bottom:2px;right:2px;transform:scaleY(-1)}
+  .fl-bl{bottom:2px;left:2px;transform:scale(-1,-1)}
+
+  /* ============ MASTHEAD ============ */
+  header.masthead{
+    text-align:center;
+    margin-bottom:clamp(14px,3vw,30px);
+  }
+  .over-title{
+    font-weight:400;
+    letter-spacing:.5em;
+    font-size:clamp(.62rem,1.7vw,.86rem);
+    color:var(--ink-faded);
+    margin:0 0 .5rem;
+    padding-right:.5em;
+  }
+  h1.title{
+    font-weight:900;
+    font-size:clamp(2.1rem,8vw,4.6rem);
+    line-height:.98;
+    margin:.1rem 0 .3rem;
+    color:var(--ink);
+    text-shadow:
+      1px 1px 0 rgba(255,248,228,.55),
+      2px 2px 0 rgba(90,55,20,.20);
+    letter-spacing:.01em;
+  }
+  .subtitle{
+    font-weight:500;
+    font-style:italic;
+    font-size:clamp(.95rem,3vw,1.4rem);
+    color:var(--ink-soft);
+    margin:.2rem 0 .1rem;
+  }
+  .rule{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    justify-content:center;
+    color:var(--sepia-line);
+    margin:.9rem auto .2rem;
+    max-width:620px;
+  }
+  .rule::before,.rule::after{
+    content:"";
+    height:1px;
+    flex:1;
+    background:linear-gradient(to right,transparent,var(--sepia-line),transparent);
+  }
+  .rule svg{width:26px;height:26px;flex:none}
+  .fiction-note{
+    font-size:clamp(.6rem,1.6vw,.78rem);
+    letter-spacing:.18em;
+    color:var(--ink-faded);
+    margin-top:.7rem;
+  }
+
+  /* ============ LAYOUT ============ */
+  .stage{
+    display:grid;
+    grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+    gap:clamp(16px,3vw,34px);
+    align-items:start;
+    margin-top:clamp(10px,2vw,22px);
+  }
+
+  .map-wrap{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(255,248,228,.4), transparent 60%),
+      var(--parchment-deep);
+    border:2px solid var(--sepia-line);
+    box-shadow:
+      inset 0 0 40px rgba(90,55,20,.35),
+      0 10px 26px rgba(40,24,10,.3);
+    padding:8px;
+    border-radius:2px;
+  }
+  .map-wrap svg.map{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:1px;
+  }
+
+  /* ============ JOURNAL PANEL ============ */
+  .journal{
+    position:relative;
+    background:
+      linear-gradient(180deg, rgba(255,248,228,.35), transparent),
+      var(--parchment);
+    border:2px solid var(--sepia-line);
+    box-shadow:inset 0 0 30px rgba(90,55,20,.22), 0 10px 24px rgba(40,24,10,.28);
+    padding:clamp(16px,2.6vw,26px);
+    border-radius:2px;
+    min-height:100%;
+  }
+  .journal::after{
+    /* faint ruled-lines feel */
+    content:"";
+    position:absolute;
+    inset:14px;
+    pointer-events:none;
+    background:repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 33px,
+      rgba(107,74,38,.10) 34px);
+    opacity:.5;
+    z-index:0;
+  }
+  .journal > *{position:relative;z-index:1}
+
+  .journal-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    border-bottom:1px solid var(--sepia-line);
+    padding-bottom:.5rem;
+    margin-bottom:.7rem;
+  }
+  .journal-head h2{
+    margin:0;
+    font-weight:700;
+    font-size:clamp(1.05rem,2.4vw,1.4rem);
+  }
+  .station-badge{
+    font-weight:900;
+    font-size:clamp(.72rem,1.8vw,.86rem);
+    color:var(--seal-red);
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .entry-year{
+    font-weight:900;
+    font-size:clamp(1.8rem,5vw,2.6rem);
+    color:var(--ink);
+    line-height:1;
+    margin:.1rem 0 .1rem;
+    letter-spacing:.02em;
+  }
+  .entry-place{
+    font-weight:700;
+    font-style:italic;
+    font-size:clamp(1rem,2.6vw,1.25rem);
+    color:var(--seal-red-deep);
+    margin:0 0 .8rem;
+  }
+  .entry-body{
+    font-weight:400;
+    font-size:clamp(.95rem,2vw,1.06rem);
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .entry-body p{margin:0 0 .8rem}
+  .entry-body p:last-child{margin-bottom:0}
+  .entry-sign{
+    margin-top:1rem;
+    font-style:italic;
+    font-weight:500;
+    color:var(--ink-faded);
+    text-align:left;
+    font-size:clamp(.9rem,2vw,1rem);
+  }
+  .entry{opacity:0;transform:translateY(8px)}
+  .entry.show{opacity:1;transform:none;transition:opacity .5s ease, transform .5s ease}
+
+  /* ============ CONTROLS ============ */
+  .controls{
+    margin-top:clamp(16px,3vw,30px);
+    background:
+      linear-gradient(180deg, rgba(255,248,228,.3), transparent),
+      var(--parchment-deep);
+    border:2px solid var(--sepia-line);
+    box-shadow:inset 0 0 24px rgba(90,55,20,.24);
+    padding:clamp(14px,2.6vw,24px) clamp(16px,3vw,32px);
+    border-radius:2px;
+  }
+  .controls-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:.7rem;
+  }
+  .controls-label{
+    font-weight:700;
+    font-size:clamp(1rem,2.4vw,1.25rem);
+    letter-spacing:.04em;
+  }
+  .controls-hint{
+    font-size:clamp(.72rem,1.7vw,.86rem);
+    color:var(--ink-faded);
+  }
+  .year-scale{
+    display:flex;
+    justify-content:space-between;
+    direction:ltr; /* 1897 on the left, 1903 on the right — matches the LTR slider */
+    font-weight:900;
+    color:var(--ink);
+    font-size:clamp(.9rem,2.2vw,1.1rem);
+    margin-bottom:.2rem;
+    letter-spacing:.03em;
+  }
+  .slider-row{position:relative}
+
+  /* real range input, styled */
+  input[type=range].slider{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:14px;
+    margin:14px 0;
+    background:transparent;
+    cursor:pointer;
+    direction:ltr; /* 1897 left, 1903 right — matches map + reads consistently */
+  }
+  input[type=range].slider:focus{outline:none}
+  .slider-track-visual{
+    position:absolute;
+    left:0;right:0;
+    top:50%;
+    transform:translateY(-50%);
+    height:10px;
+    border-radius:6px;
+    background:
+      repeating-linear-gradient(90deg, var(--sepia-line) 0 2px, transparent 2px 12px),
+      linear-gradient(180deg, var(--parchment-deep), var(--parchment-shadow));
+    background-color:var(--parchment-shadow);
+    box-shadow:inset 0 1px 3px rgba(40,24,10,.5);
+    pointer-events:none;
+  }
+  /* WebKit */
+  input[type=range].slider::-webkit-slider-runnable-track{
+    height:14px;background:transparent;
+  }
+  input[type=range].slider::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:34px;height:34px;margin-top:-10px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 30%, #b9532f, var(--seal-red) 55%, var(--seal-red-deep));
+    border:2px solid #f2e2bf;
+    box-shadow:0 3px 8px rgba(40,24,10,.55), inset 0 1px 2px rgba(255,255,255,.4);
+    cursor:grab;
+  }
+  input[type=range].slider:active::-webkit-slider-thumb{cursor:grabbing}
+  input[type=range].slider:focus-visible::-webkit-slider-thumb{
+    outline:3px solid var(--focus);outline-offset:3px;
+  }
+  /* Firefox */
+  input[type=range].slider::-moz-range-track{
+    height:10px;border-radius:6px;background:var(--parchment-shadow);
+    box-shadow:inset 0 1px 3px rgba(40,24,10,.5);
+  }
+  input[type=range].slider::-moz-range-thumb{
+    width:30px;height:30px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #b9532f, var(--seal-red) 55%, var(--seal-red-deep));
+    border:2px solid #f2e2bf;
+    box-shadow:0 3px 8px rgba(40,24,10,.55);
+  }
+  input[type=range].slider:focus-visible::-moz-range-thumb{
+    outline:3px solid var(--focus);outline-offset:3px;
+  }
+
+  .station-list{
+    list-style:none;
+    margin:1rem 0 0;
+    padding:0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .station-list li{margin:0}
+  .station-chip{
+    font-family:inherit;
+    cursor:pointer;
+    border:1px solid var(--sepia-line);
+    background:var(--parchment);
+    color:var(--ink-faded);
+    font-weight:700;
+    font-size:clamp(.72rem,1.7vw,.84rem);
+    padding:.28rem .6rem;
+    border-radius:14px;
+    transition:background .25s, color .25s, transform .15s, border-color .25s;
+    opacity:.5;
+  }
+  .station-chip.reached{
+    opacity:1;
+    color:var(--ink);
+    border-color:var(--seal-red);
+  }
+  .station-chip.current{
+    background:var(--seal-red);
+    color:#f6e9cf;
+    border-color:var(--seal-red-deep);
+  }
+  .station-chip:not(.reached){cursor:not-allowed}
+  .station-chip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .station-chip.reached:hover{transform:translateY(-1px)}
+
+  footer.foot{
+    text-align:center;
+    margin-top:clamp(16px,3vw,28px);
+    color:var(--ink-faded);
+    font-size:clamp(.68rem,1.6vw,.8rem);
+    letter-spacing:.1em;
+  }
+  footer.foot .diamonds{color:var(--sepia-line);margin-bottom:.4rem;letter-spacing:.5em}
+
+  /* ============ MAP SVG ELEMENT STYLES ============ */
+  .route-drawn{
+    fill:none;
+    stroke:var(--seal-red);
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    filter:drop-shadow(0 1px 1.4px rgba(40,24,10,.5));
+    transition:stroke-dashoffset .18s linear;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .route-drawn{transition:none}
+  }
+  .route-ghost{
+    fill:none;
+    stroke:var(--seal-red);
+    stroke-width:2.2;
+    stroke-dasharray:1 6;
+    stroke-linecap:round;
+    opacity:.28;
+  }
+  .station-marker{opacity:0;transform-box:fill-box;transform-origin:center}
+  .station-marker.on{opacity:1}
+  .marker-seal{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+  .station-marker.on .marker-seal{
+    animation:sealStamp .55s cubic-bezier(.2,1.3,.4,1) forwards;
+  }
+  @keyframes sealStamp{
+    0%{transform:scale(0);opacity:0}
+    55%{transform:scale(1.28);opacity:1}
+    100%{transform:scale(1);opacity:1}
+  }
+  .station-hit{cursor:pointer}
+  .station-hit:focus-visible{outline:none}
+  .station-hit:focus-visible + .station-marker .marker-ring,
+  .station-hit.kbd-focus .marker-ring{
+    stroke:var(--focus);stroke-width:2.5;
+  }
+  .ship{transition:opacity .4s}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .marker-seal{transform:scale(1)!important;opacity:1!important}
+    .station-marker.on .marker-seal{animation:none!important}
+    .entry.show{transition:none}
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:820px){
+    .stage{grid-template-columns:1fr}
+    .journal{min-height:0}
+    .fl-tr,.fl-tl,.fl-br,.fl-bl{width:44px;height:44px}
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#controls-section">דילוג אל סרגל הזמן</a>
+
+<div class="shell">
+  <div class="frame">
+
+    <!-- corner flourishes -->
+    <svg class="frame-flourish fl-tl" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M4 96 L4 30 Q4 4 30 4 L96 4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M14 96 L14 34 Q14 14 34 14 L96 14" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M14 40 Q30 30 40 14 Q46 30 30 40 Q22 46 14 40 Z" fill="currentColor" opacity=".85"/>
+      <circle cx="26" cy="26" r="3" fill="currentColor"/>
+      <path d="M14 62 Q24 58 24 48" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M40 14 Q46 24 56 24" fill="none" stroke="currentColor" stroke-width="1.1"/>
+    </svg>
+    <svg class="frame-flourish fl-tr" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M4 96 L4 30 Q4 4 30 4 L96 4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M14 96 L14 34 Q14 14 34 14 L96 14" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M14 40 Q30 30 40 14 Q46 30 30 40 Q22 46 14 40 Z" fill="currentColor" opacity=".85"/>
+      <circle cx="26" cy="26" r="3" fill="currentColor"/>
+    </svg>
+    <svg class="frame-flourish fl-bl" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M4 96 L4 30 Q4 4 30 4 L96 4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M14 96 L14 34 Q14 14 34 14 L96 14" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M14 40 Q30 30 40 14 Q46 30 30 40 Q22 46 14 40 Z" fill="currentColor" opacity=".85"/>
+      <circle cx="26" cy="26" r="3" fill="currentColor"/>
+    </svg>
+    <svg class="frame-flourish fl-br" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M4 96 L4 30 Q4 4 30 4 L96 4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M14 96 L14 34 Q14 14 34 14 L96 14" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M14 40 Q30 30 40 14 Q46 30 30 40 Q22 46 14 40 Z" fill="currentColor" opacity=".85"/>
+      <circle cx="26" cy="26" r="3" fill="currentColor"/>
+    </svg>
+
+    <header class="masthead">
+      <p class="over-title">אטלס המגלים · כרך שביעי</p>
+      <h1 class="title">מסע המגלה</h1>
+      <p class="subtitle">מסעה של אביגיל ורד ביבשת עלמונה · 1897–1903</p>
+      <div class="rule" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" fill="currentColor"/></svg>
+      </div>
+      <p class="fiction-note">דמות בדיונית · יבשת בדיונית · סיפור שנכתב לצורכי הדגמה</p>
+    </header>
+
+    <div class="stage">
+
+      <!-- ========================= MAP ========================= -->
+      <div class="map-wrap">
+        <svg class="map" viewBox="0 0 620 640" role="img"
+             aria-labelledby="mapTitle mapDesc">
+          <title id="mapTitle">מפת יבשת עלמונה ומסלול מסעה של אביגיל ורד</title>
+          <desc id="mapDesc">מפה מצוירת ידנית של יבשת בדיונית ובה קו מסע אדום שנמתח לפי מיקום סרגל הזמן, תחנות ממוספרות, אנייה זעירה, שושנת רוחות ומפלצת ים.</desc>
+
+          <defs>
+            <!-- sea parchment tint -->
+            <radialGradient id="seaGrad" cx="50%" cy="42%" r="72%">
+              <stop offset="0%" stop-color="#d7c398"/>
+              <stop offset="100%" stop-color="#c2a875"/>
+            </radialGradient>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e6d3aa"/>
+              <stop offset="100%" stop-color="#d3b97f"/>
+            </linearGradient>
+            <filter id="mapRough">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="t"/>
+              <feDisplacementMap in="SourceGraphic" in2="t" scale="5"/>
+            </filter>
+            <filter id="engrave" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0.6" stdDeviation="0.3" flood-color="#3a2410" flood-opacity="0.35"/>
+            </filter>
+          </defs>
+
+          <!-- sea -->
+          <rect x="0" y="0" width="620" height="640" fill="url(#seaGrad)"/>
+
+          <!-- sea graticule (lat/long faint grid) -->
+          <g stroke="#6b4a26" stroke-width="0.5" opacity="0.16">
+            <path d="M0 80 H620 M0 160 H620 M0 240 H620 M0 320 H620 M0 400 H620 M0 480 H620 M0 560 H620"/>
+            <path d="M78 0 V640 M156 0 V640 M234 0 V640 M312 0 V640 M390 0 V640 M468 0 V640 M546 0 V640"/>
+          </g>
+
+          <!-- faint concentric sea rings under compass -->
+          <g stroke="#6b4a26" fill="none" opacity="0.10">
+            <circle cx="512" cy="118" r="30"/>
+            <circle cx="512" cy="118" r="44"/>
+          </g>
+
+          <!-- decorative wavy sea lines -->
+          <g stroke="#6b4a26" stroke-width="0.7" fill="none" opacity="0.22">
+            <path d="M40 600 q10 -6 20 0 t20 0 t20 0 t20 0"/>
+            <path d="M470 560 q10 -6 20 0 t20 0 t20 0"/>
+            <path d="M120 60 q10 -6 20 0 t20 0 t20 0"/>
+          </g>
+
+          <!-- ===== FICTIONAL CONTINENT: יבשת עלמונה ===== -->
+          <g filter="url(#mapRough)">
+            <path d="M120 250
+                     C 110 205, 150 175, 200 172
+                     C 236 170, 250 150, 292 150
+                     C 330 150, 344 128, 386 138
+                     C 430 149, 452 180, 456 214
+                     C 460 250, 496 258, 498 300
+                     C 500 342, 470 356, 462 392
+                     C 454 430, 480 452, 462 490
+                     C 446 524, 400 520, 372 540
+                     C 340 562, 322 596, 282 592
+                     C 244 588, 236 560, 200 552
+                     C 160 543, 132 556, 120 520
+                     C 108 486, 138 468, 132 432
+                     C 126 396, 96 388, 100 348
+                     C 103 312, 130 306, 128 288
+                     C 127 274, 116 268, 120 250 Z"
+                  fill="url(#landGrad)" stroke="#6b4a26" stroke-width="2"/>
+            <!-- small offshore island -->
+            <path d="M520 430 q22 -14 40 6 q10 20 -14 30 q-30 8 -34 -14 q-2 -14 8 -22 Z"
+                  fill="url(#landGrad)" stroke="#6b4a26" stroke-width="1.6"/>
+            <!-- northern cape -->
+            <path d="M300 150 q6 -30 26 -34 q10 18 -4 34 Z"
+                  fill="url(#landGrad)" stroke="#6b4a26" stroke-width="1.4"/>
+          </g>
+
+          <!-- coastline hatch (engraved shading offshore) -->
+          <g stroke="#6b4a26" stroke-width="0.5" opacity="0.28" fill="none">
+            <path d="M124 250 q-8 4 -8 12"/>
+            <path d="M456 214 q10 -2 14 6"/>
+            <path d="M462 490 q10 4 8 14"/>
+            <path d="M120 520 q-8 6 -4 14"/>
+          </g>
+
+          <!-- rivers -->
+          <g class="rivers" stroke="#7d6b3f" stroke-width="1.4" fill="none" opacity="0.7" stroke-linecap="round">
+            <path d="M300 168 C 296 210, 268 232, 262 274 C 256 316, 220 330, 214 372"/>
+            <path d="M262 274 C 300 292, 330 300, 356 336"/>
+            <path d="M430 200 C 420 244, 392 258, 400 300 C 406 332, 384 352, 388 392"/>
+          </g>
+          <!-- a lake -->
+          <ellipse cx="214" cy="378" rx="16" ry="10" fill="#b9a468" stroke="#6b4a26" stroke-width="1"/>
+
+          <!-- mountain ridges as tiny triangles -->
+          <g fill="#8a6a3a" stroke="#5c3f22" stroke-width="0.6" opacity="0.92">
+            <!-- ridge one -->
+            <path d="M160 300 l10 -22 l10 22 Z"/>
+            <path d="M176 302 l12 -28 l12 28 Z"/>
+            <path d="M196 300 l9 -18 l9 18 Z"/>
+            <path d="M150 316 l8 -16 l8 16 Z"/>
+            <!-- ridge two (central) -->
+            <path d="M330 340 l11 -24 l11 24 Z"/>
+            <path d="M348 342 l13 -30 l13 30 Z"/>
+            <path d="M370 340 l10 -20 l10 20 Z"/>
+            <path d="M340 356 l9 -18 l9 18 Z"/>
+            <path d="M360 356 l8 -16 l8 16 Z"/>
+            <!-- ridge three (south) -->
+            <path d="M250 470 l9 -18 l9 18 Z"/>
+            <path d="M264 472 l11 -24 l11 24 Z"/>
+            <path d="M282 470 l8 -16 l8 16 Z"/>
+          </g>
+
+          <!-- little forest stipple -->
+          <g fill="#5f7a42" opacity="0.55">
+            <circle cx="180" cy="420" r="3.4"/><circle cx="192" cy="426" r="3"/><circle cx="172" cy="430" r="2.6"/>
+            <circle cx="188" cy="436" r="3.2"/><circle cx="204" cy="428" r="2.8"/>
+            <circle cx="410" cy="450" r="3.4"/><circle cx="422" cy="456" r="3"/><circle cx="402" cy="458" r="2.6"/>
+            <circle cx="418" cy="464" r="3.1"/>
+          </g>
+
+          <!-- dune stipple -->
+          <g fill="#a98a52" opacity="0.5">
+            <circle cx="410" cy="250" r="2.4"/><circle cx="422" cy="256" r="2"/><circle cx="400" cy="258" r="2.2"/>
+            <circle cx="416" cy="264" r="2.4"/><circle cx="430" cy="248" r="2"/>
+          </g>
+
+          <!-- continent label, engraved -->
+          <text x="252" y="356" font-family="Frank Ruhl Libre, serif" font-weight="700"
+                font-size="21" fill="#5c3f22" opacity="0.42" letter-spacing="4"
+                text-anchor="middle" transform="rotate(-6 252 356)">עַלְמוֹנָה</text>
+          <text x="196" y="510" font-family="Frank Ruhl Libre, serif"
+                font-size="11" fill="#5c3f22" opacity="0.4" text-anchor="middle"
+                transform="rotate(-4 196 510)">מפרץ הַתְּהוֹם</text>
+          <text x="470" y="330" font-family="Frank Ruhl Libre, serif"
+                font-size="11" fill="#5c3f22" opacity="0.4" text-anchor="middle">הַיָּם הַמָּערבי</text>
+
+          <!-- ===== SEA MONSTER (engraved) ===== -->
+          <g id="seaMonster" filter="url(#engrave)" opacity="0.9">
+            <g transform="translate(78 588)">
+              <path d="M0 0 C -20 -6, -30 -22, -22 -38 C -14 -52, 6 -52, 14 -38
+                       C 20 -50, 34 -50, 40 -40 C 30 -40, 26 -30, 30 -22
+                       C 44 -26, 54 -14, 48 -2 C 40 8, 22 6, 16 -4
+                       C 12 6, -2 10, 0 0 Z"
+                    fill="#7a5a34" stroke="#3a2410" stroke-width="1"/>
+              <!-- spines -->
+              <path d="M-16 -40 l-4 -9 l7 4 M-4 -46 l-3 -10 l7 5 M10 -44 l-2 -10 l7 5"
+                    stroke="#3a2410" stroke-width="1" fill="none"/>
+              <circle cx="34" cy="-32" r="2.2" fill="#2a1808"/>
+              <!-- water spout -->
+              <path d="M40 -42 q2 -14 -4 -22 q10 6 8 22" fill="none" stroke="#6b4a26" stroke-width="1" opacity="0.6"/>
+            </g>
+          </g>
+
+          <!-- ===== SHIP illustration used for the sailing marker ===== -->
+          <g id="ship" class="ship" opacity="0">
+            <g id="shipInner" transform="translate(0 0)">
+              <!-- hull -->
+              <path d="M-14 4 L14 4 L10 12 L-10 12 Z" fill="#5c3f22" stroke="#3a2410" stroke-width="0.8"/>
+              <!-- mast -->
+              <line x1="0" y1="4" x2="0" y2="-18" stroke="#3a2410" stroke-width="1.2"/>
+              <!-- sails -->
+              <path d="M0 -16 Q10 -12 8 -2 L0 -2 Z" fill="#f0e3c2" stroke="#6b4a26" stroke-width="0.7"/>
+              <path d="M0 -16 Q-10 -12 -8 -2 L0 -2 Z" fill="#e7d6ad" stroke="#6b4a26" stroke-width="0.7"/>
+              <!-- flag -->
+              <path d="M0 -18 l7 2 l-7 2 Z" fill="#8a2f22"/>
+            </g>
+          </g>
+
+          <!-- ===== ROUTE ===== -->
+          <!-- ghost dotted full path (destination hint) -->
+          <path id="routeGhost" class="route-ghost" d=""/>
+          <!-- animated drawn route -->
+          <path id="routeDrawn" class="route-drawn" d=""/>
+
+          <!-- station markers injected by JS -->
+          <g id="markers"></g>
+
+          <!-- ===== COMPASS ROSE ===== -->
+          <g id="compass" transform="translate(512 118)">
+            <circle r="30" fill="#e6d3aa" stroke="#6b4a26" stroke-width="1.4" opacity="0.9"/>
+            <circle r="24" fill="none" stroke="#6b4a26" stroke-width="0.6" opacity="0.7"/>
+            <!-- eight point star -->
+            <g stroke="#3a2410" stroke-width="0.5">
+              <path d="M0 -28 L5 0 L0 28 L-5 0 Z" fill="#7a5a34"/>
+              <path d="M-28 0 L0 -5 L28 0 L0 5 Z" fill="#a9812f"/>
+              <path d="M0 -28 L-5 0 L0 28 L5 0 Z" fill="#8a6a3a" opacity="0.6"/>
+            </g>
+            <g stroke="#3a2410" stroke-width="0.4" fill="#6b4a26" opacity="0.75">
+              <path d="M-19 -19 L0 -4 L19 -19 L4 0 L19 19 L0 4 L-19 19 L-4 0 Z"/>
+            </g>
+            <!-- rotating needle (responds to progress) -->
+            <g id="compassNeedle">
+              <path d="M0 -22 L3.4 0 L0 6 L-3.4 0 Z" fill="#8a2f22" stroke="#3a2410" stroke-width="0.4"/>
+              <path d="M0 22 L3.4 0 L0 -6 L-3.4 0 Z" fill="#3a2410" opacity="0.85"/>
+            </g>
+            <circle r="2.4" fill="#2a1808"/>
+            <text x="0" y="-33" font-size="8" font-weight="700" fill="#5c3f22" text-anchor="middle">צ</text>
+            <text x="0" y="41" font-size="8" font-weight="700" fill="#5c3f22" text-anchor="middle">ד</text>
+            <text x="35" y="3" font-size="8" font-weight="700" fill="#5c3f22" text-anchor="middle">מ</text>
+            <text x="-35" y="3" font-size="8" font-weight="700" fill="#5c3f22" text-anchor="middle">ז</text>
+          </g>
+
+          <!-- scale bar -->
+          <g transform="translate(40 616)" stroke="#5c3f22" stroke-width="1">
+            <line x1="0" y1="0" x2="80" y2="0"/>
+            <line x1="0" y1="-4" x2="0" y2="4"/>
+            <line x1="40" y1="-3" x2="40" y2="3"/>
+            <line x1="80" y1="-4" x2="80" y2="4"/>
+            <text x="40" y="14" font-size="8" fill="#5c3f22" text-anchor="middle" stroke="none">מאה פרסאות</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ========================= JOURNAL ========================= -->
+      <section class="journal" aria-labelledby="journalHeading" aria-live="polite">
+        <div class="journal-head">
+          <h2 id="journalHeading">יומן המסע</h2>
+          <span class="station-badge" id="stationBadge">תחנה ראשונה</span>
+        </div>
+        <div id="entry" class="entry show">
+          <p class="entry-year" id="entryYear">1897</p>
+          <p class="entry-place" id="entryPlace">נמל קֶצֶף</p>
+          <div class="entry-body" id="entryBody"></div>
+          <p class="entry-sign">— אביגיל ורד</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================= CONTROLS ========================= -->
+    <section class="controls" id="controls-section" aria-labelledby="controlsLabel">
+      <div class="controls-top">
+        <span class="controls-label" id="controlsLabel">סרגל הזמן</span>
+        <span class="controls-hint">גררו את הידית כדי למתוח את המסלול על פני המפה</span>
+      </div>
+      <div class="year-scale" aria-hidden="true">
+        <span>1897</span><span>1903</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-track-visual" aria-hidden="true"></span>
+        <input type="range" class="slider" id="timeSlider"
+               min="0" max="1000" value="0" step="1"
+               aria-label="סרגל זמן המסע, מ־1897 עד 1903"
+               aria-valuetext="שנת 1897, נמל קצף">
+      </div>
+      <ul class="station-list" id="stationList" aria-label="תחנות המסע"></ul>
+    </section>
+
+    <footer class="foot">
+      <div class="diamonds" aria-hidden="true">◆ ◆ ◆</div>
+      <div>נחתם ביד הקרטוגרף · אטלס המגלים · סיפור בדיוני לצורכי הדגמה</div>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- Stations: coordinates in the map's 620x640 viewBox, along the coast & inland ----
+  // t = position along route 0..1 (used to place slider stops)
+  var stations = [
+    {n:"א", year:"1897", place:"נְמַל קֶצֶף", x:132, y:262,
+      body:["הַיּוֹם הוֹרַדְנוּ עֹגֶן בִּנְמַל קֶצֶף, שַׁעַר יַבֶּשֶׁת עַלְמוֹנָה. הַמַּיִם כָּאן צְלוּלִים כְּזוּגִית, וְהָרוּחַ נוֹשֵׂאת רֵיחַ מֶלַח וְעֵץ אֳרָנִים.",
+            "רָשַׁמְתִּי אֶת קַו הַחוֹף הָרִאשׁוֹן בְּיָדַי הָרוֹעֲדוֹת מֵהִתְרַגְּשׁוּת. מָחָר נַפְלִיג צָפוֹנָה, אֶל מְפָרֵץ שֶׁאִישׁ מֵאִתָּנוּ טֶרֶם רָאָה."]},
+    {n:"ב", year:"1898", place:"רֹאשׁ הָרוּחוֹת", x:220, y:180,
+      body:["שְׁמוֹנָה יָמִים שֶׁל הַפְלָגָה הֵבִיאוּ אוֹתָנוּ אֶל צוּק גָּבֹהַּ שֶׁכִּנִּיתִי רֹאשׁ הָרוּחוֹת. כָּאן נִפְגָּשׁוֹת שָׁלוֹשׁ רוּחוֹת, וְהַיָּם רוֹתֵחַ בֵּינֵיהֶן.",
+            "מַצְפֵּן הַסְּפִינָה הִשְׁתּוֹלֵל כְּאִלּוּ אָחֲזָה בּוֹ יָד נִסְתֶּרֶת. סִמַּנְתִּי אֶת הַמָּקוֹם בְּאָדֹם — כָּאן מִתְחִיל הַלֹּא־נוֹדָע."]},
+    {n:"ג", year:"1899", place:"מִפְרֶצֶת הָאַלְמֻגִּים", x:340, y:150,
+      body:["גִּלִּינוּ מִפְרֶצֶת סְמוּיָה שֶׁקַּרְקָעִיתָהּ אַלְמֻגִּים כְּתֻמִּים, וְהַשֶּׁמֶשׁ מְצַיֶּרֶת בָּהּ פַּסִּים שֶׁל אוֹר.",
+            "יַלְדֵי הַכְּפָר שֶׁעַל הַחוֹף לִמְּדוּ אוֹתִי אֶת שֵׁם הַמָּקוֹם בִּלְשׁוֹנָם, וַאֲנִי לִמַּדְתִּי אוֹתָם לְצַיֵּר מַפָּה בְּפֶחָם."]},
+    {n:"ד", year:"1899", place:"רֶכֶס הַסַּהַר", x:352, y:328,
+      body:["פָּנִינוּ פְּנִימָה אֶל הַיַּבֶּשֶׁת וְטִפַּסְנוּ אֶל רֶכֶס הָרִים מְעֻקָּל כְּסַהַר. כָּל פִּסְגָּה חִדְּדָה כְּמוֹ שֵׁן.",
+            "מֵרֹאשׁ הָרֶכֶס נִגְלְתָה כָּל עַלְמוֹנָה תַּחְתַּי, וְהֵבַנְתִּי כַּמָּה קְטַנָּה אֲנִי מוּל גֹּדֶל הַמַּרְאֶה."]},
+    {n:"ה", year:"1900", place:"אֲגַם הַשֶּׁקֶט", x:214, y:378,
+      body:["אַחֲרֵי הָרִים בָּא הַשֶּׁקֶט: אֲגַם עָגֹל וְשָׁחֹר שֶׁמְּשַׁקֵּף אֶת הַשָּׁמַיִם בְּלִי אַף אֶדְוָה.",
+            "יָשַׁבְנוּ עַל שְׂפָתוֹ שְׁלוֹשָׁה יָמִים. לֹא כָּתַבְתִּי דָּבָר — יֵשׁ מְקוֹמוֹת שֶׁמְּבַקְשִׁים שְׁתִיקָה, לֹא מִלִּים."]},
+    {n:"ו", year:"1901", place:"נְהַר הַתְּאוֹמִים", x:262, y:274,
+      body:["חָזַרְנוּ אֶל הַנָּהָר וְעָקַבְנוּ אַחֲרָיו בְּסִירָה שֶׁקָּשַׁרְנוּ מִגִּזְעֵי בַּמְבּוּק. הַנָּהָר מִתְפַּצֵּל לִשְׁנַיִם, וְשׁוּב מִתְאַחֵד.",
+            "בַּלַּיְלָה שָׁמַעְנוּ קוֹל רָחוֹק שֶׁל מַיִם נוֹפְלִים. סַמַּנְתִּי אוֹתוֹ בְּמַפָּתִי, וְנָדַרְתִּי לִמְצֹא אֶת הַמַּפָּל."]},
+    {n:"ז", year:"1901", place:"מַפַּל הַלַּיְלָה", x:388, y:392,
+      body:["הַנֶּדֶר נִשְׁמַר: לְפָנֵינוּ קָם מַפָּל שֶׁגָּבְהוֹ כְּמִגְדָּל, וְטִפּוֹתָיו נִדְמוּ כִּזְהַב נוֹזְלִי בְּאוֹר הַשְּׁקִיעָה.",
+            "עָמַדְתִּי מוּלוֹ עַד שֶׁחָשַׁכְתִּי, וְהַרְגָּשָׁה מוּזָרָה מִלְּאָה אוֹתִי — שֶׁלְּשֵׁם זֶה בָּדִיּוּק יָצָאתִי לַדֶּרֶךְ."]},
+    {n:"ח", year:"1902", place:"מִשְׁכְּנוֹת הַיַּעַר", x:410, y:456,
+      body:["בְּלֵב הַיַּעַר הַדָּרוֹמִי מָצָאנוּ קְהִלָּה שֶׁל בּוֹנֵי־עֵץ, שֶׁבָּתֵּיהֶם תְּלוּיִים בֵּין הָעֲנָפִים כְּקִנִּים.",
+            "הֵם קִבְּלוּ אוֹתָנוּ בְּתֵה שֶׁל פְּרָחִים, וּבִקְּשׁוּ שֶׁאֶרְשֹׁם אֶת סִפּוּרָם בְּמַפָּתִי, כְּדֵי שֶׁלֹּא יִשָּׁכַח."]},
+    {n:"ט", year:"1902", place:"אִי הָעֲרָפֶל", x:540, y:456,
+      body:["הִפְלַגְנוּ אֶל אִי קָטָן מִזְרָחָה, שֶׁעָנָן קָבוּעַ עוֹטֵף אֶת פִּסְגָּתוֹ. הַיַּמָּאִים כִּנּוּהוּ אִי הָעֲרָפֶל, וְיָרְאוּ מִמֶּנּוּ.",
+            "אֲנִי לֹא יָרֵאתִי. עָלִיתִי אֶל תּוֹךְ הֶעָנָן, וְשָׁם, בַּלֹּבֶן, רָאִיתִי אֶת הַשֶּׁמֶשׁ מִצַּד שֶׁאִישׁ אֵינוֹ רוֹאֶה."]},
+    {n:"י", year:"1903", place:"מִפְרַץ הַתְּהוֹם", x:200, y:520,
+      body:["הַתַּחֲנָה הָאַחֲרוֹנָה: מִפְרַץ עָמֹק בַּדָּרוֹם, שֶׁמֵּימָיו כֵּהִים כִּדְיוֹ. כָּאן נִסְגָּר הַמַּעְגָּל שֶׁל שֵׁשׁ שָׁנִים.",
+            "שִׁרְטַטְתִּי אֶת הַקַּו הָאַחֲרוֹן, וְהִנַּחְתִּי אֶת הָעֵט. הַמַּפָּה שְׁלֵמָה. עַלְמוֹנָה כְּבָר אֵינֶנָּה לֹא־נוֹדַעַת — אַךְ הִיא תִּשָּׁאֵר לָנֶצַח שֶׁלִּי."]}
+  ];
+
+  var MAX = 1000;
+  var svgNS = "http://www.w3.org/2000/svg";
+
+  // ---- Build a smooth catmull-rom-ish path through the station points ----
+  function buildPath(pts){
+    if(pts.length<2) return "";
+    var d = "M " + pts[0].x + " " + pts[0].y;
+    for(var i=0;i<pts.length-1;i++){
+      var p0 = pts[i-1]||pts[i];
+      var p1 = pts[i];
+      var p2 = pts[i+1];
+      var p3 = pts[i+2]||p2;
+      var c1x = p1.x + (p2.x - p0.x)/6;
+      var c1y = p1.y + (p2.y - p0.y)/6;
+      var c2x = p2.x - (p3.x - p1.x)/6;
+      var c2y = p2.y - (p3.y - p1.y)/6;
+      d += " C " + c1x.toFixed(1) + " " + c1y.toFixed(1) + " " +
+                   c2x.toFixed(1) + " " + c2y.toFixed(1) + " " +
+                   p2.x + " " + p2.y;
+    }
+    return d;
+  }
+
+  var routeGhost = document.getElementById("routeGhost");
+  var routeDrawn = document.getElementById("routeDrawn");
+  var pathD = buildPath(stations);
+  routeGhost.setAttribute("d", pathD);
+  routeDrawn.setAttribute("d", pathD);
+
+  var totalLen = routeDrawn.getTotalLength();
+  routeDrawn.style.strokeDasharray = totalLen;
+  routeDrawn.style.strokeDashoffset = totalLen;
+
+  // distance (0..1) of each station along the path
+  var stationT = [];
+  (function(){
+    // sample the path to find each station's fractional length
+    var samples = 1400;
+    var idx = 0;
+    var target = stations[0];
+    // For each station, find closest sample point cumulatively (monotonic)
+    var stIndex = 0;
+    var lastFrac = 0;
+    for(var s=0;s<stations.length;s++){
+      var st = stations[s];
+      var bestFrac = lastFrac, bestDist = Infinity;
+      for(var i=Math.floor(lastFrac*samples);i<=samples;i++){
+        var pt = routeDrawn.getPointAtLength(totalLen*(i/samples));
+        var dx = pt.x - st.x, dy = pt.y - st.y;
+        var dd = dx*dx+dy*dy;
+        if(dd<bestDist){bestDist=dd;bestFrac=i/samples;}
+      }
+      stationT.push(bestFrac);
+      lastFrac = bestFrac;
+    }
+    stationT[0]=0;
+    stationT[stationT.length-1]=1;
+  })();
+
+  // ---- Create markers ----
+  var markersG = document.getElementById("markers");
+  var markerEls = [];
+  var hitEls = [];
+
+  stations.forEach(function(st, i){
+    // clickable hit area (rendered first, sibling for focus styling)
+    var hit = document.createElementNS(svgNS,"circle");
+    hit.setAttribute("class","station-hit");
+    hit.setAttribute("cx", st.x);
+    hit.setAttribute("cy", st.y);
+    hit.setAttribute("r", 16);
+    hit.setAttribute("fill", "transparent");
+    hit.setAttribute("tabindex","0");
+    hit.setAttribute("role","button");
+    hit.setAttribute("aria-label","תחנה " + st.n + ", " + st.place + ", שנת " + st.year);
+    markersG.appendChild(hit);
+
+    var g = document.createElementNS(svgNS,"g");
+    g.setAttribute("class","station-marker");
+    g.setAttribute("transform","translate(" + st.x + " " + st.y + ")");
+
+    // pin shadow dot
+    var ring = document.createElementNS(svgNS,"circle");
+    ring.setAttribute("class","marker-ring");
+    ring.setAttribute("r","11");
+    ring.setAttribute("fill","none");
+    ring.setAttribute("stroke","#6b4a26");
+    ring.setAttribute("stroke-width","1");
+    ring.setAttribute("opacity","0.5");
+    g.appendChild(ring);
+
+    // wax seal
+    var seal = document.createElementNS(svgNS,"g");
+    seal.setAttribute("class","marker-seal");
+    var wax = document.createElementNS(svgNS,"circle");
+    wax.setAttribute("r","9");
+    wax.setAttribute("fill","#8a2f22");
+    wax.setAttribute("stroke","#6d2118");
+    wax.setAttribute("stroke-width","1.4");
+    seal.appendChild(wax);
+    // wax rim notches
+    var rim = document.createElementNS(svgNS,"circle");
+    rim.setAttribute("r","6.4");
+    rim.setAttribute("fill","none");
+    rim.setAttribute("stroke","#f0d9b0");
+    rim.setAttribute("stroke-width","0.8");
+    rim.setAttribute("opacity","0.7");
+    seal.appendChild(rim);
+    // number
+    var num = document.createElementNS(svgNS,"text");
+    num.setAttribute("text-anchor","middle");
+    num.setAttribute("y","3.6");
+    num.setAttribute("font-family","Frank Ruhl Libre, serif");
+    num.setAttribute("font-weight","700");
+    num.setAttribute("font-size","9");
+    num.setAttribute("fill","#f6e9cf");
+    num.textContent = st.n;
+    seal.appendChild(num);
+    g.appendChild(seal);
+
+    markersG.appendChild(g);
+    markerEls.push(g);
+    hitEls.push(hit);
+
+    function jumpHere(){
+      if(i > currentReached) return; // only passed/reached stations are clickable
+      setSlider(stationT[i]*MAX, true);
+    }
+    hit.addEventListener("click", jumpHere);
+    hit.addEventListener("keydown", function(e){
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); jumpHere(); }
+    });
+    hit.addEventListener("focus", function(){ hit.classList.add("kbd-focus"); });
+    hit.addEventListener("blur", function(){ hit.classList.remove("kbd-focus"); });
+  });
+
+  // ---- Station chips in controls ----
+  var stationList = document.getElementById("stationList");
+  var chipEls = [];
+  stations.forEach(function(st,i){
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type="button";
+    b.className="station-chip";
+    b.textContent = st.n + " · " + st.year;
+    b.setAttribute("aria-label","קפיצה אל תחנה " + st.n + ", " + st.place);
+    b.addEventListener("click", function(){
+      if(i > currentReached) return;
+      setSlider(stationT[i]*MAX, true);
+    });
+    li.appendChild(b);
+    stationList.appendChild(li);
+    chipEls.push(b);
+  });
+
+  // ---- Ship element ----
+  var ship = document.getElementById("ship");
+  var shipInner = document.getElementById("shipInner");
+  var compassNeedle = document.getElementById("compassNeedle");
+  var seaMonster = document.getElementById("seaMonster");
+
+  // ---- Journal DOM ----
+  var entryEl = document.getElementById("entry");
+  var entryYear = document.getElementById("entryYear");
+  var entryPlace = document.getElementById("entryPlace");
+  var entryBody = document.getElementById("entryBody");
+  var stationBadge = document.getElementById("stationBadge");
+  var slider = document.getElementById("timeSlider");
+
+  var ordinal = ["ראשונה","שנייה","שלישית","רביעית","חמישית","שישית","שביעית","שמינית","תשיעית","עשירית"];
+
+  var currentReached = 0;   // highest station index reached
+  var currentShown = -1;    // station currently in journal
+
+  function renderJournal(i){
+    if(i===currentShown) return;
+    currentShown = i;
+    var st = stations[i];
+    entryYear.textContent = st.year;
+    entryPlace.textContent = st.place;
+    entryBody.innerHTML = st.body.map(function(p){return "<p>"+p+"</p>";}).join("");
+    stationBadge.textContent = "תחנה " + (ordinal[i]||"");
+    if(!reduceMotion){
+      entryEl.classList.remove("show");
+      // force reflow to restart transition
+      void entryEl.offsetWidth;
+      entryEl.classList.add("show");
+    }
+    slider.setAttribute("aria-valuetext","שנת " + st.year + ", " + st.place);
+  }
+
+  function update(val){
+    var frac = val/MAX;
+    // draw route up to frac
+    routeDrawn.style.strokeDashoffset = totalLen * (1 - frac);
+
+    // ship position + orientation
+    if(frac<=0.0001){
+      ship.setAttribute("opacity","0");
+    } else {
+      ship.setAttribute("opacity","1");
+      var len = totalLen*frac;
+      var p = routeDrawn.getPointAtLength(len);
+      var pAhead = routeDrawn.getPointAtLength(Math.min(totalLen, len+1));
+      var ang = Math.atan2(pAhead.y-p.y, pAhead.x-p.x)*180/Math.PI;
+      shipInner.setAttribute("transform","rotate("+ang.toFixed(1)+")");
+      ship.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+")");
+    }
+
+    // reveal markers reached
+    var reached = -1;
+    for(var i=0;i<stations.length;i++){
+      if(frac + 1e-6 >= stationT[i]){
+        if(!markerEls[i].classList.contains("on")){
+          markerEls[i].classList.add("on");
+        }
+        reached = i;
+      } else {
+        markerEls[i].classList.remove("on");
+      }
+    }
+    if(reached<0) reached=0;
+    currentReached = reached;
+
+    // update chips
+    chipEls.forEach(function(c,i){
+      c.classList.toggle("reached", i<=reached);
+      c.classList.toggle("current", i===reached);
+    });
+
+    // compass needle drifts with progress (subtle: -18deg .. +18deg)
+    compassNeedle.setAttribute("transform","rotate("+(-18 + frac*36).toFixed(1)+")");
+    // sea monster sinks a touch as journey advances
+    seaMonster.setAttribute("opacity", (0.9 - frac*0.55).toFixed(2));
+
+    renderJournal(reached);
+  }
+
+  var programmatic = false;
+  function setSlider(val, animate){
+    val = Math.max(0, Math.min(MAX, val));
+    if(animate && !reduceMotion){
+      animateTo(val);
+    } else {
+      slider.value = val;
+      update(val);
+    }
+  }
+
+  // smooth animated jump (for clicking a station)
+  var rafId = null;
+  function animateTo(target){
+    if(rafId) cancelAnimationFrame(rafId);
+    var start = parseFloat(slider.value);
+    var t0 = performance.now();
+    var dur = Math.min(1100, 250 + Math.abs(target-start)*0.8);
+    function step(now){
+      var k = Math.min(1,(now-t0)/dur);
+      var ease = k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
+      var v = start + (target-start)*ease;
+      slider.value = v;
+      update(v);
+      if(k<1) rafId = requestAnimationFrame(step);
+    }
+    rafId = requestAnimationFrame(step);
+  }
+
+  slider.addEventListener("input", function(){
+    if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+    update(parseFloat(slider.value));
+  });
+
+  // ---- Initial state ----
+  if(reduceMotion){
+    // route appears at slider position with no draw animation
+    routeDrawn.style.transition = "none";
+  }
+  update(0);
+
+  // On load, do a short self-drawing reveal of the first leg (unless reduced motion)
+  window.addEventListener("load", function(){
+    if(reduceMotion) return;
+    // gentle auto-ink of the opening leg to hint interactivity
+    var target = stationT[1]*MAX;
+    setTimeout(function(){ animateTo(target); }, 500);
+  });
+
+})();
+</script>
+
+</body>
+</html>

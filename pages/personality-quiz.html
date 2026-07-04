@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="חידון אישיות קליל: שמונה שאלות שמגלות איזו חיה אתם.">
+<title>איזו חיה אתם? — חידון אישיות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fdf4e7;
+    --bg2:#e9f6ee;
+    --bg3:#eaf1fb;
+    --mint:#b9e8d0;
+    --peach:#ffd6ba;
+    --blue:#c2ddf6;
+    --butter:#ffe9a8;
+    --lilac:#ddd2f0;
+    --pink:#f5b7c4;
+    --ink:#4a3b57;
+    --ink-soft:#6f6180;
+    --white:#fffdf9;
+    --sh:82,66,95;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Varela Round','Segoe UI',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%);
+    min-height:100dvh;
+  }
+  ::selection{ background:var(--butter); color:var(--ink); }
+  button{ font:inherit; color:inherit; }
+  :focus-visible{
+    outline:4px solid var(--ink);
+    outline-offset:3px;
+    border-radius:14px;
+  }
+
+  /* ---------- decorative clay blobs ---------- */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    z-index:0;
+    pointer-events:none;
+    box-shadow:
+      inset 0 14px 24px rgba(255,255,255,.8),
+      inset 0 -16px 26px rgba(var(--sh),.10),
+      0 18px 40px rgba(var(--sh),.10);
+    animation:floaty 7s ease-in-out infinite;
+  }
+  .blob-a{ width:180px; height:180px; background:var(--mint);   top:-64px;  right:-54px; }
+  .blob-b{ width:124px; height:124px; background:var(--peach);  bottom:12%; left:-44px;  animation-delay:-2s; }
+  .blob-c{ width:88px;  height:88px;  background:var(--blue);   top:32%;    left:4%;     animation-delay:-4s; }
+  .blob-d{ width:70px;  height:70px;  background:var(--butter); bottom:-22px; right:13%; animation-delay:-1s; }
+  @keyframes floaty{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-18px); }
+  }
+
+  /* ---------- layout ---------- */
+  .wrap{
+    position:relative;
+    z-index:1;
+    width:min(680px,100% - 32px);
+    margin-inline:auto;
+    padding:28px 0 48px;
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+  }
+
+  /* ---------- clay building blocks ---------- */
+  .clay-card{
+    background:var(--white);
+    border-radius:38px;
+    box-shadow:
+      inset 0 10px 18px rgba(255,255,255,.9),
+      inset 0 -12px 20px rgba(var(--sh),.12),
+      0 14px 30px rgba(var(--sh),.16),
+      0 4px 10px rgba(var(--sh),.08);
+  }
+  .clay-btn{
+    border:0;
+    cursor:pointer;
+    border-radius:999px;
+    padding:16px 46px;
+    font-size:1.25rem;
+    color:var(--ink);
+    background:var(--butter);
+    box-shadow:
+      inset 0 6px 10px rgba(255,255,255,.75),
+      inset 0 -9px 14px rgba(var(--sh),.16),
+      0 10px 20px rgba(var(--sh),.18);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+  }
+  .clay-btn:hover{ transform:translateY(-3px) scale(1.02); }
+  .clay-btn:active{
+    transform:translateY(2px) scale(.97);
+    box-shadow:
+      inset 0 8px 14px rgba(var(--sh),.18),
+      inset 0 -4px 8px rgba(255,255,255,.5),
+      0 4px 10px rgba(var(--sh),.12);
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    position:relative;
+    text-align:center;
+    padding:34px 26px 28px;
+    overflow:hidden;
+  }
+  .masthead h1{
+    font-size:clamp(2.4rem,8vw,3.6rem);
+    font-weight:400;
+    letter-spacing:-.5px;
+    text-shadow:0 3px 0 rgba(255,255,255,.85), 0 8px 18px rgba(var(--sh),.18);
+  }
+  .tagline{
+    margin-top:6px;
+    color:var(--ink-soft);
+    font-size:1.05rem;
+  }
+  .dot{
+    position:absolute;
+    border-radius:50%;
+    box-shadow:
+      inset 2px 4px 6px rgba(255,255,255,.7),
+      inset -2px -4px 6px rgba(var(--sh),.18);
+  }
+  .d1{ width:26px; height:26px; background:var(--mint);  top:20px;  right:26px; }
+  .d2{ width:16px; height:16px; background:var(--peach); top:52px;  right:60px; }
+  .d3{ width:20px; height:20px; background:var(--blue);  bottom:22px; left:30px; }
+
+  .screen.hidden{ display:none; }
+
+  /* ---------- intro ---------- */
+  .intro-card{
+    padding:36px 30px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .intro-line{ font-size:1.3rem; }
+  .intro-line.soft{ font-size:1.05rem; color:var(--ink-soft); }
+  .candidates{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:18px;
+    margin:14px 0 6px;
+  }
+  .candidate{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    font-size:.9rem;
+    color:var(--ink-soft);
+  }
+  .candidate .mini{
+    width:78px;
+    height:78px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    box-shadow:
+      inset 0 6px 10px rgba(255,255,255,.8),
+      inset 0 -7px 12px rgba(var(--sh),.14),
+      0 8px 16px rgba(var(--sh),.14);
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .candidate:hover .mini{ transform:scale(1.12) rotate(-4deg); }
+  .candidate .mini svg{ width:74%; height:74%; }
+  .c-mint{ background:var(--mint); }
+  .c-peach{ background:var(--peach); }
+  .c-blue{ background:var(--blue); }
+  .c-butter{ background:var(--butter); }
+  .c-lilac{ background:var(--lilac); }
+  #startBtn{ margin-top:10px; }
+
+  /* ---------- quiz ---------- */
+  .quiz-top{ margin-bottom:18px; }
+  .q-count{
+    text-align:center;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    font-size:1rem;
+  }
+  .track{
+    height:26px;
+    border-radius:999px;
+    background:rgba(255,255,255,.7);
+    box-shadow:
+      inset 0 5px 10px rgba(var(--sh),.16),
+      inset 0 -3px 6px rgba(255,255,255,.7),
+      0 4px 10px rgba(var(--sh),.08);
+    overflow:hidden;
+    padding:5px;
+  }
+  .fill{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg,var(--mint),var(--blue));
+    box-shadow:
+      inset 0 3px 5px rgba(255,255,255,.65),
+      inset 0 -3px 5px rgba(var(--sh),.16);
+    transition:width .5s cubic-bezier(.34,1.3,.5,1);
+  }
+  .q-card{
+    border:0;
+    padding:30px 28px 26px;
+    animation:rise .5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes rise{
+    from{ transform:translateY(28px) scale(.96); opacity:0; }
+    to{ transform:none; opacity:1; }
+  }
+  .q-card legend{
+    font-size:1.35rem;
+    line-height:1.45;
+    padding:0;
+    margin-bottom:20px;
+  }
+  .q-card legend:focus-visible{ outline-offset:6px; }
+  .answers{ display:grid; gap:14px; }
+  .answer{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    width:100%;
+    text-align:start;
+    border:0;
+    cursor:pointer;
+    border-radius:26px;
+    padding:15px 18px;
+    font-size:1.05rem;
+    line-height:1.5;
+    color:var(--ink);
+    box-shadow:
+      inset 0 6px 10px rgba(255,255,255,.7),
+      inset 0 -8px 12px rgba(var(--sh),.14),
+      0 8px 16px rgba(var(--sh),.14);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;
+  }
+  .answer:nth-of-type(1){ background:var(--mint); }
+  .answer:nth-of-type(2){ background:var(--peach); }
+  .answer:nth-of-type(3){ background:var(--blue); }
+  .answer:nth-of-type(4){ background:var(--butter); }
+  .answer:hover{ transform:translateY(-3px) scale(1.015); }
+  .answer:active{ transform:translateY(1px) scale(.98); }
+  .answers.locked .answer{ pointer-events:none; }
+  .answers.locked .answer:not(.picked){ opacity:.55; }
+  .answer.picked{
+    animation:squish .45s ease-out both;
+    box-shadow:
+      inset 0 8px 14px rgba(var(--sh),.2),
+      inset 0 -4px 8px rgba(255,255,255,.55),
+      0 3px 8px rgba(var(--sh),.12);
+  }
+  @keyframes squish{
+    0%{ transform:scale(1,1); }
+    35%{ transform:scale(.94,.8); }
+    65%{ transform:scale(1.03,1.07); }
+    100%{ transform:scale(1,1); }
+  }
+  .bullet{
+    flex:none;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:1.05rem;
+    background:rgba(255,255,255,.6);
+    box-shadow:
+      inset 0 3px 5px rgba(255,255,255,.8),
+      inset 0 -4px 6px rgba(var(--sh),.14);
+  }
+
+  /* ---------- result ---------- */
+  #result{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+  }
+  #result.hidden{ display:none; }
+  .share-frame{
+    position:relative;
+    width:100%;
+    padding:16px;
+    border-radius:48px;
+    background:linear-gradient(150deg,var(--mint),var(--blue));
+    box-shadow:
+      inset 0 8px 14px rgba(255,255,255,.55),
+      inset 0 -10px 18px rgba(var(--sh),.16),
+      0 18px 38px rgba(var(--sh),.2);
+    margin-top:26px;
+  }
+  .share-tab{
+    position:absolute;
+    top:-24px;
+    left:50%;
+    transform:translateX(-50%) rotate(-3deg);
+    background:var(--butter);
+    color:var(--ink);
+    padding:10px 30px;
+    border-radius:999px;
+    font-size:1.1rem;
+    white-space:nowrap;
+    box-shadow:
+      inset 0 4px 7px rgba(255,255,255,.8),
+      inset 0 -6px 9px rgba(var(--sh),.16),
+      0 8px 16px rgba(var(--sh),.2);
+    animation:wobble 3.2s ease-in-out infinite;
+  }
+  @keyframes wobble{
+    0%,100%{ transform:translateX(-50%) rotate(-3deg); }
+    50%{ transform:translateX(-50%) rotate(3deg); }
+  }
+  .result-card{
+    padding:36px 28px 26px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    animation:pop .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes pop{
+    0%{ transform:scale(.55); opacity:0; }
+    70%{ transform:scale(1.05); opacity:1; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+  .card-brand{
+    font-size:.95rem;
+    color:var(--ink-soft);
+    background:rgba(221,210,240,.5);
+    padding:4px 18px;
+    border-radius:999px;
+    box-shadow:
+      inset 0 2px 4px rgba(255,255,255,.8),
+      inset 0 -3px 5px rgba(var(--sh),.1);
+  }
+  .portrait{
+    width:clamp(150px,42vw,190px);
+    aspect-ratio:1;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    margin-top:6px;
+    box-shadow:
+      inset 0 10px 16px rgba(255,255,255,.8),
+      inset 0 -12px 18px rgba(var(--sh),.16),
+      0 12px 24px rgba(var(--sh),.18);
+  }
+  .portrait svg{
+    width:80%;
+    height:80%;
+    filter:drop-shadow(0 6px 8px rgba(74,59,87,.25));
+  }
+  .reveal-line{ color:var(--ink-soft); font-size:1.05rem; }
+  .animal-name{
+    font-size:2.7rem;
+    font-weight:400;
+    line-height:1.15;
+    text-shadow:0 3px 0 rgba(255,255,255,.85), 0 8px 16px rgba(var(--sh),.18);
+  }
+  .animal-headline{ font-size:1.2rem; }
+  .match-badge{
+    background:var(--mint);
+    padding:8px 26px;
+    border-radius:999px;
+    font-size:1.05rem;
+    box-shadow:
+      inset 0 4px 6px rgba(255,255,255,.75),
+      inset 0 -5px 8px rgba(var(--sh),.14),
+      0 6px 12px rgba(var(--sh),.12);
+  }
+  .animal-desc{
+    max-width:46ch;
+    color:var(--ink);
+    font-size:1.05rem;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin-top:4px;
+  }
+  .chip{
+    padding:8px 20px;
+    border-radius:999px;
+    font-size:.95rem;
+    box-shadow:
+      inset 0 3px 5px rgba(255,255,255,.75),
+      inset 0 -4px 6px rgba(var(--sh),.14),
+      0 5px 10px rgba(var(--sh),.1);
+  }
+  .chip:nth-child(1){ background:var(--peach); }
+  .chip:nth-child(2){ background:var(--blue); }
+  .chip:nth-child(3){ background:var(--butter); }
+  .fine-print{
+    margin-top:10px;
+    font-size:.85rem;
+    color:var(--ink-soft);
+  }
+  .share-hint{ color:var(--ink-soft); text-align:center; }
+
+  /* ---------- confetti ---------- */
+  .confetti{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:60;
+  }
+  .confetti span{
+    position:absolute;
+    top:-40px;
+    left:var(--x);
+    width:var(--s);
+    height:var(--s);
+    background:var(--c);
+    border-radius:50%;
+    opacity:0;
+    box-shadow:
+      inset 2px 3px 4px rgba(255,255,255,.65),
+      inset -2px -3px 4px rgba(var(--sh),.2);
+    animation:fall var(--dur) cubic-bezier(.3,.4,.6,1) var(--delay) both;
+  }
+  @keyframes fall{
+    0%{ opacity:0; transform:translate(0,0); }
+    8%{ opacity:1; }
+    100%{ opacity:1; transform:translate(var(--drift),115vh); }
+  }
+
+  .foot{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:.9rem;
+  }
+
+  @media (max-width:480px){
+    .clay-card{ border-radius:30px; }
+    .masthead{ padding:28px 18px 22px; }
+    .intro-card{ padding:28px 20px; }
+    .q-card{ padding:24px 18px 20px; }
+    .q-card legend{ font-size:1.2rem; }
+    .answer{ font-size:1rem; padding:13px 14px; }
+    .share-frame{ border-radius:38px; padding:12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation:none !important;
+      transition:none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-a" aria-hidden="true"></div>
+<div class="blob blob-b" aria-hidden="true"></div>
+<div class="blob blob-c" aria-hidden="true"></div>
+<div class="blob blob-d" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header class="masthead clay-card">
+    <span class="dot d1" aria-hidden="true"></span>
+    <span class="dot d2" aria-hidden="true"></span>
+    <span class="dot d3" aria-hidden="true"></span>
+    <h1>איזו חיה אתם?</h1>
+    <p class="tagline">חידון האישיות הקליל של ממלכת החיות</p>
+  </header>
+
+  <main id="main">
+
+    <section id="intro" class="screen" aria-label="פתיחה">
+      <div class="intro-card clay-card">
+        <p class="intro-line">שמונה שאלות, חמש חיות, אפס דרכי מילוט.</p>
+        <p class="intro-line soft">בסוף מחכה כרטיס תוצאה אישי ששווה צילום מסך.</p>
+        <div class="candidates" id="candidates" aria-hidden="true"></div>
+        <button type="button" id="startBtn" class="clay-btn">מתחילים</button>
+      </div>
+    </section>
+
+    <section id="quiz" class="screen hidden" aria-label="שאלות החידון">
+      <div class="quiz-top">
+        <p class="q-count" id="qCount" aria-live="polite">שאלה 1 מתוך 8</p>
+        <div class="track" id="track" role="progressbar" aria-label="התקדמות בחידון"
+             aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+          <div class="fill" id="fill"></div>
+        </div>
+      </div>
+      <div id="qHolder"></div>
+    </section>
+
+    <section id="result" class="screen hidden" aria-label="התוצאה שלכם">
+      <div class="share-frame">
+        <span class="share-tab" aria-hidden="true">צילמו ושתפו</span>
+        <article class="result-card clay-card" id="resultCard">
+          <p class="card-brand">איזו חיה אתם?</p>
+          <div class="portrait" id="portrait"></div>
+          <p class="reveal-line">נעים להכיר, אתם:</p>
+          <h2 class="animal-name" id="animalName" tabindex="-1"></h2>
+          <p class="animal-headline" id="animalHeadline"></p>
+          <span class="match-badge" id="matchBadge"></span>
+          <p class="animal-desc" id="animalDesc"></p>
+          <div class="chips" id="chips"></div>
+          <p class="fine-print">מבוסס על מחקר מדעי בהחלט מומצא.</p>
+        </article>
+      </div>
+      <p class="share-hint">צילום מסך אחד, ואפשר לשלוח לקבוצה.</p>
+      <button type="button" id="restartBtn" class="clay-btn">מתחילים מחדש</button>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p>נבנה משאלה אחת טובה והרבה פלסטלינה דיגיטלית.</p>
+  </footer>
+
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- animals ---------- */
+  var ANIMALS = {
+    owl: {
+      name: "ינשוף",
+      headline: "חוכמת הלילה הרשמית",
+      desc: "היום שלכם מתחיל בערך כשכולם מתייאשים ממנו. בשעות הקטנות, כשהעולם סוף סוף שקט, המוח שלכם עובד הכי חזק. אתם מעדיפים שיחה אחת עמוקה על פני מאה שיחות מסדרון, ורואים דברים שאחרים מפספסים. רק בקשה אחת: שאף אחד לא יקבע לכם כלום לפני עשר בבוקר.",
+      traits: ["חשיבה עמוקה", "ריכוז לילי", "עין חדה"],
+      tone: "c-blue",
+      svg: "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg' aria-hidden='true' focusable='false'>" +
+        "<path d='M56 52 Q48 18 82 36 Q64 44 60 62 Z' fill='#8fb2e8'/>" +
+        "<path d='M144 52 Q152 18 118 36 Q136 44 140 62 Z' fill='#8fb2e8'/>" +
+        "<ellipse cx='100' cy='116' rx='64' ry='68' fill='#a9c7f0'/>" +
+        "<ellipse cx='42' cy='126' rx='16' ry='34' fill='#8fb2e8' transform='rotate(14 42 126)'/>" +
+        "<ellipse cx='158' cy='126' rx='16' ry='34' fill='#8fb2e8' transform='rotate(-14 158 126)'/>" +
+        "<ellipse cx='100' cy='142' rx='40' ry='34' fill='#e3eefc'/>" +
+        "<circle cx='76' cy='92' r='27' fill='#e3eefc'/>" +
+        "<circle cx='124' cy='92' r='27' fill='#e3eefc'/>" +
+        "<circle cx='76' cy='92' r='12' fill='#4a3b57'/>" +
+        "<circle cx='124' cy='92' r='12' fill='#4a3b57'/>" +
+        "<circle cx='80' cy='88' r='4' fill='#ffffff'/>" +
+        "<circle cx='128' cy='88' r='4' fill='#ffffff'/>" +
+        "<path d='M92 106 Q100 100 108 106 Q104 120 100 122 Q96 120 92 106 Z' fill='#ffc98a'/>" +
+        "<ellipse cx='82' cy='182' rx='12' ry='7' fill='#ffc98a'/>" +
+        "<ellipse cx='118' cy='182' rx='12' ry='7' fill='#ffc98a'/>" +
+        "<ellipse cx='82' cy='66' rx='26' ry='12' fill='#ffffff' opacity='0.35'/>" +
+        "</svg>"
+    },
+    dolphin: {
+      name: "דולפין",
+      headline: "מנהלי השמחה של הקבוצה",
+      desc: "אם יש קבוצת ווטסאפ פעילה, כנראה שאתם פתחתם אותה. אתם נכנסים לחדר והאווירה משתנה, בדרך כלל לטובה. אנשים נמשכים אליכם כי אתם באמת מקשיבים, וגם כי הסיפורים שלכם טובים. העולם היה מקום עייף בהרבה בלעדיכם.",
+      traits: ["קסם חברתי", "אנרגיה מדבקת", "לב רחב"],
+      tone: "c-mint",
+      svg: "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg' aria-hidden='true' focusable='false'>" +
+        "<path d='M42 128 Q16 122 10 100 Q28 108 40 106 Q34 118 42 128 Z' fill='#7cc7de'/>" +
+        "<path d='M96 58 Q98 30 124 38 Q108 48 106 62 Z' fill='#7cc7de'/>" +
+        "<path d='M38 124 C44 74 96 52 138 66 C170 76 182 96 176 110 C168 130 128 148 86 146 C58 145 40 136 38 124 Z' fill='#93d3e6'/>" +
+        "<path d='M56 136 C90 146 140 138 168 114 C160 132 126 146 88 146 C74 145 62 141 56 136 Z' fill='#dff2f8'/>" +
+        "<ellipse cx='104' cy='122' rx='18' ry='9' fill='#7cc7de' transform='rotate(24 104 122)'/>" +
+        "<path d='M170 96 Q188 98 190 106 Q184 114 170 112 Z' fill='#93d3e6'/>" +
+        "<circle cx='146' cy='90' r='7' fill='#37536e'/>" +
+        "<circle cx='148' cy='88' r='2.5' fill='#ffffff'/>" +
+        "<path d='M172 108 Q160 118 146 112' stroke='#37536e' stroke-width='4' stroke-linecap='round' fill='none'/>" +
+        "<ellipse cx='96' cy='76' rx='30' ry='10' fill='#ffffff' opacity='0.35'/>" +
+        "</svg>"
+    },
+    fox: {
+      name: "שועל",
+      headline: "תמיד צעד אחד קדימה",
+      desc: "בזמן שכולם עוד מבינים את השאלה, אתם כבר בודקים את הפתרון השלישי. יש לכם חוש מפותח לקיצורי דרך חכמים, ועסקה טובה מרגשת אתכם יותר מיום הולדת. אנשים בטוחים שיש לכם מזל. אתם יודעים שזה תכנון.",
+      traits: ["מוח זריז", "תושייה", "חוש לעסקאות"],
+      tone: "c-peach",
+      svg: "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg' aria-hidden='true' focusable='false'>" +
+        "<path d='M42 78 Q30 22 88 46 Q60 54 52 84 Z' fill='#f4a878'/>" +
+        "<path d='M158 78 Q170 22 112 46 Q140 54 148 84 Z' fill='#f4a878'/>" +
+        "<path d='M50 70 Q46 40 78 52 Q60 58 56 76 Z' fill='#ffd9bd'/>" +
+        "<path d='M150 70 Q154 40 122 52 Q140 58 144 76 Z' fill='#ffd9bd'/>" +
+        "<ellipse cx='100' cy='116' rx='64' ry='56' fill='#f4a878'/>" +
+        "<circle cx='70' cy='140' r='30' fill='#fdeee0'/>" +
+        "<circle cx='130' cy='140' r='30' fill='#fdeee0'/>" +
+        "<ellipse cx='100' cy='146' rx='34' ry='24' fill='#fdeee0'/>" +
+        "<path d='M58 106 Q68 96 78 106' stroke='#5b4632' stroke-width='6' stroke-linecap='round' fill='none'/>" +
+        "<path d='M122 106 Q132 96 142 106' stroke='#5b4632' stroke-width='6' stroke-linecap='round' fill='none'/>" +
+        "<path d='M90 128 Q100 122 110 128 Q106 142 100 145 Q94 142 90 128 Z' fill='#5b4632'/>" +
+        "<path d='M88 154 Q100 164 112 154' stroke='#5b4632' stroke-width='5' stroke-linecap='round' fill='none'/>" +
+        "<ellipse cx='52' cy='128' rx='10' ry='6' fill='#ff9d9d' opacity='0.55'/>" +
+        "<ellipse cx='148' cy='128' rx='10' ry='6' fill='#ff9d9d' opacity='0.55'/>" +
+        "<ellipse cx='84' cy='84' rx='26' ry='10' fill='#ffffff' opacity='0.3'/>" +
+        "</svg>"
+    },
+    koala: {
+      name: "דוב קואלה",
+      headline: "אלופי הרוגע הלאומיים",
+      desc: "הרוגע שלכם הוא לא עצלנות, הוא השקפת עולם. בעולם שרץ בטירוף, אתם היחידים שזוכרים לנשום, לישון וליהנות מהרגע. משברים מגיעים אליכם, מסתכלים על הספה, ומחליטים לחזור מחר. גם מחר לא יהיה להם סיכוי.",
+      traits: ["שלווה מקצועית", "איזון פנימי", "חיבוק מעולה"],
+      tone: "c-lilac",
+      svg: "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg' aria-hidden='true' focusable='false'>" +
+        "<circle cx='40' cy='74' r='30' fill='#b7b1d8'/>" +
+        "<circle cx='160' cy='74' r='30' fill='#b7b1d8'/>" +
+        "<circle cx='40' cy='74' r='15' fill='#efdcea'/>" +
+        "<circle cx='160' cy='74' r='15' fill='#efdcea'/>" +
+        "<ellipse cx='100' cy='112' rx='62' ry='56' fill='#cdc8e6'/>" +
+        "<path d='M62 102 Q70 110 78 102' stroke='#4a3b57' stroke-width='5' stroke-linecap='round' fill='none'/>" +
+        "<path d='M122 102 Q130 110 138 102' stroke='#4a3b57' stroke-width='5' stroke-linecap='round' fill='none'/>" +
+        "<ellipse cx='100' cy='122' rx='15' ry='21' fill='#6b6288'/>" +
+        "<ellipse cx='95' cy='114' rx='4' ry='6' fill='#8c84a8' opacity='0.9'/>" +
+        "<path d='M88 152 Q100 160 112 152' stroke='#4a3b57' stroke-width='4' stroke-linecap='round' fill='none'/>" +
+        "<ellipse cx='56' cy='130' rx='10' ry='6' fill='#f5a3b0' opacity='0.5'/>" +
+        "<ellipse cx='144' cy='130' rx='10' ry='6' fill='#f5a3b0' opacity='0.5'/>" +
+        "<ellipse cx='82' cy='80' rx='26' ry='11' fill='#ffffff' opacity='0.3'/>" +
+        "</svg>"
+    },
+    ant: {
+      name: "נמלה",
+      headline: "המנוע השקט של כל צוות",
+      desc: "אם משהו סביבכם עובד כמו שצריך, כנראה שאתם תכננתם אותו. יש לכם רשימות, יש לכם טבלאות, ויש לכם תוכנית גיבוי לתוכנית הגיבוי. אנשים מגלים כמה אתם חיוניים בדיוק ביום שבו אתם יוצאים לחופש. ואז הם מתקשרים.",
+      traits: ["סדר מופתי", "התמדה", "אמינות מוחלטת"],
+      tone: "c-butter",
+      svg: "<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg' aria-hidden='true' focusable='false'>" +
+        "<path d='M84 134 Q76 156 60 164' stroke='#c07a62' stroke-width='6' stroke-linecap='round' fill='none'/>" +
+        "<path d='M100 138 Q100 160 90 172' stroke='#c07a62' stroke-width='6' stroke-linecap='round' fill='none'/>" +
+        "<path d='M112 134 Q120 156 134 164' stroke='#c07a62' stroke-width='6' stroke-linecap='round' fill='none'/>" +
+        "<path d='M132 66 Q128 44 112 38' stroke='#c07a62' stroke-width='5' stroke-linecap='round' fill='none'/>" +
+        "<path d='M148 66 Q152 42 168 40' stroke='#c07a62' stroke-width='5' stroke-linecap='round' fill='none'/>" +
+        "<circle cx='110' cy='36' r='6' fill='#e8927c'/>" +
+        "<circle cx='170' cy='38' r='6' fill='#e8927c'/>" +
+        "<ellipse cx='72' cy='76' rx='30' ry='14' fill='#a5dec4' transform='rotate(-18 72 76)'/>" +
+        "<path d='M48 86 Q72 74 96 66' stroke='#7cc4a4' stroke-width='3' fill='none'/>" +
+        "<ellipse cx='52' cy='122' rx='34' ry='27' fill='#dd8570'/>" +
+        "<circle cx='100' cy='116' r='23' fill='#e8927c'/>" +
+        "<circle cx='140' cy='98' r='28' fill='#ef9d85'/>" +
+        "<circle cx='134' cy='94' r='9' fill='#ffffff'/>" +
+        "<circle cx='150' cy='94' r='9' fill='#ffffff'/>" +
+        "<circle cx='134' cy='94' r='4' fill='#4a3b57'/>" +
+        "<circle cx='150' cy='94' r='4' fill='#4a3b57'/>" +
+        "<path d='M132 110 Q141 117 150 110' stroke='#4a3b57' stroke-width='4' stroke-linecap='round' fill='none'/>" +
+        "<ellipse cx='136' cy='82' rx='12' ry='6' fill='#ffffff' opacity='0.35'/>" +
+        "</svg>"
+    }
+  };
+
+  var ANIMAL_ORDER = ["owl", "dolphin", "fox", "koala", "ant"];
+
+  /* ---------- questions ---------- */
+  var QUESTIONS = [
+    {
+      q: "שש בבוקר. השעון המעורר מצלצל. מה קורה באמת?",
+      answers: [
+        { t: "כבר ערים. הרשימה של היום נכתבה אתמול, כולל הפסקות.", a: "ant" },
+        { t: "נודניק, ועוד נודניק. גם תשע זו שעה לגמרי סבירה.", a: "koala" },
+        { t: "איזה שעון מעורר? זו בערך השעה שבה הולכים לישון.", a: "owl" },
+        { t: "קמים, ותוך שתי דקות כבר יש הודעה קולית בקבוצה.", a: "dolphin" }
+      ]
+    },
+    {
+      q: "נחת עליכם פרויקט ענק. מה הצעד הראשון?",
+      answers: [
+        { t: "טבלה. עם עמודות, צבעים ותאריכי יעד. עכשיו אפשר לנשום.", a: "ant" },
+        { t: "לבדוק מי כבר פתר בעיה דומה, ולשפר את הפתרון שלו.", a: "fox" },
+        { t: "להקים קבוצה, לצרף את כולם ולקבוע פגישת פתיחה חגיגית.", a: "dolphin" },
+        { t: "לחכות לערב. הרעיונות הרציניים מגיעים רק אחרי חצות.", a: "owl" }
+      ]
+    },
+    {
+      q: "חברים מציעים טיול ספונטני מחר בבוקר. התגובה המיידית:",
+      answers: [
+        { t: "מחר לא מסתדר. יש לוח זמנים. אולי בעוד שבועיים.", a: "ant" },
+        { t: "כבר ארוזים. מי עוד מצטרף? כמה שיותר, יותר שמח.", a: "dolphin" },
+        { t: "טיול זה רעיון יפה. גם הספה רעיון יפה. הספה מנצחת.", a: "koala" },
+        { t: "מצטרפים, בתנאי שאתם אלה שבוחרים את המסלול ואת המסעדה.", a: "fox" }
+      ]
+    },
+    {
+      q: "הגעתם לאירוע שבו אתם לא מכירים אף אחד. איך זה נגמר?",
+      answers: [
+        { t: "עם שלושה חברים חדשים ותוכנית משותפת לסוף השבוע.", a: "dolphin" },
+        { t: "בשיחה עמוקה אחת בפינה, עם האדם הכי מעניין בחדר.", a: "owl" },
+        { t: "ליד שולחן הכיבוד. הכיבוד הוא חבר לכל דבר.", a: "koala" },
+        { t: "תוך עשר דקות ידעתם בדיוק מי מכיר את מי, ולמה זה שימושי.", a: "fox" }
+      ]
+    },
+    {
+      q: "פורץ ויכוח בקבוצה על מקום המפגש הבא. מה עושים?",
+      answers: [
+        { t: "מציעים פשרה מבריקה, שבמקרה היא בדיוק מה שרציתם מההתחלה.", a: "fox" },
+        { t: "פותחים סקר מסודר עם אפשרויות ושעות. דמוקרטיה מנוהלת היטב.", a: "ant" },
+        { t: "מפייסים את כולם. לא משנה איפה, העיקר שכולם מגיעים.", a: "dolphin" },
+        { t: "ממתינים בשקט שהוויכוח ייגמר, ואז פשוט מגיעים למקום שנבחר.", a: "koala" }
+      ]
+    },
+    {
+      q: "שתיים בלילה. איפה אתם?",
+      answers: [
+        { t: "בשיא הריכוז. אלה השעות שבהן הכול סוף סוף שקט והגיוני.", a: "owl" },
+        { t: "ישנים עמוק כבר שלוש שעות. עדיף לא להתקשר.", a: "koala" },
+        { t: "ישנים, כמובן. מחר בשש מחכה רשימת משימות.", a: "ant" },
+        { t: "בודקים עוד רעיון קטן שיחסוך מחר שעתיים של עבודה.", a: "fox" }
+      ]
+    },
+    {
+      q: "איך נראית החופשה המושלמת שלכם?",
+      answers: [
+        { t: "ערסל, עץ וספר. כל תזוזה מעבר למטר היא כבר טיול מאורגן.", a: "koala" },
+        { t: "מקום עם המון אנשים חדשים, מוזיקה ולוח פעילויות עמוס.", a: "dolphin" },
+        { t: "מסלול מתוכנן לפרטים, כולל קובץ משותף ותוכנית גיבוי לגשם.", a: "ant" },
+        { t: "עיר זרה אחרי חשיכה, כשכל התיירים כבר הלכו לישון.", a: "owl" }
+      ]
+    },
+    {
+      q: "פתחתם את המקרר. מה רואים שם?",
+      answers: [
+        { t: "שאריות משלוש ארוחות, שהערב יהפכו למנה אחת מרשימה.", a: "fox" },
+        { t: "בעיקר קפה, וחטיף אחד ששמור למשבר של שלוש לפנות בוקר.", a: "owl" },
+        { t: "מלאי לאירוח פתאומי של עשרה אורחים. ליתר ביטחון.", a: "dolphin" },
+        { t: "קופסאות מסודרות עם תאריכים. מה שנכנס ראשון, יוצא ראשון.", a: "ant" }
+      ]
+    }
+  ];
+
+  var BULLETS = ["א", "ב", "ג", "ד"];
+  var TOTAL = QUESTIONS.length;
+
+  /* ---------- state ---------- */
+  var idx = 0;
+  var locked = false;
+  var scores = {};
+
+  /* ---------- elements ---------- */
+  var screens = {
+    intro: document.getElementById("intro"),
+    quiz: document.getElementById("quiz"),
+    result: document.getElementById("result")
+  };
+  var qHolder = document.getElementById("qHolder");
+  var qCount = document.getElementById("qCount");
+  var track = document.getElementById("track");
+  var fill = document.getElementById("fill");
+
+  function showScreen(name) {
+    Object.keys(screens).forEach(function (key) {
+      screens[key].classList.toggle("hidden", key !== name);
+    });
+  }
+
+  function resetScores() {
+    ANIMAL_ORDER.forEach(function (key) { scores[key] = 0; });
+  }
+
+  /* ---------- intro candidates ---------- */
+  function renderCandidates() {
+    var box = document.getElementById("candidates");
+    box.innerHTML = "";
+    ANIMAL_ORDER.forEach(function (key) {
+      var animal = ANIMALS[key];
+      var item = document.createElement("div");
+      item.className = "candidate";
+      item.innerHTML = "<span class='mini " + animal.tone + "'>" + animal.svg + "</span><span>" + animal.name + "</span>";
+      box.appendChild(item);
+    });
+  }
+
+  /* ---------- quiz flow ---------- */
+  function updateProgress(done) {
+    fill.style.width = (done / TOTAL * 100) + "%";
+    track.setAttribute("aria-valuenow", String(done));
+  }
+
+  function renderQuestion(focusIt) {
+    var data = QUESTIONS[idx];
+    locked = false;
+
+    qCount.textContent = "שאלה " + (idx + 1) + " מתוך " + TOTAL;
+
+    var fieldset = document.createElement("fieldset");
+    fieldset.className = "q-card clay-card";
+
+    var legend = document.createElement("legend");
+    legend.id = "qLegend";
+    legend.setAttribute("tabindex", "-1");
+    legend.textContent = data.q;
+    fieldset.appendChild(legend);
+
+    var answersBox = document.createElement("div");
+    answersBox.className = "answers";
+
+    data.answers.forEach(function (answer, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "answer";
+      btn.innerHTML = "<span class='bullet' aria-hidden='true'>" + BULLETS[i] + "</span><span>" + answer.t + "</span>";
+      btn.addEventListener("click", function () { pick(btn, answer.a, answersBox); });
+      answersBox.appendChild(btn);
+    });
+
+    fieldset.appendChild(answersBox);
+    qHolder.innerHTML = "";
+    qHolder.appendChild(fieldset);
+
+    if (focusIt) { legend.focus(); }
+  }
+
+  function pick(btn, animalKey, answersBox) {
+    if (locked) { return; }
+    locked = true;
+    scores[animalKey] += 1;
+    btn.classList.add("picked");
+    answersBox.classList.add("locked");
+
+    idx += 1;
+    updateProgress(idx);
+
+    var delay = REDUCED ? 0 : 480;
+    window.setTimeout(function () {
+      if (idx < TOTAL) {
+        renderQuestion(true);
+      } else {
+        showResult();
+      }
+    }, delay);
+  }
+
+  /* ---------- result ---------- */
+  function winner() {
+    var best = ANIMAL_ORDER[0];
+    ANIMAL_ORDER.forEach(function (key) {
+      if (scores[key] > scores[best]) { best = key; }
+    });
+    return best;
+  }
+
+  function showResult() {
+    var key = winner();
+    var animal = ANIMALS[key];
+    var top = scores[key];
+    var match = Math.min(100, Math.round(50 + (top / TOTAL) * 50));
+
+    document.getElementById("portrait").innerHTML = animal.svg;
+    document.getElementById("portrait").className = "portrait " + animal.tone;
+    document.getElementById("animalName").textContent = animal.name;
+    document.getElementById("animalHeadline").textContent = animal.headline;
+    document.getElementById("matchBadge").textContent = "התאמה של " + match + " אחוז";
+    document.getElementById("animalDesc").textContent = animal.desc;
+
+    var chips = document.getElementById("chips");
+    chips.innerHTML = "";
+    animal.traits.forEach(function (trait) {
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = trait;
+      chips.appendChild(chip);
+    });
+
+    showScreen("result");
+    document.getElementById("animalName").focus();
+
+    if (!REDUCED) {
+      window.setTimeout(confettiBurst, 250);
+    }
+  }
+
+  /* ---------- confetti ---------- */
+  function confettiBurst() {
+    var layer = document.getElementById("confetti");
+    var colors = ["#b9e8d0", "#ffd6ba", "#c2ddf6", "#ffe9a8", "#ddd2f0", "#f5b7c4"];
+    for (var i = 0; i < 34; i++) {
+      var dot = document.createElement("span");
+      dot.style.setProperty("--x", (Math.random() * 100) + "vw");
+      dot.style.setProperty("--s", (8 + Math.random() * 14) + "px");
+      dot.style.setProperty("--c", colors[i % colors.length]);
+      dot.style.setProperty("--dur", (2.6 + Math.random() * 2.2) + "s");
+      dot.style.setProperty("--delay", (Math.random() * 0.9) + "s");
+      dot.style.setProperty("--drift", ((Math.random() * 120) - 60) + "px");
+      layer.appendChild(dot);
+      window.setTimeout(function (el) { return function () { el.remove(); }; }(dot), 6000);
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  document.getElementById("startBtn").addEventListener("click", function () {
+    idx = 0;
+    resetScores();
+    updateProgress(0);
+    showScreen("quiz");
+    renderQuestion(false);
+  });
+
+  document.getElementById("restartBtn").addEventListener("click", function () {
+    idx = 0;
+    resetScores();
+    updateProgress(0);
+    showScreen("quiz");
+    renderQuestion(true);
+  });
+
+  resetScores();
+  renderCandidates();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="סטודיו הסניקרס של BOLT קצב — קונפיגורטור צבעים לנעל ספורט בדיונית, בעיצוב Neubrutalism, בקובץ HTML אחד.">
+<title>סטודיו הסניקרס — BOLT קצב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&family=Rubik+Mono+One&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111111;
+    --yellow:#FFE600;
+    --pink:#FF2E88;
+    --cobalt:#2438FF;
+    --acid:#8CFF00;
+    --paper:#FFFDF2;
+    --bd:4px solid var(--ink);
+  }
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+
+  body{
+    font-family:'Rubik',sans-serif;
+    color:var(--ink);
+    background-color:var(--yellow);
+    background-image:radial-gradient(rgba(17,17,17,.20) 2px, transparent 2.6px);
+    background-size:28px 28px;
+    line-height:1.55;
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    background:var(--ink);
+    color:var(--yellow);
+    padding:30px clamp(16px,4vw,56px);
+    display:flex; align-items:center; gap:clamp(18px,3vw,40px); flex-wrap:wrap;
+  }
+  .logo{
+    background:var(--yellow); color:var(--ink);
+    border:var(--bd); box-shadow:7px 7px 0 var(--pink);
+    padding:12px 20px; transform:rotate(-3deg);
+    text-align:center; line-height:1; flex:none;
+  }
+  .logo .en{ font-family:'Rubik Mono One',monospace; font-size:1.7rem; display:block; }
+  .logo .he{ font-family:'Secular One',sans-serif; font-size:1.2rem; display:block; margin-top:4px; }
+  .masthead h1{
+    font-family:'Secular One',sans-serif;
+    font-size:clamp(2.4rem,6vw,4.2rem);
+    line-height:1.02;
+  }
+  .masthead .tag{ color:#fff; font-size:1.05rem; max-width:56ch; margin-top:6px; }
+
+  /* ---------- ticker ---------- */
+  .ticker{
+    background:var(--pink);
+    border-top:var(--bd); border-bottom:var(--bd);
+    overflow:hidden; padding:9px 0;
+  }
+  .ticker__track{
+    display:flex; width:max-content; direction:ltr;
+    animation:tick 22s linear infinite;
+  }
+  .ticker__track span{
+    font-family:'Secular One',sans-serif;
+    font-size:1.1rem; white-space:nowrap; padding-inline:6px;
+  }
+  @keyframes tick{ to{ transform:translateX(-50%); } }
+
+  /* ---------- layout ---------- */
+  main{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    gap:clamp(22px,3vw,46px);
+    padding:clamp(22px,4vw,56px);
+    max-width:1240px; margin-inline:auto;
+    align-items:start;
+  }
+
+  /* ---------- stage ---------- */
+  .stage-card{
+    background:var(--paper);
+    border:var(--bd);
+    box-shadow:12px 12px 0 var(--ink);
+    transform:rotate(-1.2deg);
+    padding:clamp(14px,2vw,28px);
+    position:sticky; top:24px;
+  }
+  .stage-frame{
+    border:3px dashed rgba(17,17,17,.35);
+    padding:12px;
+    background-image:
+      linear-gradient(rgba(17,17,17,.07) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(17,17,17,.07) 2px, transparent 2px);
+    background-size:32px 32px;
+  }
+  .stage-frame.shaking{ animation:slot .6s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes slot{
+    0%,100%{ transform:translate(0,0) rotate(0); }
+    15%{ transform:translate(-10px,6px) rotate(-2deg); }
+    30%{ transform:translate(8px,-8px) rotate(2.4deg); }
+    45%{ transform:translate(-12px,-4px) rotate(-3deg); }
+    60%{ transform:translate(10px,8px) rotate(2deg); }
+    75%{ transform:translate(-6px,4px) rotate(-1.4deg); }
+    90%{ transform:translate(6px,-4px) rotate(1deg); }
+  }
+  .stage-note{
+    margin-top:12px; font-size:.95rem; font-weight:700;
+    border-top:3px solid var(--ink); padding-top:10px;
+  }
+  .badge{
+    position:absolute; top:-18px; inset-inline-end:-12px;
+    background:var(--cobalt); color:#fff;
+    font-family:'Secular One',sans-serif; font-size:1rem;
+    padding:8px 16px; border:var(--bd); box-shadow:5px 5px 0 var(--ink);
+    transform:rotate(6deg);
+  }
+  .star{
+    position:absolute; bottom:-24px; inset-inline-start:-14px;
+    font-size:3.4rem; line-height:1; transform:rotate(-12deg);
+    color:var(--pink); -webkit-text-stroke:2.5px var(--ink);
+  }
+  svg{ display:block; width:100%; height:auto; }
+
+  /* ---------- controls ---------- */
+  fieldset.part{
+    border:var(--bd); background:#fff;
+    box-shadow:8px 8px 0 var(--ink);
+    padding:14px 18px 20px; margin-bottom:28px;
+  }
+  fieldset.part:nth-of-type(odd){ transform:rotate(-.5deg); }
+  fieldset.part:nth-of-type(even){ transform:rotate(.5deg); }
+  legend{
+    background:var(--ink); color:var(--yellow);
+    font-family:'Secular One',sans-serif; font-size:1.15rem;
+    padding:4px 16px;
+  }
+  .picked{ font-size:.95rem; font-weight:700; margin:4px 0 14px; }
+  .picked span{ background:var(--yellow); border:2px solid var(--ink); padding:1px 8px; }
+
+  .swatches{ display:flex; flex-wrap:wrap; gap:15px; }
+  .swatch{ position:relative; display:inline-block; }
+  .swatch input{
+    appearance:none; -webkit-appearance:none;
+    display:block; width:48px; height:48px;
+    border:3px solid var(--ink);
+    background:var(--c,#fff);
+    cursor:pointer;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .swatch input:hover{ transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--ink); }
+  .swatch input:checked{
+    transform:translate(-3px,-3px);
+    box-shadow:5px 5px 0 var(--ink), inset 0 0 0 4px var(--paper);
+  }
+  .swatch input:focus-visible{ outline:4px dashed var(--ink); outline-offset:3px; }
+  .fee{
+    position:absolute; bottom:-9px; inset-inline-start:-7px;
+    direction:ltr; background:var(--ink); color:var(--yellow);
+    font-size:.72rem; font-weight:900; padding:1px 5px;
+    pointer-events:none;
+  }
+
+  /* ---------- name box ---------- */
+  .name-box{
+    border:var(--bd); background:var(--cobalt); color:#fff;
+    box-shadow:8px 8px 0 var(--ink);
+    padding:16px 18px; margin-bottom:28px;
+  }
+  .name-box label{ font-family:'Secular One',sans-serif; font-size:1.15rem; display:block; }
+  .name-box input{
+    width:100%; margin-top:10px;
+    border:3px solid var(--ink); background:var(--paper); color:var(--ink);
+    font-family:'Rubik',sans-serif; font-weight:700; font-size:1.2rem;
+    padding:10px 14px;
+  }
+  .name-box input:focus-visible{ outline:4px dashed var(--yellow); outline-offset:3px; }
+  .name-box .hint{ font-size:.9rem; margin-top:8px; color:#D6E0FF; }
+
+  /* ---------- price ---------- */
+  .price-card{
+    border:var(--bd); background:var(--pink);
+    box-shadow:8px 8px 0 var(--ink);
+    padding:18px; margin-bottom:28px;
+  }
+  .price-line{
+    display:flex; justify-content:space-between; gap:12px;
+    font-weight:700; padding:6px 0;
+    border-bottom:2px dashed rgba(17,17,17,.45);
+  }
+  .price-total{
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+    margin-top:12px; font-family:'Secular One',sans-serif; font-size:1.3rem;
+  }
+  .price-total .num{
+    font-family:'Rubik Mono One',monospace;
+    font-size:clamp(2rem,4vw,2.8rem); direction:ltr;
+  }
+
+  /* ---------- actions ---------- */
+  .actions{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .btn{
+    border:var(--bd); box-shadow:8px 8px 0 var(--ink);
+    font-family:'Secular One',sans-serif; font-size:1.25rem;
+    padding:16px 10px; cursor:pointer; color:var(--ink);
+    background:var(--acid);
+    transition:transform .08s, box-shadow .08s;
+  }
+  .btn--save{ background:var(--cobalt); color:#fff; }
+  .btn:hover{ transform:translate(-2px,-2px); box-shadow:10px 10px 0 var(--ink); }
+  .btn:active{ transform:translate(5px,5px); box-shadow:2px 2px 0 var(--ink); }
+  .btn:focus-visible{ outline:4px dashed var(--ink); outline-offset:3px; }
+  .btn[disabled]{ opacity:.55; cursor:wait; transform:none; }
+  .kbd-hint{ font-size:.9rem; font-weight:700; margin-top:18px; }
+  #saveMsg{ font-weight:700; margin-top:12px; min-height:1.4em; }
+
+  /* ---------- footer ---------- */
+  footer{
+    background:var(--ink); color:var(--yellow);
+    border-top:var(--bd);
+    margin-top:44px; padding:30px clamp(16px,4vw,56px);
+    display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  }
+  footer p{ font-size:.95rem; }
+  .barcode{
+    width:150px; height:44px; flex:none;
+    border:2px solid var(--yellow);
+    background:repeating-linear-gradient(90deg,
+      var(--yellow) 0 3px, transparent 3px 6px,
+      var(--yellow) 6px 11px, transparent 11px 14px);
+  }
+
+  @media (max-width:920px){
+    main{ grid-template-columns:1fr; }
+    .stage-card{ position:static; transform:rotate(-.6deg); }
+    .actions{ grid-template-columns:1fr; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="logo" aria-hidden="true">
+    <span class="en">BOLT</span>
+    <span class="he">קצב</span>
+  </div>
+  <div>
+    <h1>סטודיו הסניקרס</h1>
+    <p class="tag">כאן צובעים את הזוג הבא שלכם. כל בחירה מתעדכנת מיד על הנעל ועל המחיר.</p>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <span>BOLT קצב ★ מהדורת קיץ ★ צבעי פרימיום חדשים ★ עיצוב אישי לכל זוג ★ BOLT קצב ★ מהדורת קיץ ★ צבעי פרימיום חדשים ★ עיצוב אישי לכל זוג ★&nbsp;</span>
+    <span>BOLT קצב ★ מהדורת קיץ ★ צבעי פרימיום חדשים ★ עיצוב אישי לכל זוג ★ BOLT קצב ★ מהדורת קיץ ★ צבעי פרימיום חדשים ★ עיצוב אישי לכל זוג ★&nbsp;</span>
+  </div>
+</div>
+
+<main>
+
+  <section class="stage-card" aria-label="תצוגת הנעל">
+    <span class="badge">מהדורה 01</span>
+    <div class="stage-frame" id="stageFrame">
+      <svg id="sneakerSvg" viewBox="0 70 700 375" role="img" aria-labelledby="svgTitle">
+        <title id="svgTitle">איור נעל ספורט של BOLT בתצוגת צד</title>
+
+        <!-- hard offset shadow: full silhouette -->
+        <g transform="translate(16,16)" fill="#111111" stroke="#111111" stroke-width="7" stroke-linejoin="round" aria-hidden="true">
+          <rect x="546" y="92" width="44" height="58" rx="18" transform="rotate(8 568 121)"/>
+          <path d="M244 190 C250 150 272 116 312 100 C342 90 364 102 358 126 C350 156 334 172 322 182 Z"/>
+          <path d="M62 302 C68 258 96 234 146 226 C192 218 216 210 238 196 L348 132 C362 118 388 112 404 122 C428 140 460 148 492 142 C524 136 546 124 564 134 C594 148 612 202 622 262 C627 288 626 298 620 308 C480 330 220 328 62 302 Z"/>
+          <path d="M62 300 C130 322 210 332 330 332 C450 332 560 320 604 306 C634 297 648 314 646 338 L646 354 C646 372 630 380 606 380 L96 380 C58 380 34 366 30 342 C27 320 42 305 62 300 Z"/>
+          <rect x="30" y="376" width="622" height="32" rx="16"/>
+        </g>
+
+        <g stroke="#111111" stroke-width="7" stroke-linejoin="round">
+          <!-- heel tab (pokes above the collar) -->
+          <rect class="f-heel" fill="#2438FF" x="546" y="92" width="44" height="58" rx="18" transform="rotate(8 568 121)"/>
+
+          <!-- tongue (behind the upper) -->
+          <path class="f-upper" fill="#FFE600" d="M244 190 C250 150 272 116 312 100 C342 90 364 102 358 126 C350 156 334 172 322 182 Z"/>
+
+          <!-- upper -->
+          <path class="f-upper" fill="#FFE600" d="M62 302 C68 258 96 234 146 226 C192 218 216 210 238 196 L348 132 C362 118 388 112 404 122 C428 140 460 148 492 142 C524 136 546 124 564 134 C594 148 612 202 622 262 C627 288 626 298 620 308 C480 330 220 328 62 302 Z"/>
+
+          <!-- toe cap stitch seam -->
+          <path d="M148 228 C132 258 128 286 138 314" fill="none" stroke-width="4" stroke-dasharray="10 8"/>
+
+          <!-- vent dots on the toe box -->
+          <g fill="#111111" stroke="none">
+            <circle cx="100" cy="278" r="4"/><circle cx="116" cy="262" r="4"/><circle cx="134" cy="250" r="4"/>
+            <circle cx="108" cy="296" r="4"/><circle cx="124" cy="282" r="4"/><circle cx="142" cy="270" r="4"/>
+          </g>
+
+          <!-- heel counter patch -->
+          <path class="f-heel" fill="#2438FF" d="M566 136 C594 150 610 204 620 262 C625 288 624 298 618 306 C598 316 576 320 558 314 C543 268 543 210 561 150 Z"/>
+
+          <!-- lightning-bolt stripe -->
+          <path class="f-stripe" fill="#FF2E88" d="M452 168 L396 250 L438 250 L410 316 L500 226 L452 226 L488 168 Z"/>
+
+          <!-- laces: black outline pass -->
+          <g fill="none" stroke="#111111" stroke-linecap="round">
+            <path stroke-width="20" d="M243 154 L277 212"/>
+            <path stroke-width="20" d="M270 138 L305 196"/>
+            <path stroke-width="20" d="M298 122 L332 180"/>
+            <path stroke-width="20" d="M322 108 L356 166"/>
+            <path stroke-width="16" d="M358 120 C374 140 380 160 372 182"/>
+            <path stroke-width="16" d="M358 120 C348 146 346 168 354 188"/>
+          </g>
+          <!-- laces: color pass -->
+          <g fill="none" stroke-linecap="round">
+            <path class="s-laces" stroke="#111111" stroke-width="12" d="M243 154 L277 212"/>
+            <path class="s-laces" stroke="#111111" stroke-width="12" d="M270 138 L305 196"/>
+            <path class="s-laces" stroke="#111111" stroke-width="12" d="M298 122 L332 180"/>
+            <path class="s-laces" stroke="#111111" stroke-width="12" d="M322 108 L356 166"/>
+            <path class="s-laces" stroke="#111111" stroke-width="9" d="M358 120 C374 140 380 160 372 182"/>
+            <path class="s-laces" stroke="#111111" stroke-width="9" d="M358 120 C348 146 346 168 354 188"/>
+          </g>
+          <circle class="f-laces" fill="#111111" cx="358" cy="118" r="11"/>
+
+          <!-- midsole -->
+          <path class="f-sole" fill="#FFFFFF" d="M62 300 C130 322 210 332 330 332 C450 332 560 320 604 306 C634 297 648 314 646 338 L646 354 C646 372 630 380 606 380 L96 380 C58 380 34 366 30 342 C27 320 42 305 62 300 Z"/>
+
+          <!-- outsole -->
+          <rect x="30" y="376" width="622" height="32" rx="16" fill="#111111"/>
+
+          <!-- the shoe name, printed on the midsole -->
+          <text id="nameOnShoe" x="330" y="366" text-anchor="middle" stroke="none" fill="#111111"
+                font-family="Secular One, Arial, sans-serif" font-size="30" letter-spacing="1">BOLT</text>
+        </g>
+      </svg>
+    </div>
+    <p class="stage-note">האיור מתעדכן בזמן אמת. מה שרואים כאן הוא בדיוק מה שיירד בקובץ.</p>
+    <span class="star" aria-hidden="true">★</span>
+  </section>
+
+  <section aria-label="בחירת צבעים ומחיר">
+    <h2 class="sr-only">עיצוב הנעל</h2>
+    <form id="cfg">
+
+      <fieldset class="part">
+        <legend>01 · גוף הנעל</legend>
+        <p class="picked">נבחר: <span data-picked="upper"></span></p>
+        <div class="swatches" data-part="upper"></div>
+      </fieldset>
+
+      <fieldset class="part">
+        <legend>02 · סוליה</legend>
+        <p class="picked">נבחר: <span data-picked="sole"></span></p>
+        <div class="swatches" data-part="sole"></div>
+      </fieldset>
+
+      <fieldset class="part">
+        <legend>03 · שרוכים</legend>
+        <p class="picked">נבחר: <span data-picked="laces"></span></p>
+        <div class="swatches" data-part="laces"></div>
+      </fieldset>
+
+      <fieldset class="part">
+        <legend>04 · פס הברק</legend>
+        <p class="picked">נבחר: <span data-picked="stripe"></span></p>
+        <div class="swatches" data-part="stripe"></div>
+      </fieldset>
+
+      <fieldset class="part">
+        <legend>05 · לשונית עקב</legend>
+        <p class="picked">נבחר: <span data-picked="heel"></span></p>
+        <div class="swatches" data-part="heel"></div>
+      </fieldset>
+
+      <div class="name-box">
+        <label for="shoeNameInput">שם על הנעל</label>
+        <input id="shoeNameInput" type="text" maxlength="12" autocomplete="off"
+               placeholder="למשל: רותם">
+        <p class="hint">השם מודפס על הסוליה, עד 12 תווים.</p>
+      </div>
+
+      <div class="price-card">
+        <h3 class="sr-only">מחיר</h3>
+        <p class="price-line"><span>מחיר בסיס</span><b>349 ₪</b></p>
+        <p class="price-line"><span>תוספות פרימיום</span><b id="feesOut">0 ₪</b></p>
+        <p class="price-total" aria-live="polite">
+          <span>סך הכול לתשלום</span>
+          <span><span class="num" id="totalOut">349</span> ₪</span>
+        </p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--mix" id="btnMix">ערבוב אקראי</button>
+        <button type="button" class="btn btn--save" id="btnSave">שמירת העיצוב</button>
+      </div>
+      <p id="saveMsg" role="status"></p>
+      <p class="kbd-hint">אפשר לבחור צבעים גם במקלדת: מקש Tab מגיע לקבוצה, וחיצי המקלדת עוברים בין הצבעים.</p>
+
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  <div>
+    <p>BOLT קצב הוא מותג בדיוני שנוצר לצורכי לימוד. גם המחירים בדיוניים.</p>
+    <p>העמוד כולו קובץ HTML אחד: העיצוב, האיור והלוגיקה נמצאים בפנים.</p>
+  </div>
+  <div class="barcode" aria-hidden="true"></div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var BASE = 349;
+  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var COLORS = [
+    { c:'#FFFFFF', n:'לבן',          f:0  },
+    { c:'#111111', n:'שחור פחם',     f:0  },
+    { c:'#FFE600', n:'צהוב חשמלי',   f:0  },
+    { c:'#FF2E88', n:'ורוד לוהט',    f:15 },
+    { c:'#2438FF', n:'כחול קובלט',   f:15 },
+    { c:'#FF6B00', n:'כתום אש',      f:15 },
+    { c:'#8CFF00', n:'ירוק חומצה',   f:25 },
+    { c:'#00E5FF', n:'טורקיז זוהר',  f:25 }
+  ];
+  var PARTS = [
+    { id:'upper',  def:'#FFE600' },
+    { id:'sole',   def:'#FFFFFF' },
+    { id:'laces',  def:'#111111' },
+    { id:'stripe', def:'#FF2E88' },
+    { id:'heel',   def:'#2438FF' }
+  ];
+  var NAME_BY_COLOR = {};
+  COLORS.forEach(function(col){ NAME_BY_COLOR[col.c] = col.n; });
+
+  var form      = document.getElementById('cfg');
+  var stage     = document.getElementById('stageFrame');
+  var nameText  = document.getElementById('nameOnShoe');
+  var nameInput = document.getElementById('shoeNameInput');
+  var totalOut  = document.getElementById('totalOut');
+  var feesOut   = document.getElementById('feesOut');
+  var btnMix    = document.getElementById('btnMix');
+  var btnSave   = document.getElementById('btnSave');
+  var saveMsg   = document.getElementById('saveMsg');
+
+  /* ---- build the swatches ---- */
+  PARTS.forEach(function(p){
+    var wrap = document.querySelector('.swatches[data-part="' + p.id + '"]');
+    COLORS.forEach(function(col){
+      var label = document.createElement('label');
+      label.className = 'swatch';
+      label.title = col.n;
+
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'part-' + p.id;
+      input.value = col.c;
+      input.dataset.fee = col.f;
+      input.setAttribute('aria-label', col.n + (col.f ? ', תוספת ' + col.f + ' שקלים' : ''));
+      input.style.setProperty('--c', col.c);
+      if (col.c === p.def) { input.checked = true; }
+      label.appendChild(input);
+
+      if (col.f) {
+        var fee = document.createElement('span');
+        fee.className = 'fee';
+        fee.textContent = '+' + col.f;
+        label.appendChild(fee);
+      }
+      wrap.appendChild(label);
+    });
+  });
+
+  /* ---- color plumbing ---- */
+  function isDark(hex){
+    var r = parseInt(hex.slice(1,3),16),
+        g = parseInt(hex.slice(3,5),16),
+        b = parseInt(hex.slice(5,7),16);
+    return (0.299*r + 0.587*g + 0.114*b) < 150;
+  }
+
+  function apply(partId, color){
+    document.querySelectorAll('.f-' + partId).forEach(function(el){ el.setAttribute('fill', color); });
+    document.querySelectorAll('.s-' + partId).forEach(function(el){ el.setAttribute('stroke', color); });
+    if (partId === 'sole') {
+      nameText.setAttribute('fill', isDark(color) ? '#FFFDF2' : '#111111');
+    }
+  }
+
+  function setPicked(partId, color){
+    document.querySelector('[data-picked="' + partId + '"]').textContent = NAME_BY_COLOR[color];
+  }
+
+  function checkedInput(partId){
+    return document.querySelector('input[name="part-' + partId + '"]:checked');
+  }
+
+  function updatePrice(){
+    var fees = 0;
+    PARTS.forEach(function(p){
+      var r = checkedInput(p.id);
+      if (r) { fees += Number(r.dataset.fee); }
+    });
+    feesOut.textContent = fees + ' ₪';
+    totalOut.textContent = BASE + fees;
+  }
+
+  form.addEventListener('submit', function(e){ e.preventDefault(); });
+  form.addEventListener('change', function(e){
+    if (e.target.matches('input[type="radio"]')) {
+      var partId = e.target.name.replace('part-', '');
+      apply(partId, e.target.value);
+      setPicked(partId, e.target.value);
+      updatePrice();
+    }
+  });
+
+  /* ---- name on the shoe ---- */
+  nameInput.addEventListener('input', function(){
+    var v = nameInput.value.trim().slice(0, 12);
+    nameText.textContent = v || 'BOLT';
+  });
+
+  /* ---- random colorway with slot-machine shake ---- */
+  function pickRandomSet(){
+    var set = {};
+    PARTS.forEach(function(p){
+      set[p.id] = COLORS[Math.floor(Math.random() * COLORS.length)].c;
+    });
+    return set;
+  }
+
+  function commit(set){
+    PARTS.forEach(function(p){
+      var input = document.querySelector('input[name="part-' + p.id + '"][value="' + set[p.id] + '"]');
+      if (input) { input.checked = true; }
+      apply(p.id, set[p.id]);
+      setPicked(p.id, set[p.id]);
+    });
+    updatePrice();
+  }
+
+  var busy = false;
+  btnMix.addEventListener('click', function(){
+    if (busy) { return; }
+    saveMsg.textContent = '';
+
+    if (REDUCED) { commit(pickRandomSet()); return; }
+
+    busy = true;
+    btnMix.disabled = true;
+    stage.classList.add('shaking');
+
+    var spins = 0;
+    var iv = setInterval(function(){
+      spins++;
+      var s = pickRandomSet();
+      PARTS.forEach(function(p){ apply(p.id, s[p.id]); });
+      if (spins >= 8) {
+        clearInterval(iv);
+        commit(pickRandomSet());
+      }
+    }, 65);
+
+    var finished = false;
+    function done(){
+      if (finished) { return; }
+      finished = true;
+      stage.classList.remove('shaking');
+      btnMix.disabled = false;
+      busy = false;
+    }
+    stage.addEventListener('animationend', done, { once:true });
+    setTimeout(done, 900); /* safety net */
+  });
+
+  /* ---- download the customized SVG (Blob URL) ---- */
+  btnSave.addEventListener('click', function(){
+    var svg = document.getElementById('sneakerSvg');
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '1400');
+    clone.setAttribute('height', '750');
+
+    var src  = new XMLSerializer().serializeToString(clone);
+    var blob = new Blob([src], { type:'image/svg+xml;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+
+    var nm = nameInput.value.trim().replace(/\s+/g, '-');
+    var fileName = nm ? 'bolt-' + nm + '.svg' : 'bolt-sneaker.svg';
+
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+
+    saveMsg.textContent = 'הקובץ ' + fileName + ' נשמר בתיקיית ההורדות.';
+  });
+
+  /* ---- init ---- */
+  PARTS.forEach(function(p){
+    apply(p.id, p.def);
+    setPicked(p.id, p.def);
+  });
+  updatePrice();
+})();
+</script>
+</body>
+</html>

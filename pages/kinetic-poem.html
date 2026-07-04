@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="מילים בתנועה — שיר אינטראקטיבי שהאותיות שלו חיות. טיפוגרפיה קינטית בשחור־לבן.">
+<meta name="theme-color" content="#000000">
+<title>מילים בתנועה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Ctext x='50' y='74' font-size='72' font-family='sans-serif' font-weight='900' fill='%23fff' text-anchor='middle'%3E%D7%9E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@100;300;900&family=Rubik:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --ink: #ffffff;
+    --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Rubik', sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    position: fixed;
+    inset: 0;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+
+  ::selection { background: #fff; color: #000; }
+
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 6px;
+  }
+
+  /* ---------- skip link ---------- */
+  .skip {
+    position: fixed;
+    top: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 60;
+    background: #fff;
+    color: #000;
+    padding: 0.6rem 1.3rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transform: translateY(-260%);
+    transition: transform 0.25s var(--ease);
+  }
+  .skip:focus { transform: none; }
+
+  /* ---------- the stage ---------- */
+  #stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 10;
+    cursor: crosshair;
+  }
+
+  /* the live, animated poem — visible only when motion is allowed + JS runs */
+  #kinetic {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+
+  .js.motion #kinetic { display: block; }
+
+  /* a stanza = a stack of lines, each line a row of per-letter glyphs */
+  .stanza {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.1em, 1.4vh, 0.3em);
+    padding: 8vmin 6vmin;
+    will-change: contents;
+  }
+  .stanza.live { display: flex; }
+
+  .kline {
+    display: flex;
+    flex-direction: row-reverse; /* RTL: first glyph on the right */
+    justify-content: center;
+    align-items: baseline;
+    white-space: nowrap;
+    line-height: 0.9;
+  }
+
+  .glyph {
+    display: inline-block;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 0.82;
+    /* transform is driven entirely by JS — GPU only */
+    will-change: transform;
+    transform: translate3d(0,0,0);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .glyph.space { width: 0.32em; }
+
+  /* the big first line of each stanza carries the physics; scale differs per line rank */
+  .kline--lead .glyph { font-size: clamp(3.4rem, 15vw, 15rem); }
+  .kline--sub  .glyph { font-size: clamp(1.5rem, 6.2vw, 5.2rem); font-weight: 300; }
+  .kline--tail .glyph { font-size: clamp(1.1rem, 4.3vw, 3.4rem); font-weight: 300; color: #fff; }
+
+  /* shatter canvas sits above the letters during a transition */
+  #shatter {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    display: block;
+  }
+
+  /* ---------- static, accessible poem (reduced-motion / no-JS ground truth) ---------- */
+  #poem {
+    position: relative;
+    z-index: 10;
+    max-width: min(72ch, 92vw);
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: clamp(4rem, 12vh, 9rem) clamp(1.5rem, 6vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.2rem, 8vh, 6rem);
+    scrollbar-width: thin;
+    scrollbar-color: #fff #000;
+  }
+  /* With motion on, the kinetic layer is the visible experience, but the real
+     poem stays in the accessibility tree for screen readers (visually hidden,
+     not display:none). It also holds keyboard focus for the skip link. */
+  .js.motion #poem {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    gap: 0;
+  }
+  /* but when the skip link sends focus into it, bring it back fully */
+  .js.motion #poem:focus-within {
+    position: relative;
+    width: auto;
+    height: auto;
+    max-height: 100vh;
+    padding: clamp(4rem, 12vh, 9rem) clamp(1.5rem, 6vw, 4rem);
+    margin: 0;
+    overflow-y: auto;
+    clip: auto;
+    clip-path: none;
+    white-space: normal;
+    gap: clamp(3.2rem, 8vh, 6rem);
+    z-index: 50;
+    background: #000;
+  }
+
+  #poem h1 {
+    margin: 0 0 1.2rem;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 12vw, 8rem);
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  #poem .lede {
+    margin: 0;
+    font-weight: 300;
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+    line-height: 1.6;
+    color: #fff;
+    opacity: 0.72;
+    max-width: 46ch;
+  }
+  #poem .stz {
+    margin: 0;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: clamp(1.6rem, 4vh, 2.6rem);
+  }
+  #poem .stz p {
+    margin: 0;
+    font-family: 'Heebo', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.1rem, 7vw, 4.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  #poem .stz .flow {
+    margin: 0.9rem 0 0;
+    font-weight: 300;
+    font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+    line-height: 1.5;
+    color: #fff;
+    opacity: 0.78;
+  }
+  #poem .stz .idx {
+    display: block;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 500;
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    opacity: 0.5;
+    margin-bottom: 0.9rem;
+  }
+  #poem footer {
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: 2rem;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    opacity: 0.55;
+    font-weight: 300;
+  }
+
+  /* ---------- chrome: counter, hint, progress rail ---------- */
+  .chrome {
+    position: fixed;
+    z-index: 40;
+    font-family: 'Rubik', sans-serif;
+    pointer-events: none;
+  }
+  .js.motion .chrome { display: block; }
+
+  /* only show live chrome in the kinetic view */
+  #counter, #hint, #rail, #verb { display: none; }
+  .js.motion #counter,
+  .js.motion #hint,
+  .js.motion #rail,
+  .js.motion #verb { display: block; }
+
+  #counter {
+    top: 1.4rem;
+    inset-inline-end: 1.6rem;
+    font-weight: 500;
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+  #counter .of { opacity: 0.45; }
+
+  #verb {
+    top: 1.4rem;
+    inset-inline-start: 1.6rem;
+    font-weight: 300;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    opacity: 0.62;
+    max-width: 60vw;
+  }
+
+  #hint {
+    bottom: 1.5rem;
+    inset-inline: 0;
+    text-align: center;
+    font-weight: 300;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+    opacity: 0.55;
+    transition: opacity 0.6s var(--ease);
+  }
+  .started #hint { opacity: 0; }
+
+  /* vertical progress-dot rail on the left edge */
+  #rail {
+    top: 50%;
+    inset-inline-start: 1.5rem;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 0.85rem;
+    pointer-events: auto;
+  }
+  .js.motion #rail { display: flex; }
+  #rail button {
+    -webkit-appearance: none;
+    appearance: none;
+    border: 0;
+    padding: 0.4rem;
+    margin: -0.4rem;
+    background: transparent;
+    cursor: pointer;
+    display: block;
+  }
+  #rail .dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.55);
+    transition: box-shadow 0.4s var(--ease), background 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+  #rail button[aria-current="true"] .dot {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px #fff;
+    transform: scale(1.35);
+  }
+  #rail button:hover .dot { box-shadow: inset 0 0 0 1.5px #fff; }
+
+  /* the whole stage fades while a shatter is in flight so only particles show */
+  #kinetic.shattering .stanza.live { opacity: 0; }
+  .stanza.live { transition: opacity 0.18s linear; }
+
+  @media (max-width: 600px) {
+    #verb { display: none !important; }
+    #rail { inset-inline-start: 0.9rem; }
+    #hint { font-size: 0.72rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skip { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#poem">דילוג אל השיר</a>
+
+<!-- ============================================================
+     ACCESSIBLE GROUND TRUTH
+     The full poem as real, readable text. Screen readers and the
+     reduced-motion / no-JS experience read exactly this. The kinetic
+     layer is layered on top only when motion is allowed.
+     ============================================================ -->
+<main id="poem" tabindex="-1">
+  <h1>מילים בתנועה</h1>
+  <p class="lede">שיר קצר על מילים, על תנועה ועל שקט. הזיזו את הסמן, גללו בין הבתים, ולחצו כדי לפרק מילה ולהרכיב את השורה הבאה.</p>
+
+  <section class="stz" aria-label="בית ראשון">
+    <span class="idx">בית ראשון</span>
+    <p>מילה בורחת מן היד<br>כשמנסים לגעת בה מהר.</p>
+    <p class="flow">ככל שאתה קרב אליה, כך היא נסה, ומשאירה אחריה רק את מקומה הריק באוויר.</p>
+  </section>
+
+  <section class="stz" aria-label="בית שני">
+    <span class="idx">בית שני</span>
+    <p>ויש מילים שנאספות אל כף היד<br>כמו נמשכות אל חום.</p>
+    <p class="flow">הן מתקבצות, נצמדות זו לזו, ומכל האותיות הפזורות נבנה שוב שם אחד שלם.</p>
+  </section>
+
+  <section class="stz" aria-label="בית שלישי">
+    <span class="idx">בית שלישי</span>
+    <p>יש מילים תלויות על חוט דק<br>מתנדנדות עם כל מבט.</p>
+    <p class="flow">הן נעות לאט אחרי היד, מטוטלות שקטות של אותיות, ואינן נופלות לעולם.</p>
+  </section>
+
+  <section class="stz" aria-label="בית רביעי">
+    <span class="idx">בית רביעי</span>
+    <p>ובסוף מגיע השקט<br>והאותיות חוזרות הביתה.</p>
+    <p class="flow">אחרי כל התנועה, אחרי הבריחה והנדנוד, כל אות מוצאת את מקומה, ונחה.</p>
+  </section>
+
+  <footer>
+    <p>מילים בתנועה — עמוד הדגמה של טיפוגרפיה קינטית. השיר מקורי ונכתב במיוחד עבור העמוד. עמוד זה נבנה לצורכי הדגמה בלבד.</p>
+  </footer>
+</main>
+
+<!-- ============================================================
+     KINETIC LAYER — built by JS, shown only with motion + JS.
+     ============================================================ -->
+<div id="kinetic" aria-hidden="true">
+  <canvas id="shatter"></canvas>
+</div>
+
+<div id="stage" aria-hidden="true"></div>
+
+<nav class="chrome" id="rail" aria-label="ניווט בין הבתים"></nav>
+<div class="chrome" id="verb" aria-hidden="true"></div>
+<div class="chrome" id="counter" aria-hidden="true"></div>
+<div class="chrome" id="hint" aria-hidden="true">גללו או לחצו · האותיות חיות</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) {
+    // leave the static #poem in place; do nothing kinetic.
+    return;
+  }
+  root.classList.add('motion');
+
+  // ---------- the poem, as data. Each stanza has a physics mode ----------
+  // lead = the giant word/line that carries the physics.
+  // sub / tail = smaller supporting lines.
+  var STANZAS = [
+    {
+      mode: 'flee',   verb: 'האותיות בורחות מן הסמן',
+      lead: 'בורחת',
+      sub:  'מילה בורחת מן היד',
+      tail: 'כשמנסים לגעת בה מהר'
+    },
+    {
+      mode: 'gather', verb: 'האותיות נמשכות אל הסמן',
+      lead: 'נאספות',
+      sub:  'מילים שנאספות אל כף היד',
+      tail: 'כמו נמשכות אל חום'
+    },
+    {
+      mode: 'pendulum', verb: 'האותיות מתנדנדות אחרי הסמן',
+      lead: 'תלויות',
+      sub:  'מילים על חוט דק',
+      tail: 'מתנדנדות עם כל מבט'
+    },
+    {
+      mode: 'scatter', verb: 'האותיות מתפזרות וחוזרות הביתה',
+      lead: 'השקט',
+      sub:  'האותיות חוזרות הביתה',
+      tail: 'כל אות מוצאת את מקומה, ונחה'
+    }
+  ];
+
+  var kinetic  = document.getElementById('kinetic');
+  var stageEl  = document.getElementById('stage');
+  var railEl   = document.getElementById('rail');
+  var verbEl   = document.getElementById('verb');
+  var counterEl= document.getElementById('counter');
+  var canvas   = document.getElementById('shatter');
+  var ctx      = canvas.getContext('2d');
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+
+  function sizeCanvas() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width  = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  sizeCanvas();
+
+  // ---------- build the DOM for every stanza ----------
+  var stanzaEls = [];   // one .stanza per entry
+  var glyphData = [];   // per stanza: array of {el, home:{x,y}, cur:{x,y}, vel, rank, ...}
+
+  function buildStanza(data) {
+    var wrap = document.createElement('div');
+    wrap.className = 'stanza';
+
+    function makeLine(text, rank) {
+      var line = document.createElement('div');
+      line.className = 'kline kline--' + rank;
+      // logical order; row-reverse in CSS puts first char on the right (RTL)
+      for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        var g = document.createElement('span');
+        if (ch === ' ') {
+          g.className = 'glyph space';
+          g.setAttribute('aria-hidden', 'true');
+        } else {
+          g.className = 'glyph';
+          g.textContent = ch;
+        }
+        g.dataset.rank = rank;
+        line.appendChild(g);
+      }
+      return line;
+    }
+
+    wrap.appendChild(makeLine(data.lead, 'lead'));
+    wrap.appendChild(makeLine(data.sub,  'sub'));
+    wrap.appendChild(makeLine(data.tail, 'tail'));
+    stageEl.appendChild(wrap);
+    return wrap;
+  }
+
+  STANZAS.forEach(function (d) { stanzaEls.push(buildStanza(d)); });
+
+  // ---------- measure each glyph's home position (viewport coords, center) ----------
+  function measureStanza(idx) {
+    var wrap = stanzaEls[idx];
+    var wasLive = wrap.classList.contains('live');
+    // must be displayed to measure
+    wrap.style.visibility = 'hidden';
+    wrap.classList.add('live');
+
+    var arr = [];
+    var glyphs = wrap.querySelectorAll('.glyph');
+    for (var i = 0; i < glyphs.length; i++) {
+      var el = glyphs[i];
+      if (el.classList.contains('space')) continue;
+      var r = el.getBoundingClientRect();
+      arr.push({
+        el: el,
+        rank: el.dataset.rank,
+        homeX: r.left + r.width / 2,
+        homeY: r.top + r.height / 2,
+        w: r.width, h: r.height,
+        x: 0, y: 0,        // current offset from home
+        vx: 0, vy: 0,      // velocity
+        ang: 0, angV: 0,   // pendulum angle
+        seed: Math.random() * Math.PI * 2
+      });
+    }
+    if (!wasLive) wrap.classList.remove('live');
+    wrap.style.visibility = '';
+    glyphData[idx] = arr;
+  }
+
+  // ---------- pointer tracking ----------
+  var ptr = { x: W / 2, y: H / 2, px: W / 2, py: H / 2, vx: 0, vy: 0, active: false };
+
+  function onMove(cx, cy) {
+    ptr.vx = cx - ptr.x;
+    ptr.vy = cy - ptr.y;
+    ptr.x = cx; ptr.y = cy;
+    ptr.active = true;
+  }
+  window.addEventListener('mousemove', function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchstart', function (e) {
+    if (e.touches[0]) { ptr.x = ptr.px = e.touches[0].clientX; ptr.y = ptr.py = e.touches[0].clientY; }
+  }, { passive: true });
+
+  // ---------- physics per mode ----------
+  function stepGlyph(g, mode, dt) {
+    var dx = (g.homeX + g.x) - ptr.x;
+    var dy = (g.homeY + g.y) - ptr.y;
+    var dist2 = dx * dx + dy * dy;
+    var dist = Math.sqrt(dist2) || 0.0001;
+
+    if (mode === 'flee') {
+      // pushed away when the cursor is near; springs home otherwise
+      var R = 190;
+      if (dist < R) {
+        var force = (1 - dist / R) * 6.5;
+        g.vx += (dx / dist) * force;
+        g.vy += (dy / dist) * force;
+      }
+      g.vx += -g.x * 0.045;
+      g.vy += -g.y * 0.045;
+      g.vx *= 0.86; g.vy *= 0.86;
+      g.x += g.vx; g.y += g.vy;
+      applyT(g, g.x, g.y, 0, 1);
+
+    } else if (mode === 'gather') {
+      // pulled toward the cursor, cluster, then ease home when cursor is far
+      var R2 = 460;
+      if (dist < R2) {
+        var pull = (1 - dist / R2) * 0.9;
+        g.vx += (-dx / dist) * pull * 5.5;
+        g.vy += (-dy / dist) * pull * 5.5;
+      }
+      // gentle spring home keeps it readable at rest
+      g.vx += -g.x * 0.018;
+      g.vy += -g.y * 0.018;
+      g.vx *= 0.9; g.vy *= 0.9;
+      g.x += g.vx; g.y += g.vy;
+      var sc = 1 + Math.max(0, (R2 - dist)) / R2 * 0.12;
+      applyT(g, g.x, g.y, 0, sc);
+
+    } else if (mode === 'pendulum') {
+      // each glyph hangs from its top; target angle leans toward the cursor
+      var target = Math.atan2(ptr.x - g.homeX, Math.max(40, g.homeY + 220 - ptr.y)) * 0.9;
+      // clamp so it swings, not spins
+      if (target > 1.1) target = 1.1; if (target < -1.1) target = -1.1;
+      g.angV += (target - g.ang) * 0.014;
+      g.angV *= 0.94;
+      g.ang += g.angV;
+      // convert hanging angle to an offset + rotation about the baseline top
+      var L = g.h * 0.55;
+      var ox = Math.sin(g.ang) * L;
+      var oy = (1 - Math.cos(g.ang)) * L;
+      g.el.style.transformOrigin = '50% 0%';
+      applyT(g, ox, oy, g.ang * 34, 1);
+
+    } else if (mode === 'scatter') {
+      // pointer velocity kicks the letters; they slowly drift home + settle
+      var speed = Math.abs(ptr.vx) + Math.abs(ptr.vy);
+      var R3 = 240;
+      if (dist < R3 && speed > 2) {
+        var kick = (1 - dist / R3) * speed * 0.14;
+        g.vx += (dx / dist) * kick + ptr.vx * 0.05;
+        g.vy += (dy / dist) * kick + ptr.vy * 0.05;
+        g.angV += (Math.random() - 0.5) * speed * 0.02;
+      }
+      g.vx += -g.x * 0.012;    // slow drift home
+      g.vy += -g.y * 0.012;
+      g.angV += -g.ang * 0.02;
+      g.vx *= 0.93; g.vy *= 0.93;
+      g.angV *= 0.92;
+      g.x += g.vx; g.y += g.vy; g.ang += g.angV;
+      g.el.style.transformOrigin = '50% 50%';
+      applyT(g, g.x, g.y, g.ang * 40, 1);
+    }
+  }
+
+  function applyT(g, x, y, rot, scale) {
+    var t = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+    if (rot) t += ' rotate(' + rot.toFixed(2) + 'deg)';
+    if (scale && scale !== 1) t += ' scale(' + scale.toFixed(3) + ')';
+    g.el.style.transform = t;
+  }
+
+  // ---------- main loop ----------
+  var current = 0;
+  var running = true;
+  var lastPtr = { x: 0, y: 0 };
+
+  function loop() {
+    if (!running) { requestAnimationFrame(loop); return; }
+    // decay pointer velocity so scatter calms when the mouse stops
+    if (ptr.x === lastPtr.x && ptr.y === lastPtr.y) { ptr.vx *= 0.6; ptr.vy *= 0.6; }
+    lastPtr.x = ptr.x; lastPtr.y = ptr.y;
+
+    if (!shatterActive) {
+      var arr = glyphData[current];
+      var mode = STANZAS[current].mode;
+      if (arr) {
+        for (var i = 0; i < arr.length; i++) stepGlyph(arr[i], mode, 1);
+      }
+    } else {
+      tickShatter();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- stanza switching ----------
+  function showStanza(idx, skipMeasure) {
+    stanzaEls.forEach(function (el, i) {
+      el.classList.toggle('live', i === idx);
+    });
+    if (!glyphData[idx] || !skipMeasure) measureStanza(idx);
+    // reset offsets
+    var arr = glyphData[idx];
+    if (arr) arr.forEach(function (g) { g.x = g.y = g.vx = g.vy = g.ang = g.angV = 0; applyT(g, 0, 0, 0, 1); });
+    current = idx;
+    updateChrome();
+  }
+
+  function updateChrome() {
+    verbEl.textContent = STANZAS[current].verb;
+    counterEl.innerHTML = String(current + 1).padStart(2, '0') +
+      ' <span class="of">/ ' + String(STANZAS.length).padStart(2, '0') + '</span>';
+    var btns = railEl.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-current', i === current ? 'true' : 'false');
+    }
+  }
+
+  // ---------- SHATTER + REASSEMBLE ----------
+  // On click: sample every live glyph into hundreds of particles that explode
+  // outward, then re-target the particles onto the NEXT stanza's glyph shapes
+  // and let them fly into place — a particle-to-type transition.
+  var shatterActive = false;
+  var particles = [];
+  var shatterPhase = 'explode'; // 'explode' -> 'reassemble'
+  var shatterT = 0;
+  var pendingNext = 0;
+
+  var GLYPH_FONT = '900 1px Heebo, sans-serif';
+
+  // Rasterize a string of glyphs into particle sample points using an offscreen canvas.
+  // Returns array of {x,y} viewport points that trace the letters.
+  function sampleLineToPoints(text, fontPx, centerX, topY, weight) {
+    var off = document.createElement('canvas');
+    var pad = 6;
+    var octx = off.getContext('2d');
+    octx.font = weight + ' ' + fontPx + 'px Heebo, sans-serif';
+    octx.direction = 'rtl';
+    var metrics = octx.measureText(text);
+    var w = Math.ceil(metrics.width) + pad * 2;
+    var h = Math.ceil(fontPx * 1.4) + pad * 2;
+    off.width = w; off.height = h;
+    octx.font = weight + ' ' + fontPx + 'px Heebo, sans-serif';
+    octx.direction = 'rtl';
+    octx.textBaseline = 'middle';
+    octx.textAlign = 'center';
+    octx.fillStyle = '#fff';
+    octx.fillText(text, w / 2, h / 2);
+
+    var img;
+    try { img = octx.getImageData(0, 0, w, h).data; }
+    catch (e) { return []; }
+
+    var pts = [];
+    // step controls density; smaller = more particles
+    var step = fontPx > 120 ? 5 : (fontPx > 60 ? 4 : 3);
+    for (var y = 0; y < h; y += step) {
+      for (var x = 0; x < w; x += step) {
+        var a = img[(y * w + x) * 4 + 3];
+        if (a > 128) {
+          pts.push({
+            x: centerX + (x - w / 2),
+            y: topY + (y - h / 2)
+          });
+        }
+      }
+    }
+    return pts;
+  }
+
+  // Build the full particle target set for a stanza (all three lines), in viewport coords.
+  function buildTargets(idx) {
+    var wrap = stanzaEls[idx];
+    var wasLive = wrap.classList.contains('live');
+    wrap.style.visibility = 'hidden';
+    wrap.classList.add('live');
+
+    var lines = wrap.querySelectorAll('.kline');
+    var targets = [];
+    for (var li = 0; li < lines.length; li++) {
+      var line = lines[li];
+      var glyphs = line.querySelectorAll('.glyph:not(.space)');
+      if (!glyphs.length) continue;
+      // reconstruct the line text in logical order
+      var text = '';
+      for (var gi = 0; gi < glyphs.length; gi++) text += glyphs[gi].textContent;
+      var r = line.getBoundingClientRect();
+      var fs = parseFloat(getComputedStyle(glyphs[0]).fontSize);
+      var weight = getComputedStyle(glyphs[0]).fontWeight;
+      var pts = sampleLineToPoints(text, fs, r.left + r.width / 2, r.top + r.height / 2, weight);
+      targets = targets.concat(pts);
+    }
+    if (!wasLive) wrap.classList.remove('live');
+    wrap.style.visibility = '';
+    return targets;
+  }
+
+  function startShatter(nextIdx) {
+    if (shatterActive) return;
+    // source points = current stanza rasterized
+    var srcPts = buildTargets(current);
+    if (!srcPts.length) { showStanza(nextIdx); return; }
+
+    // seed particles from source points (cap for perf)
+    var MAX = 900;
+    if (srcPts.length > MAX) {
+      // thin out
+      var thinned = [];
+      var stride = srcPts.length / MAX;
+      for (var s = 0; s < MAX; s++) thinned.push(srcPts[Math.floor(s * stride)]);
+      srcPts = thinned;
+    }
+
+    particles = srcPts.map(function (p) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 4 + Math.random() * 11;
+      return {
+        x: p.x, y: p.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        size: 2 + Math.random() * 2.5,
+        tx: 0, ty: 0,          // target (filled in for reassemble)
+        rot: Math.random() * Math.PI,
+        rotV: (Math.random() - 0.5) * 0.4
+      };
+    });
+
+    // hide live glyphs; particles carry the visual now
+    kinetic.classList.add('shattering');
+
+    shatterActive = true;
+    shatterPhase = 'explode';
+    shatterT = 0;
+    pendingNext = nextIdx;
+
+    // precompute the next stanza's targets
+    var tgt = buildTargets(nextIdx);
+    // switch the live stanza underneath (still hidden) so it's ready to reveal
+    stanzaEls.forEach(function (el, i) { el.classList.toggle('live', i === nextIdx); });
+    // reset the newly-live glyphs to home
+    if (glyphData[nextIdx]) glyphData[nextIdx].forEach(function (g) {
+      g.x = g.y = g.vx = g.vy = g.ang = g.angV = 0;
+    });
+
+    // assign each particle a target; recycle if counts differ
+    for (var i = 0; i < particles.length; i++) {
+      particles[i].tref = tgt.length ? tgt[i % tgt.length] : { x: particles[i].x, y: particles[i].y };
+    }
+    // store next chrome
+    pendingNext = nextIdx;
+  }
+
+  function tickShatter() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+
+    shatterT++;
+
+    if (shatterPhase === 'explode') {
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vx *= 0.94; p.vy *= 0.94;
+        p.vy += 0.12; // slight gravity
+        p.rot += p.rotV;
+        drawParticle(p);
+      }
+      if (shatterT > 26) { shatterPhase = 'reassemble'; shatterT = 0; }
+
+    } else { // reassemble — fly to target letter shapes
+      var settled = 0;
+      for (var j = 0; j < particles.length; j++) {
+        var q = particles[j];
+        var t = q.tref;
+        var ddx = t.x - q.x, ddy = t.y - q.y;
+        q.vx = (q.vx + ddx * 0.14) * 0.72;
+        q.vy = (q.vy + ddy * 0.14) * 0.72;
+        q.x += q.vx; q.y += q.vy;
+        q.rot *= 0.9;
+        if (Math.abs(ddx) < 1.4 && Math.abs(ddy) < 1.4) settled++;
+        drawParticle(q);
+      }
+      if (settled > particles.length * 0.92 || shatterT > 60) {
+        endShatter();
+      }
+    }
+  }
+
+  function drawParticle(p) {
+    if (p.rot && Math.abs(p.rot) > 0.05) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    } else {
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+  }
+
+  function endShatter() {
+    ctx.clearRect(0, 0, W, H);
+    shatterActive = false;
+    particles = [];
+    kinetic.classList.remove('shattering');
+    // reveal the real (now-live) next stanza glyphs
+    showStanza(pendingNext, true);
+  }
+
+  // ---------- navigation ----------
+  function go(delta) {
+    var next = current + delta;
+    if (next < 0) next = STANZAS.length - 1;
+    if (next >= STANZAS.length) next = 0;
+    goTo(next);
+  }
+  function goTo(idx) {
+    if (shatterActive || idx === current) return;
+    root.classList.add('started'); // via body class below
+    document.body.classList.add('started');
+    startShatter(idx);
+  }
+
+  // click / tap anywhere on the stage shatters into the NEXT stanza
+  stageEl.addEventListener('click', function () {
+    document.body.classList.add('started');
+    go(1);
+  });
+
+  // scroll navigates stanzas (debounced)
+  var wheelLock = false;
+  window.addEventListener('wheel', function (e) {
+    if (wheelLock || Math.abs(e.deltaY) < 8) return;
+    wheelLock = true;
+    document.body.classList.add('started');
+    go(e.deltaY > 0 ? 1 : -1);
+    setTimeout(function () { wheelLock = false; }, 720);
+  }, { passive: true });
+
+  // keyboard: arrows + space
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault(); document.body.classList.add('started'); go(1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); document.body.classList.add('started'); go(-1);
+    } else if (e.key === ' ') {
+      e.preventDefault(); document.body.classList.add('started'); go(1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(STANZAS.length - 1);
+    }
+  });
+
+  // touch swipe (vertical) navigates
+  var tStartY = null, tStartX = null;
+  window.addEventListener('touchstart', function (e) {
+    if (e.touches[0]) { tStartY = e.touches[0].clientY; tStartX = e.touches[0].clientX; }
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (tStartY === null || !e.changedTouches[0]) return;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx)) {
+      document.body.classList.add('started');
+      go(dy < 0 ? 1 : -1);
+    }
+    tStartY = tStartX = null;
+  }, { passive: true });
+
+  // build the rail
+  STANZAS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'בית ' + (i + 1) + ': ' + s.verb);
+    var dot = document.createElement('span');
+    dot.className = 'dot';
+    b.appendChild(dot);
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); goTo(i); });
+    railEl.appendChild(b);
+  });
+
+  // ---------- resize: re-measure everything ----------
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      sizeCanvas();
+      glyphData = [];
+      showStanza(current, false);
+    }, 180);
+  });
+
+  // ---------- boot: wait for the font so measurement + rasterization are correct ----------
+  function boot() {
+    ptr.x = ptr.px = W / 2; ptr.y = ptr.py = H / 2;
+    showStanza(0, false);
+    requestAnimationFrame(loop);
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    // load the exact faces we rasterize, then boot
+    Promise.all([
+      document.fonts.load('900 120px Heebo'),
+      document.fonts.load('300 48px Heebo')
+    ]).catch(function(){}).then(function () {
+      document.fonts.ready.then(boot);
+    });
+  } else {
+    setTimeout(boot, 300);
+  }
+})();
+</script>
+
+</body>
+</html>

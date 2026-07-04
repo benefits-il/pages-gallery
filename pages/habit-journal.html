@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" id="top">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="פנקס ההרגלים — יומן הרגלים יומי בכריכת עור, עם דפי נייר, סימנייה ובול דיו לכל הרגל. עוקב אחרי רצפים שבועיים ומפת חום חודשית, הכול נשמר במכשיר.">
+<meta name="theme-color" content="#6b4a2b">
+<title>פנקס ההרגלים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Assistant:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============ 0. RESET + TOKENS ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root{
+  /* leather */
+  --leather:      #6b4a2b;
+  --leather-hi:   #8a6238;
+  --leather-lo:   #4a3019;
+  --leather-deep: #2f1e0e;
+  --stitch:       #d9c39a;
+  /* paper */
+  --paper:        #f4ecd8;
+  --paper-hi:     #fbf6e8;
+  --paper-lo:     #e7dcc0;
+  --paper-edge:   #d6c9a6;
+  --rule:         rgba(94,120,140,.38);
+  --margin-line:  rgba(178,74,64,.42);
+  /* ink */
+  --ink:          #24303a;
+  --ink-soft:     #4a5560;
+  --ink-faint:    #7a828a;
+  --ink-blue:     #2b3b6b;
+  --ribbon:       #9c2b2b;
+  --ribbon-hi:    #c14848;
+  --brass:        #b98c3c;
+  --gold:         #d8b25a;
+  --measure:      40rem;
+  --page-radius:  4px 14px 14px 4px; /* rtl: spine on the right */
+}
+
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+body{
+  font-family:'Assistant', system-ui, sans-serif;
+  color:var(--ink);
+  line-height:1.6;
+  min-height:100dvh;
+  padding:clamp(12px, 4vw, 48px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  /* warm desk backdrop: wood-ish radial + soft lamplight from top */
+  background-color:#3a2a1a;
+  background-image:
+    radial-gradient(120% 90% at 50% -10%, rgba(255,232,180,.30), transparent 55%),
+    radial-gradient(140% 120% at 50% 120%, rgba(0,0,0,.55), transparent 60%),
+    repeating-linear-gradient(94deg, rgba(0,0,0,.06) 0 3px, rgba(255,255,255,.015) 3px 7px),
+    linear-gradient(120deg, #4a3623, #35251500 40%),
+    linear-gradient(#3a2a1a, #2a1c10);
+  background-attachment:fixed;
+}
+
+/* subtle desk grain overlay */
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  opacity:.35; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* skip link */
+.skip{
+  position:absolute; right:-9999px; top:0; z-index:100;
+  background:var(--paper); color:var(--ink);
+  padding:.6em 1em; border-radius:0 0 8px 8px;
+  font-weight:700;
+}
+.skip:focus{ right:50%; transform:translateX(50%); }
+
+/* visible focus everywhere */
+:focus-visible{
+  outline:3px solid var(--brass);
+  outline-offset:2px;
+  border-radius:3px;
+}
+
+/* ============ 1. THE BOOK (leather cover) ============ */
+.book{
+  position:relative; z-index:1;
+  width:min(100%, 60rem);
+  border-radius:10px 20px 20px 10px;
+  padding:clamp(14px, 2.6vw, 26px);
+  /* leather: layered gradients for grain + sheen */
+  background-color:var(--leather);
+  background-image:
+    radial-gradient(120% 80% at 30% 8%, var(--leather-hi), transparent 55%),
+    radial-gradient(100% 100% at 80% 100%, var(--leather-deep), transparent 60%),
+    repeating-radial-gradient(circle at 20% 30%, rgba(0,0,0,.05) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(38deg, rgba(255,255,255,.03) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg, var(--leather-hi), var(--leather-lo));
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.10) inset,
+    0 -3px 8px rgba(0,0,0,.4) inset,
+    0 30px 60px -20px rgba(0,0,0,.7),
+    0 8px 20px rgba(0,0,0,.45);
+}
+/* leather grain noise on top of the cover */
+.book::before{
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.16' numOctaves='3' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+}
+/* stitched border */
+.book::after{
+  content:""; position:absolute; inset:clamp(8px,1.5vw,14px); border-radius:6px 14px 14px 6px;
+  pointer-events:none;
+  border:2px dashed var(--stitch);
+  box-shadow:0 0 0 1px rgba(0,0,0,.25), 0 1px 0 rgba(255,255,255,.06) inset;
+  opacity:.8;
+}
+
+/* embossed title bar on the cover */
+.cover-plate{
+  position:relative; z-index:2;
+  text-align:center;
+  padding:clamp(6px,1.4vw,12px) 1rem clamp(10px,1.8vw,16px);
+  margin-bottom:clamp(12px,2vw,20px);
+}
+.cover-plate h1{
+  font-family:'Frank Ruhl Libre', serif;
+  font-weight:900;
+  font-size:clamp(1.9rem, 6vw, 3.2rem);
+  line-height:1.05;
+  color:#e9d3a8;
+  letter-spacing:.01em;
+  /* embossed / debossed into leather */
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.18),
+    0 -1px 1px rgba(0,0,0,.55),
+    0 2px 4px rgba(0,0,0,.4);
+}
+.cover-plate .sub{
+  font-family:'Amatic SC', cursive;
+  font-weight:700;
+  font-size:clamp(1.05rem, 3.2vw, 1.5rem);
+  color:#d9c39a;
+  letter-spacing:.04em;
+  margin-top:.15em;
+  text-shadow:0 -1px 1px rgba(0,0,0,.5);
+}
+.cover-plate .rule{
+  width:clamp(120px, 40%, 260px);
+  height:2px; margin:.7em auto 0;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity:.7;
+}
+
+/* ============ 2. FABRIC BOOKMARK RIBBON ============ */
+.ribbon{
+  position:absolute; z-index:6;
+  top:-6px; left:clamp(28px, 9%, 72px);
+  width:clamp(30px, 6vw, 44px);
+  height:clamp(150px, 30vw, 230px);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 3px, rgba(255,255,255,.05) 3px 6px),
+    linear-gradient(90deg, var(--ribbon) 0%, var(--ribbon-hi) 45%, var(--ribbon) 100%);
+  box-shadow:2px 0 6px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.2) inset;
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  pointer-events:none;
+}
+@media (prefers-reduced-motion: no-preference){
+  .ribbon{ animation:ribbonSway 6s ease-in-out infinite; transform-origin:top center; }
+  @keyframes ribbonSway{ 0%,100%{ transform:rotate(-1.2deg); } 50%{ transform:rotate(1.2deg); } }
+}
+
+/* ============ 3. THE PAPER PAGE ============ */
+.page-stack{
+  position:relative; z-index:2;
+  /* the stacked page-edge shadow: several offset layers */
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));
+}
+/* faux stacked pages behind */
+.page-stack::before,
+.page-stack::after{
+  content:""; position:absolute; inset:6px -3px -6px 3px; z-index:-1;
+  border-radius:var(--page-radius);
+  background:var(--paper-lo);
+  box-shadow:0 0 0 1px var(--paper-edge);
+}
+.page-stack::after{ inset:11px -6px -11px 6px; background:var(--paper-edge); }
+
+.paper{
+  position:relative;
+  border-radius:var(--page-radius);
+  padding:clamp(18px, 3.4vw, 40px) clamp(16px, 3vw, 38px);
+  min-height:clamp(420px, 62vh, 720px);
+  color:var(--ink);
+  overflow:hidden;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(120% 80% at 90% 0%, var(--paper-hi), transparent 60%),
+    radial-gradient(120% 120% at 0% 100%, var(--paper-lo), transparent 55%),
+    linear-gradient(var(--paper), var(--paper-lo));
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.7) inset,
+    /* darker gutter near the spine (right side, rtl) */
+    -14px 0 22px -18px rgba(0,0,0,.5) inset,
+    0 0 40px rgba(0,0,0,.06) inset;
+}
+/* paper fiber texture */
+.paper::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  opacity:.5; mix-blend-mode:multiply; border-radius:inherit;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55  0 0 0 0 0.48  0 0 0 0 0.35  0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+/* ruled lines + red margin line (rtl: margin on the right) */
+.paper::after{
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 33px, var(--rule) 33px 34px),
+    linear-gradient(90deg, transparent calc(100% - 42px), var(--margin-line) calc(100% - 42px), var(--margin-line) calc(100% - 40px), transparent calc(100% - 40px));
+  background-position:0 clamp(18px,3.4vw,40px);
+  mask-image:linear-gradient(#000, #000);
+  opacity:.9;
+}
+.paper > *{ position:relative; z-index:1; }
+
+/* page inner header */
+.page-head{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:1rem; flex-wrap:wrap;
+  padding-inline-end:34px; /* clear the margin line */
+  margin-bottom:.4rem;
+}
+.page-title{
+  font-family:'Frank Ruhl Libre', serif;
+  font-weight:900;
+  font-size:clamp(1.3rem, 4.4vw, 2rem);
+  color:var(--ink);
+}
+.page-date{
+  font-family:'Amatic SC', cursive;
+  font-weight:700;
+  font-size:clamp(1.2rem, 3.6vw, 1.7rem);
+  color:var(--ink-blue);
+  letter-spacing:.02em;
+}
+.page-note{
+  font-family:'Amatic SC', cursive;
+  font-size:clamp(1.05rem,3vw,1.35rem);
+  color:var(--ink-soft);
+  letter-spacing:.02em;
+  margin-bottom:1rem;
+}
+
+/* week navigation */
+.weeknav{
+  display:flex; align-items:center; justify-content:center; gap:1rem;
+  margin:.2rem 0 1.1rem;
+}
+.weeknav button{
+  font-family:'Assistant', sans-serif;
+  font-size:1rem; font-weight:700;
+  color:var(--ink);
+  background:linear-gradient(#f0e7cf, #e2d5b3);
+  border:1px solid #cdbd94;
+  border-radius:10px;
+  padding:.5em .95em;
+  min-height:44px; min-width:44px;
+  cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 2px 4px rgba(0,0,0,.14);
+  transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.weeknav button.nav-prev, .weeknav button.nav-next{
+  display:inline-flex; align-items:center; gap:.35em;
+}
+.weeknav .chev{ width:1.05em; height:1.05em; flex:0 0 auto; color:var(--ink-soft); }
+.weeknav button:hover{ background:linear-gradient(#f6efdb, #e8dcbc); }
+.weeknav button:hover .chev{ color:var(--ink-blue); }
+.weeknav button:active{ transform:translateY(1px); box-shadow:0 1px 2px rgba(0,0,0,.2) inset; }
+.weeknav button:disabled{ opacity:.4; cursor:not-allowed; }
+.weeknav .wk-label{
+  font-family:'Frank Ruhl Libre', serif; font-weight:700;
+  font-size:clamp(1rem,3vw,1.25rem);
+  min-width:9ch; text-align:center; color:var(--ink);
+}
+
+/* ============ 4. HABIT WEEK SPREAD ============ */
+.spread{ margin-top:.3rem; overflow-x:auto; }
+.grid{
+  width:100%; border-collapse:collapse;
+  font-size:clamp(.82rem, 2.5vw, 1rem);
+}
+.grid th, .grid td{ text-align:center; padding:.35rem .2rem; }
+.grid thead th{
+  font-family:'Frank Ruhl Libre', serif; font-weight:700;
+  color:var(--ink-soft);
+  border-bottom:2px solid rgba(36,48,58,.25);
+  padding-bottom:.5rem;
+}
+.grid thead th.dayhead{ font-size:.9em; }
+.grid thead th.dayhead small{ display:block; font-family:'Assistant',sans-serif; font-weight:400; color:var(--ink-faint); font-size:.72em; }
+.grid thead th.today{ color:var(--ribbon); }
+.grid th.habit-col{ text-align:right; padding-inline-end:.4rem; min-width:8.5rem; }
+
+.habit-name{
+  display:flex; align-items:center; gap:.5rem; justify-content:flex-start;
+  font-family:'Assistant', sans-serif; font-weight:600;
+  color:var(--ink); font-size:clamp(.9rem,2.6vw,1.05rem);
+  text-align:right;
+}
+.habit-name .stamp-ico{
+  width:1.5em; height:1.5em; flex:0 0 auto; color:var(--ink-blue);
+}
+.habit-row td{ border-bottom:1px dashed rgba(36,48,58,.14); }
+.habit-row:last-child td{ border-bottom:none; }
+
+.streak{
+  font-family:'Amatic SC', cursive; font-weight:700;
+  font-size:clamp(1rem,3vw,1.35rem);
+  color:var(--ribbon);
+  white-space:nowrap;
+}
+.streak .num{ font-size:1.15em; }
+.streak.zero{ color:var(--ink-faint); }
+
+/* the checkbox cell */
+.cell{ position:relative; }
+.cell input{
+  position:absolute; opacity:0; inset:0; width:100%; height:100%;
+  margin:0; cursor:pointer;
+}
+.box{
+  --sz:clamp(30px, 8vw, 42px);
+  position:relative;
+  width:var(--sz); height:var(--sz);
+  margin:0 auto;
+  border-radius:6px;
+  border:2px solid rgba(36,48,58,.3);
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.7), rgba(0,0,0,.03));
+  box-shadow:0 1px 2px rgba(0,0,0,.12) inset;
+  transition:border-color .18s ease, box-shadow .18s ease, transform .1s ease;
+  display:grid; place-items:center;
+}
+.cell input:hover + .box{ border-color:var(--ink-blue); }
+.cell input:focus-visible + .box{ outline:3px solid var(--brass); outline-offset:2px; }
+.box svg{ width:82%; height:82%; overflow:visible; }
+.box .tick{
+  fill:none; stroke:var(--ink-blue); stroke-width:8;
+  stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:130; stroke-dashoffset:130;
+}
+/* checked state */
+.cell input:checked + .box{
+  border-color:var(--ink-blue);
+  background:radial-gradient(circle at 40% 35%, rgba(43,59,107,.14), rgba(43,59,107,.05));
+}
+.cell input:checked + .box .tick{
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset .45s cubic-bezier(.65,0,.35,1);
+}
+/* ink-press bloom on check */
+.box .ink{ fill:var(--ink-blue); opacity:0; transform-origin:center; }
+.cell input:checked + .box .ink{
+  animation:inkPress .5s ease-out both;
+}
+@keyframes inkPress{
+  0%{ opacity:.28; transform:scale(.2); }
+  55%{ opacity:.16; transform:scale(1.15); }
+  100%{ opacity:0; transform:scale(1.5); }
+}
+@media (prefers-reduced-motion: no-preference){
+  .cell input:checked + .box{ animation:pressDown .18s ease; }
+  @keyframes pressDown{ 50%{ transform:scale(.9); } }
+}
+@media (prefers-reduced-motion: reduce){
+  .box .tick{ transition:none !important; }
+  .cell input:checked + .box .tick{ stroke-dashoffset:0; }
+  .box .ink{ display:none; }
+}
+
+/* ============ 5. HABIT EDITOR (define up to 6) ============ */
+.editor{
+  margin-top:1.4rem;
+  padding-top:1rem;
+  border-top:2px solid rgba(36,48,58,.16);
+}
+.editor h2{
+  font-family:'Frank Ruhl Libre', serif; font-weight:700;
+  font-size:clamp(1.05rem,3vw,1.3rem);
+  margin-bottom:.6rem; color:var(--ink);
+}
+.editrow{
+  display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+  padding:.4rem 0;
+  border-bottom:1px dashed rgba(36,48,58,.14);
+}
+.editrow:last-child{ border-bottom:none; }
+.editrow .grip{ color:var(--ink-faint); }
+.editrow .stamp-ico{ width:1.4em; height:1.4em; color:var(--ink-blue); flex:0 0 auto; }
+.editrow input[type=text]{
+  flex:1 1 8rem; min-width:6rem;
+  font-family:'Assistant',sans-serif; font-size:1rem; color:var(--ink);
+  background:rgba(255,255,255,.4);
+  border:none; border-bottom:2px solid rgba(36,48,58,.28);
+  padding:.35em .4em; border-radius:4px 4px 0 0;
+}
+.editrow input[type=text]:focus{ background:rgba(255,255,255,.7); outline:none; border-bottom-color:var(--ink-blue); }
+
+.icon-picker{ display:flex; gap:.2rem; flex-wrap:wrap; }
+.icon-picker button{
+  width:34px; height:34px; padding:4px;
+  display:grid; place-items:center;
+  background:transparent; border:1px solid transparent; border-radius:7px;
+  color:var(--ink-soft); cursor:pointer;
+  transition:background .12s, border-color .12s, color .12s;
+}
+.icon-picker button svg{ width:100%; height:100%; }
+.icon-picker button:hover{ background:rgba(43,59,107,.08); color:var(--ink); }
+.icon-picker button[aria-pressed=true]{
+  border-color:var(--ink-blue); background:rgba(43,59,107,.12); color:var(--ink-blue);
+}
+.editrow .del{
+  margin-inline-start:auto;
+  background:transparent; border:1px solid #cdbd94; color:var(--ink-soft);
+  border-radius:8px; width:36px; height:36px; cursor:pointer;
+  display:grid; place-items:center;
+}
+.editrow .del:hover{ background:rgba(156,43,43,.1); color:var(--ribbon); border-color:var(--ribbon); }
+
+.addbtn{
+  margin-top:.7rem;
+  font-family:'Assistant',sans-serif; font-weight:700; font-size:1rem;
+  color:var(--paper); background:linear-gradient(var(--leather-hi), var(--leather-lo));
+  border:1px solid var(--leather-deep); border-radius:10px;
+  padding:.6em 1.1em; min-height:44px; cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.15) inset, 0 3px 6px rgba(0,0,0,.25);
+  transition:transform .12s ease, filter .12s ease;
+}
+.addbtn:hover{ filter:brightness(1.08); }
+.addbtn:active{ transform:translateY(1px); }
+.addbtn:disabled{ opacity:.45; cursor:not-allowed; }
+
+/* ============ 6. MONTHLY HEATMAP PAGE ============ */
+.month-page .cal{
+  display:grid; grid-template-columns:repeat(7, 1fr);
+  gap:clamp(4px, 1.3vw, 9px);
+  margin-top:.4rem;
+}
+.month-page .cal .dow{
+  font-family:'Frank Ruhl Libre',serif; font-weight:700;
+  color:var(--ink-soft); text-align:center; font-size:.85rem;
+  padding-bottom:.2rem;
+}
+.dot{
+  aspect-ratio:1; border-radius:50%;
+  background:rgba(43,59,107,.08);
+  border:1px solid rgba(36,48,58,.12);
+  display:grid; place-items:center;
+  font-family:'Assistant',sans-serif; font-size:.72rem; color:var(--ink-faint);
+  position:relative;
+}
+.dot.empty{ background:transparent; border-color:transparent; }
+.dot.today{ box-shadow:0 0 0 2px var(--ribbon); }
+/* ink intensity by completion ratio */
+.dot[data-lvl="1"]{ background:rgba(43,59,107,.22); color:var(--paper-hi); }
+.dot[data-lvl="2"]{ background:rgba(43,59,107,.42); color:var(--paper-hi); }
+.dot[data-lvl="3"]{ background:rgba(43,59,107,.62); color:var(--paper-hi); }
+.dot[data-lvl="4"]{ background:rgba(43,59,107,.82); color:var(--paper-hi); }
+.dot .daynum{ position:relative; z-index:1; }
+.month-legend{
+  display:flex; align-items:center; gap:.5rem; justify-content:center;
+  margin-top:1rem; font-size:.9rem; color:var(--ink-soft);
+}
+.month-legend .swatch{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(36,48,58,.15); }
+
+/* ============ 7. TABS (footer of the book) ============ */
+.tabs{
+  position:relative; z-index:3;
+  display:flex; gap:.4rem; justify-content:center;
+  margin-top:clamp(12px,2vw,20px); flex-wrap:wrap;
+}
+.tabs button{
+  font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:clamp(.95rem,2.7vw,1.1rem);
+  color:#e9d3a8; background:linear-gradient(var(--leather-hi), var(--leather-lo));
+  border:1px solid var(--leather-deep); border-radius:12px 12px 4px 4px;
+  padding:.55em 1.2em; min-height:44px; cursor:pointer;
+  box-shadow:0 -2px 6px rgba(0,0,0,.25);
+  text-shadow:0 -1px 1px rgba(0,0,0,.4);
+  transition:filter .12s ease, transform .12s ease;
+}
+.tabs button:hover{ filter:brightness(1.1); }
+.tabs button[aria-selected=true]{
+  color:var(--gold); transform:translateY(-3px);
+  box-shadow:0 -4px 10px rgba(0,0,0,.35), 0 0 0 1px var(--gold) inset;
+}
+
+/* ============ 8. PAGE-TURN FLIP ============ */
+.flipwrap{ position:relative; perspective:2200px; }
+.flip-clone{
+  position:absolute; inset:0; z-index:20;
+  transform-style:preserve-3d; pointer-events:none;
+  /* rtl notebook: pages hinge on the RIGHT edge */
+  transform-origin:right center;
+  border-radius:var(--page-radius);
+  will-change:transform;
+}
+.flip-clone .face{
+  position:absolute; inset:0; backface-visibility:hidden;
+  border-radius:var(--page-radius); overflow:hidden;
+  background:var(--paper);
+}
+.flip-clone .back{ transform:rotateY(180deg); background:var(--paper-lo); }
+/* the bending shadow that sweeps as the page lifts */
+.flip-clone .sheen{
+  position:absolute; inset:0; border-radius:var(--page-radius);
+  background:linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0) 45%);
+  opacity:0;
+}
+/* forward = go to next week (turn from left toward right spine) */
+.flip-clone.turn-next{ animation:turnNext .72s cubic-bezier(.5,.05,.35,1) forwards; }
+.flip-clone.turn-prev{ animation:turnPrev .72s cubic-bezier(.5,.05,.35,1) forwards; }
+.flip-clone.turn-next .sheen,
+.flip-clone.turn-prev .sheen{ animation:sheenSweep .72s ease forwards; }
+@keyframes turnNext{
+  0%{ transform:rotateY(0deg); }
+  100%{ transform:rotateY(-172deg); }
+}
+@keyframes turnPrev{
+  0%{ transform:rotateY(0deg) translateZ(0); }
+  100%{ transform:rotateY(172deg); }
+}
+@keyframes sheenSweep{
+  0%{ opacity:0; }
+  40%{ opacity:.9; }
+  100%{ opacity:0; }
+}
+/* soft cast shadow under the lifting page */
+.flip-shadow{
+  position:absolute; inset:0; z-index:19; border-radius:var(--page-radius);
+  background:radial-gradient(120% 90% at 100% 50%, rgba(0,0,0,.28), transparent 60%);
+  opacity:0; pointer-events:none;
+}
+.flip-shadow.on{ animation:castShadow .72s ease forwards; }
+@keyframes castShadow{ 0%,100%{ opacity:0; } 45%{ opacity:1; } }
+
+@media (prefers-reduced-motion: reduce){
+  .flip-clone, .flip-shadow{ display:none !important; }
+}
+
+/* screen-reader only */
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* section visibility */
+.view{ display:none; }
+.view.active{ display:block; }
+
+/* colophon */
+.colophon{
+  position:relative; z-index:2; text-align:center;
+  margin-top:clamp(10px,1.6vw,16px);
+  font-family:'Amatic SC', cursive; font-weight:700;
+  color:#d9c39a; font-size:clamp(1rem,2.8vw,1.25rem);
+  letter-spacing:.04em; text-shadow:0 -1px 1px rgba(0,0,0,.5);
+}
+
+@media (max-width:480px){
+  .grid th.habit-col{ min-width:6.5rem; }
+  .habit-name{ font-size:.85rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דילוג אל התוכן</a>
+
+<div class="book">
+  <span class="ribbon" aria-hidden="true"></span>
+
+  <header class="cover-plate">
+    <h1>פנקס ההרגלים</h1>
+    <p class="sub">יומן קטן להרגלים גדולים</p>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="main" class="flipwrap">
+    <div class="flip-shadow" aria-hidden="true"></div>
+
+    <div class="page-stack">
+      <!-- WEEK VIEW -->
+      <section class="paper view active" id="view-week" aria-label="עמוד השבוע">
+        <div class="page-head">
+          <h2 class="page-title">מעקב שבועי</h2>
+          <span class="page-date" id="rangeLabel">—</span>
+        </div>
+        <p class="page-note">כל סימון הוא בול דיו קטן על הנייר. הרצף נספר לפי ימים רצופים שסומנו.</p>
+
+        <div class="weeknav">
+          <button type="button" id="prevWeek" class="nav-prev" aria-label="אל השבוע הקודם"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7l-7 7"/></svg><span>קודם</span></button>
+          <span class="wk-label" id="weekLabel">השבוע</span>
+          <button type="button" id="nextWeek" class="nav-next" aria-label="אל השבוע הבא"><span>הבא</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7l7 7"/></svg></button>
+        </div>
+
+        <div class="spread">
+          <table class="grid" id="weekGrid">
+            <thead><tr id="weekHead"></tr></thead>
+            <tbody id="weekBody"></tbody>
+          </table>
+        </div>
+
+        <div class="editor" aria-label="עריכת ההרגלים">
+          <h2>ההרגלים שלי</h2>
+          <div id="editorList"></div>
+          <button type="button" class="addbtn" id="addHabit">הוספת הרגל</button>
+        </div>
+      </section>
+
+      <!-- MONTH VIEW -->
+      <section class="paper view month-page" id="view-month" aria-label="עמוד החודש" hidden>
+        <div class="page-head">
+          <h2 class="page-title">מפת החודש</h2>
+          <span class="page-date" id="monthLabel">—</span>
+        </div>
+        <p class="page-note">עוצמת הדיו בכל יום עולה ככל שסומנו יותר הרגלים. נקודה כהה היא יום מלא.</p>
+
+        <div class="weeknav">
+          <button type="button" id="prevMonth" class="nav-prev" aria-label="אל החודש הקודם"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7l-7 7"/></svg><span>קודם</span></button>
+          <span class="wk-label" id="monthNavLabel">—</span>
+          <button type="button" id="nextMonth" class="nav-next" aria-label="אל החודש הבא"><span>הבא</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7l7 7"/></svg></button>
+        </div>
+
+        <div class="cal" id="calGrid" role="img" aria-label="מפת חום של השלמת ההרגלים בחודש"></div>
+
+        <div class="month-legend" aria-hidden="true">
+          <span>מעט</span>
+          <span class="swatch" style="background:rgba(43,59,107,.08)"></span>
+          <span class="swatch" style="background:rgba(43,59,107,.22)"></span>
+          <span class="swatch" style="background:rgba(43,59,107,.42)"></span>
+          <span class="swatch" style="background:rgba(43,59,107,.62)"></span>
+          <span class="swatch" style="background:rgba(43,59,107,.82)"></span>
+          <span>הרבה</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="tabs" aria-label="ניווט בין עמודי הפנקס">
+    <button type="button" id="tabWeek" aria-selected="true">עמוד השבוע</button>
+    <button type="button" id="tabMonth" aria-selected="false">עמוד החודש</button>
+  </nav>
+
+  <p class="colophon">נשמר במכשיר שלך בלבד</p>
+</div>
+
+<!-- SVG icon library (stamps) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-water" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11z"/><path fill="rgba(255,255,255,.5)" d="M9.6 13.2c.3 1.6 1.3 2.6 2.9 2.9c.4.1.4.8-.1.8a4.1 4.1 0 0 1-3.6-3.6c0-.5.7-.5.8-.1z"/></symbol>
+    <symbol id="ic-run" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 5.5a2 2 0 1 0-2-2a2 2 0 0 0 2 2zM6 20.5l2.5-4.6l2.1 2v5H12v-6.2l-2-1.9l.6-3c1.2 1.4 3 2.4 5 2.4v-2c-1.7 0-3.2-.9-3.9-2.2l-1-1.6c-.4-.6-1-.9-1.7-.9c-.3 0-.5 0-.8.1L3 8.4V13h2v-3.2l1.8-.7L5.2 18l-3.1-.6L1.7 19L6 20.5z"/></symbol>
+    <symbol id="ic-book" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5v-16zM6.5 4A.5.5 0 0 0 6 4.5V16h12V4H6.5z"/><path fill="currentColor" d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-2H6.5a.5.5 0 0 1 0-1H20v-2H6.5A2.5 2.5 0 0 0 4 20.5z"/></symbol>
+    <symbol id="ic-meditate" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4" fill="currentColor"/><path fill="currentColor" d="M12 8c-2 0-3.4 1-4.4 2.6L4 16l1.7 1l2.3-3.6V21h1.6v-4h4.8v4H16V13.4L18.3 17L20 16l-3.6-5.4C15.4 9 14 8 12 8z"/></symbol>
+    <symbol id="ic-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6c-1.6-1.4-4-1.6-5.7-.3C4 7.3 3.5 10.4 4.7 13.3C5.7 15.8 7.6 18 9.6 18c.9 0 1.5-.3 2.4-.3s1.5.3 2.4.3c2 0 3.9-2.2 4.9-4.7c1.2-2.9.7-6-1.6-7.6C15.9 4.4 13.6 4.6 12 6z"/><path fill="currentColor" d="M12.5 5.2c.7-.7 1-1.8.9-2.7c-.9.1-1.9.6-2.5 1.4c-.6.7-1 1.7-.8 2.6c1 .1 1.8-.5 2.4-1.3z"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></g></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8 8 0 0 1 9.5 4A7 7 0 1 0 20 14.5z"/></symbol>
+    <symbol id="ic-pill" viewBox="0 0 24 24"><path fill="currentColor" d="M10.6 4.3a4.5 4.5 0 0 1 6.4 6.4l-6.3 6.3a4.5 4.5 0 0 1-6.4-6.4l6.3-6.3zm-1 4.3l-3.9 3.9a2.5 2.5 0 0 0 3.5 3.5l3.9-3.9l-3.5-3.5z"/></symbol>
+    <symbol id="ic-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.3l-1.4-1.3C5.4 14.3 2 11.2 2 7.5A4.5 4.5 0 0 1 6.5 3c1.7 0 3.3.8 4.5 2.1A6 6 0 0 1 17.5 3A4.5 4.5 0 0 1 22 7.5c0 3.7-3.4 6.8-8.6 11.5L12 20.3z"/></symbol>
+    <symbol id="ic-pen" viewBox="0 0 24 24"><path fill="currentColor" d="M14.7 4.3l5 5L8.5 20.5l-5.2 1.2l1.2-5.2L14.7 4.3zm1.4-1.4l2-2a1 1 0 0 1 1.4 0l3.6 3.6a1 1 0 0 1 0 1.4l-2 2l-5-5z"/></symbol>
+    <symbol id="ic-leaf" viewBox="0 0 24 24"><path fill="currentColor" d="M4 20c0-8 6-16 16-16c0 10-7 15-13 15c0 0 .5-4 4-7c-3 1-5 4-6 6H4z"/></symbol>
+    <symbol id="ic-music" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3v11.6A4 4 0 1 0 11 18V7h7V3H9z"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 100 100"><path class="ink" d="M50 8a42 42 0 1 0 0 84a42 42 0 0 0 0-84z"/><path class="tick" d="M24 52 L44 72 L78 30"/></symbol>
+  </defs>
+</svg>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORE_KEY = "pinkas-hergelim-v1";
+  var ICONS = ["ic-water","ic-run","ic-book","ic-meditate","ic-apple","ic-sun","ic-moon","ic-pill","ic-heart","ic-pen","ic-leaf","ic-music"];
+  var DAY_NAMES = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+  var DAY_SHORT = ["א","ב","ג","ד","ה","ו","ש"];
+  var MONTH_NAMES = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- date helpers (local, no timezone drift) ----
+  function iso(d){
+    var y=d.getFullYear(), m=("0"+(d.getMonth()+1)).slice(-2), day=("0"+d.getDate()).slice(-2);
+    return y+"-"+m+"-"+day;
+  }
+  function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function startOfWeek(d){ var x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-x.getDay()); return x; } // Sunday
+  function sameYMD(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+  var todayISO = iso(new Date());
+
+  // ---- state ----
+  var state = load();
+  function defaultState(){
+    return {
+      habits:[
+        { id:uid(), name:"שתיית מים", icon:"ic-water" },
+        { id:uid(), name:"תנועה יומית", icon:"ic-run" },
+        { id:uid(), name:"קריאה", icon:"ic-book" }
+      ],
+      log:{} // { habitId: { "YYYY-MM-DD": true } }
+    };
+  }
+  function uid(){ return "h"+Math.random().toString(36).slice(2,9); }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return defaultState();
+      var p = JSON.parse(raw);
+      if(!p || !Array.isArray(p.habits)) return defaultState();
+      if(!p.log) p.log = {};
+      return p;
+    }catch(e){ return defaultState(); }
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function isDone(habitId, dateISO){
+    return !!(state.log[habitId] && state.log[habitId][dateISO]);
+  }
+  function setDone(habitId, dateISO, val){
+    if(!state.log[habitId]) state.log[habitId] = {};
+    if(val) state.log[habitId][dateISO] = true;
+    else delete state.log[habitId][dateISO];
+    save();
+  }
+  // consecutive-day streak ending today (or last done day chain up to today)
+  function streakOf(habitId){
+    var log = state.log[habitId];
+    if(!log) return 0;
+    var today = new Date(); today.setHours(0,0,0,0);
+    // if today not done, streak counts up to yesterday
+    var cursor = new Date(today);
+    if(!log[iso(cursor)]) cursor = addDays(cursor,-1);
+    var count=0, guard=0;
+    while(log[iso(cursor)] && guard<3650){ count++; cursor=addDays(cursor,-1); guard++; }
+    return count;
+  }
+
+  // ---- view week anchor ----
+  var weekAnchor = startOfWeek(new Date());
+  var monthAnchor = new Date(); monthAnchor.setDate(1); monthAnchor.setHours(0,0,0,0);
+
+  // ---- rendering: WEEK grid ----
+  var weekHead = document.getElementById("weekHead");
+  var weekBody = document.getElementById("weekBody");
+  var rangeLabel = document.getElementById("rangeLabel");
+  var weekLabel = document.getElementById("weekLabel");
+
+  function svgUse(id, cls){
+    return '<svg class="'+(cls||"")+'" aria-hidden="true"><use href="#'+id+'"></use></svg>';
+  }
+  // inline check SVG so outer CSS (.box .tick / .box .ink) reliably styles it (unlike <use> shadow content)
+  function checkSvg(){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
+      '<path class="ink" d="M50 8a42 42 0 1 0 0 84a42 42 0 0 0 0-84z"/>'+
+      '<path class="tick" d="M24 52 L44 72 L78 30"/></svg>';
+  }
+
+  function renderWeek(){
+    var days=[];
+    for(var i=0;i<7;i++){ days.push(addDays(weekAnchor,i)); }
+
+    // header
+    var h = '<th class="habit-col" scope="col">הרגל</th>';
+    days.forEach(function(d){
+      var isToday = d.toDateString()===new Date().toDateString();
+      h += '<th class="dayhead'+(isToday?' today':'')+'" scope="col">'+DAY_SHORT[d.getDay()]+
+           '<small>'+d.getDate()+"/"+(d.getMonth()+1)+'</small></th>';
+    });
+    h += '<th scope="col">רצף</th>';
+    weekHead.innerHTML = h;
+
+    // body
+    var b="";
+    if(state.habits.length===0){
+      b = '<tr><td colspan="9" style="padding:1.4rem;color:var(--ink-faint);font-family:Amatic SC,cursive;font-size:1.3rem">אין הרגלים עדיין. הוסיפו הרגל ראשון למטה.</td></tr>';
+    }
+    state.habits.forEach(function(hb){
+      var row = '<tr class="habit-row">';
+      row += '<th class="habit-col" scope="row"><span class="habit-name">'+svgUse(hb.icon,"stamp-ico")+'<span>'+escapeHtml(hb.name||"הרגל")+'</span></span></th>';
+      days.forEach(function(d){
+        var di = iso(d);
+        var future = d.setHours(0,0,0,0) > new Date().setHours(0,0,0,0);
+        var checked = isDone(hb.id, di);
+        var id = "chk-"+hb.id+"-"+di;
+        row += '<td class="cell">'+
+          '<input type="checkbox" id="'+id+'" '+(checked?"checked":"")+
+            ' data-habit="'+hb.id+'" data-date="'+di+'"'+(future?' disabled':'')+
+            ' aria-label="'+escapeAttr(hb.name)+' — '+DAY_NAMES[new Date(di).getDay()]+' '+new Date(di).getDate()+"/"+(new Date(di).getMonth()+1)+'">'+
+          '<label class="box" for="'+id+'">'+checkSvg()+'</label>'+
+        '</td>';
+      });
+      var s = streakOf(hb.id);
+      row += '<td><span class="streak'+(s===0?" zero":"")+'"><span class="num">'+s+'</span> '+(s===1?"יום":"ימים")+'</span></td>';
+      row += '</tr>';
+      b += row;
+    });
+    weekBody.innerHTML = b;
+
+    // labels
+    var first=days[0], last=days[6];
+    rangeLabel.textContent = first.getDate()+"/"+(first.getMonth()+1)+" — "+last.getDate()+"/"+(last.getMonth()+1);
+    var thisWeekStart = startOfWeek(new Date());
+    var diff = Math.round((weekAnchor - thisWeekStart)/(86400000*7));
+    weekLabel.textContent = diff===0 ? "השבוע" : diff===-1 ? "השבוע שעבר" : diff===1 ? "השבוע הבא" : (diff<0? (-diff)+" שבועות אחורה" : diff+" שבועות קדימה");
+    document.getElementById("nextWeek").disabled = diff>=0; // no future weeks
+  }
+
+  // ---- rendering: EDITOR ----
+  var editorList = document.getElementById("editorList");
+  var addBtn = document.getElementById("addHabit");
+
+  function renderEditor(){
+    var html="";
+    state.habits.forEach(function(hb, idx){
+      html += '<div class="editrow" data-id="'+hb.id+'">';
+      html += svgUse(hb.icon, "stamp-ico");
+      html += '<input type="text" value="'+escapeAttr(hb.name)+'" data-role="name" aria-label="שם ההרגל" maxlength="26">';
+      html += '<div class="icon-picker" role="group" aria-label="בחירת חותם">';
+      ICONS.forEach(function(ic){
+        html += '<button type="button" data-icon="'+ic+'" aria-pressed="'+(ic===hb.icon)+'" aria-label="חותם">'+svgUse(ic,"")+'</button>';
+      });
+      html += '</div>';
+      html += '<button type="button" class="del" aria-label="מחיקת ההרגל">'+
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 8h12l-1 13H7L6 8z"/></svg>'+
+        '</button>';
+      html += '</div>';
+    });
+    editorList.innerHTML = html;
+    addBtn.disabled = state.habits.length>=6;
+    addBtn.textContent = state.habits.length>=6 ? "הגעת לשישה הרגלים" : "הוספת הרגל";
+  }
+
+  editorList.addEventListener("input", function(e){
+    var row = e.target.closest(".editrow"); if(!row) return;
+    var hb = findHabit(row.getAttribute("data-id")); if(!hb) return;
+    if(e.target.getAttribute("data-role")==="name"){
+      hb.name = e.target.value;
+      save();
+      renderWeek();
+    }
+  });
+  editorList.addEventListener("click", function(e){
+    var row = e.target.closest(".editrow"); if(!row) return;
+    var hb = findHabit(row.getAttribute("data-id")); if(!hb) return;
+    var iconBtn = e.target.closest("[data-icon]");
+    if(iconBtn){
+      hb.icon = iconBtn.getAttribute("data-icon");
+      save(); renderEditor(); renderWeek();
+      return;
+    }
+    if(e.target.closest(".del")){
+      state.habits = state.habits.filter(function(x){ return x.id!==hb.id; });
+      save(); renderEditor(); renderWeek();
+    }
+  });
+  addBtn.addEventListener("click", function(){
+    if(state.habits.length>=6) return;
+    state.habits.push({ id:uid(), name:"הרגל חדש", icon:ICONS[state.habits.length % ICONS.length] });
+    save(); renderEditor(); renderWeek();
+  });
+
+  function findHabit(id){ for(var i=0;i<state.habits.length;i++){ if(state.habits[i].id===id) return state.habits[i]; } return null; }
+
+  // ---- checkbox toggling (event delegation) ----
+  weekBody.addEventListener("change", function(e){
+    var cb = e.target;
+    if(cb.tagName!=="INPUT") return;
+    setDone(cb.getAttribute("data-habit"), cb.getAttribute("data-date"), cb.checked);
+    // update the streak cell for that row without re-rendering (keeps the ink animation intact)
+    var tr = cb.closest("tr");
+    var hbId = cb.getAttribute("data-habit");
+    var s = streakOf(hbId);
+    var cell = tr.querySelector(".streak");
+    if(cell){
+      cell.className = "streak"+(s===0?" zero":"");
+      cell.innerHTML = '<span class="num">'+s+'</span> '+(s===1?"יום":"ימים");
+    }
+  });
+
+  // ---- MONTH heatmap ----
+  var calGrid = document.getElementById("calGrid");
+  var monthLabel = document.getElementById("monthLabel");
+  var monthNavLabel = document.getElementById("monthNavLabel");
+
+  function renderMonth(){
+    var y=monthAnchor.getFullYear(), m=monthAnchor.getMonth();
+    monthLabel.textContent = MONTH_NAMES[m]+" "+y;
+    monthNavLabel.textContent = MONTH_NAMES[m]+" "+y;
+
+    var firstDow = new Date(y,m,1).getDay();
+    var daysInMonth = new Date(y,m+1,0).getDate();
+    var nHabits = state.habits.length || 1;
+
+    var html="";
+    DAY_SHORT.forEach(function(d){ html += '<div class="dow">'+d+'</div>'; });
+    for(var i=0;i<firstDow;i++){ html += '<div class="dot empty"></div>'; }
+    for(var day=1; day<=daysInMonth; day++){
+      var d = new Date(y,m,day);
+      var di = iso(d);
+      var done=0;
+      state.habits.forEach(function(hb){ if(isDone(hb.id,di)) done++; });
+      var ratio = done/nHabits;
+      var lvl = done===0 ? 0 : ratio<=0.25 ? 1 : ratio<=0.5 ? 2 : ratio<=0.75 ? 3 : 4;
+      var isToday = di===todayISO;
+      var future = d.setHours(0,0,0,0) > new Date().setHours(0,0,0,0);
+      html += '<div class="dot'+(isToday?" today":"")+'" data-lvl="'+lvl+'" '+
+              'title="'+day+"/"+(m+1)+" — "+done+" מתוך "+nHabits+'"'+(future?' style="opacity:.4"':'')+'>'+
+              '<span class="daynum">'+day+'</span></div>';
+    }
+    // trailing blanks to complete the grid row
+    var total = firstDow + daysInMonth;
+    var trail = (7 - (total % 7)) % 7;
+    for(var t=0;t<trail;t++){ html += '<div class="dot empty"></div>'; }
+
+    calGrid.innerHTML = html;
+    var thisMonth = new Date(); thisMonth.setDate(1); thisMonth.setHours(0,0,0,0);
+    document.getElementById("nextMonth").disabled = (y>thisMonth.getFullYear() || (y===thisMonth.getFullYear() && m>=thisMonth.getMonth()));
+  }
+
+  // ---- navigation buttons ----
+  document.getElementById("prevWeek").addEventListener("click", function(){ turnWeek(-1); });
+  document.getElementById("nextWeek").addEventListener("click", function(){ if(!this.disabled) turnWeek(1); });
+  document.getElementById("prevMonth").addEventListener("click", function(){ monthAnchor.setMonth(monthAnchor.getMonth()-1); renderMonth(); });
+  document.getElementById("nextMonth").addEventListener("click", function(){ if(this.disabled) return; monthAnchor.setMonth(monthAnchor.getMonth()+1); renderMonth(); });
+
+  // ---- the PAGE-TURN flip ----
+  var flipwrap = document.getElementById("main");
+  var flipShadow = flipwrap.querySelector(".flip-shadow");
+  var weekView = document.getElementById("view-week");
+  var flipping = false;
+
+  function turnWeek(dir){
+    // dir +1 = next week (forward), -1 = previous
+    if(reduceMotion || flipping){
+      weekAnchor = addDays(weekAnchor, 7*dir);
+      renderWeek();
+      return;
+    }
+    flipping = true;
+    // snapshot current page
+    var rect = weekView.getBoundingClientRect();
+    var wrapRect = flipwrap.getBoundingClientRect();
+    var clone = document.createElement("div");
+    clone.className = "flip-clone";
+    clone.style.top = (rect.top - wrapRect.top)+"px";
+    clone.style.left = (rect.left - wrapRect.left)+"px";
+    clone.style.width = rect.width+"px";
+    clone.style.height = rect.height+"px";
+
+    var faceFront = document.createElement("div");
+    faceFront.className = "face front";
+    var frontClone = weekView.cloneNode(true);
+    frontClone.style.margin="0"; frontClone.removeAttribute("id");
+    faceFront.appendChild(frontClone);
+
+    var faceBack = document.createElement("div");
+    faceBack.className = "face back";
+
+    var sheen = document.createElement("div");
+    sheen.className = "sheen";
+
+    clone.appendChild(faceFront);
+    clone.appendChild(faceBack);
+    clone.appendChild(sheen);
+    flipwrap.appendChild(clone);
+
+    // update underlying content to the destination week (revealed as the page lifts)
+    weekAnchor = addDays(weekAnchor, 7*dir);
+    renderWeek();
+
+    // animate
+    flipShadow.classList.add("on");
+    // eslint-disable-next-line no-unused-expressions
+    clone.offsetWidth; // reflow
+    clone.classList.add(dir>0 ? "turn-next" : "turn-prev");
+
+    var done = function(){
+      clone.remove();
+      flipShadow.classList.remove("on");
+      flipping = false;
+    };
+    clone.addEventListener("animationend", done, { once:true });
+    setTimeout(done, 900); // safety
+  }
+
+  // ---- tabs ----
+  var tabWeek = document.getElementById("tabWeek");
+  var tabMonth = document.getElementById("tabMonth");
+  var monthView = document.getElementById("view-month");
+
+  function showView(which){
+    var wk = which==="week";
+    weekView.classList.toggle("active", wk);
+    weekView.hidden = !wk;
+    monthView.classList.toggle("active", !wk);
+    monthView.hidden = wk;
+    tabWeek.setAttribute("aria-selected", String(wk));
+    tabMonth.setAttribute("aria-selected", String(!wk));
+    if(!wk) renderMonth();
+    else renderWeek();
+  }
+  tabWeek.addEventListener("click", function(){ showView("week"); });
+  tabMonth.addEventListener("click", function(){ showView("month"); });
+
+  // ---- escaping ----
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+  function escapeAttr(s){ return escapeHtml(s); }
+
+  // ---- init ----
+  renderWeek();
+  renderEditor();
+})();
+</script>
+</body>
+</html>
